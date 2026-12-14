@@ -61,5 +61,14 @@ test('guided playback respects speed, slow decoding and the marked return', () =
 test('the starting view offers one local video before the illustrated comparison', () => {
   assert.match(html, /Choose my video<input id="pickVideo" type="file" accept="video\/\*"/);
   assert.match(html, /<section id="advanced" hidden>/);
-  assert.doesNotMatch(html, /src="(?:data:video|replay\.png)/);
+  assert.doesNotMatch(html, /src="data:video/);
+});
+
+test('the welcome example uses only the bundled still, with no external image hosts', () => {
+  assert.match(html, /img-src 'self' blob: data:;/);
+  assert.deepEqual([...html.matchAll(/\bsrc=["']([^"']+)["']/g)].map(match => match[1]), ['replay.png']);
+  const png = readFileSync(new URL('replay.png', import.meta.url));
+  // The court crop and the foot marker share this coordinate system.
+  assert.equal(png.readUInt32BE(16), 990);
+  assert.equal(png.readUInt32BE(20), 667);
 });

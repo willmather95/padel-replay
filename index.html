@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b1119">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
 <title>Padel Replay | Review your own video</title>
 <meta name="description" content="Watch your padel clip in slow motion. Mark two hits and check your footwork at the return. Your video stays on your device.">
 <style>
@@ -15,8 +17,7 @@ header,.line,.bar,.actions,.row{display:flex;align-items:center;gap:10px}
 header,.line{justify-content:space-between}
 header{padding-bottom:16px;border-bottom:1px solid var(--line)}
 h1,h2,p,figure{margin:0}
-h1{font-size:22px;letter-spacing:-.05em;display:flex;align-items:center;gap:10px}
-h1:before{content:"";width:17px;height:21px;border:2px solid #fff;border-radius:3px;background:linear-gradient(90deg,transparent 44%,white 44% 56%,transparent 56%) center/100% 52% no-repeat,linear-gradient(transparent 20%,white 20% 28%,transparent 28% 72%,white 72% 80%,transparent 80%)}
+h1{font-size:22px;letter-spacing:-.035em;display:flex;align-items:center;gap:10px}
 h2{font-size:clamp(20px,3vw,28px);letter-spacing:-.035em;line-height:1.15}
 .intro{margin:20px 0 14px}
 .intro p{margin-top:6px}
@@ -75,17 +76,10 @@ select{max-width:70px;font-size:13px;padding:4px}.notes{gap:8px;font-size:13px}.
 }
 
 /* One clip at a time. The two-clip studio is a separate, optional view. */
-main:has(#quick:not([hidden]) #welcome:not([hidden])){max-width:790px}
 #quick{max-width:970px;margin:auto}
-#welcome{max-width:530px;margin:clamp(18px,5vw,54px) auto 24px;text-align:center}
-.courtArt{border-radius:18px;overflow:hidden;margin:0 0 27px}
-.courtArt svg{display:block;width:100%}
 #quick h2{font-size:clamp(28px,4.7vw,38px);line-height:1.1;text-wrap:balance;letter-spacing:-.035em}
-#welcome p,#directions{font-size:17px;line-height:1.48;margin:13px auto 0;text-wrap:pretty}
-#welcome p{max-width:435px}
-#welcome small{display:block;margin:12px 0 0;color:#b5c6db}
+#directions{font-size:17px;line-height:1.48;margin:13px auto 0;text-wrap:pretty}
 #quick .big{width:100%;font-size:17px;padding:15px 12px;font-weight:680;border-radius:12px}
-#quick #welcome .big{margin-top:24px;max-width:396px}
 button.text{background:transparent;color:#c4d5e6;border:0;text-decoration:underline;text-underline-offset:4px;font-weight:500}
 button.text:hover{color:white}
 .more,.smallActions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}
@@ -122,42 +116,108 @@ button.text:hover{color:white}
   #quick #fine .row{margin-top:7px}
   .smallActions{margin:1px 0}
   .more{margin-top:10px}
-  #welcome{margin-top:24px}
-  #welcome .courtArt{margin-bottom:23px}
 }
 @media(max-width:370px){
   #fine .row{gap:4px}#fine button,#fine select{font-size:14px;padding:5px}
   #session .text{font-size:13px;padding:3px}
 }
+
+/* Welcome screen. Keep the file chooser first even on a narrow phone. */
+main:has(#quick:not([hidden]) #welcome:not([hidden])){
+  max-width:1184px;padding:24px 40px 40px;
+}
+#quick:has(#welcome:not([hidden])){
+  max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  grid-template-rows:1fr auto auto auto 1fr;column-gap:6%;
+  min-height:min(800px,calc(100svh - 116px));padding:48px 0 64px;
+}
+/* The viewer also works when someone saves the HTML without its example. */
+#quick:has(#welcome:not([hidden])):has(#example[hidden]){grid-template-columns:minmax(0,480px);justify-content:center}
+#welcome{grid-area:2/1}
+#quick #welcome h2{font-size:clamp(2.375rem,5.25vw,4rem);line-height:1.05;letter-spacing:-.032em;font-weight:650}
+#welcome p{max-width:23em;margin:20px 0 28px;font-size:1.1875rem;line-height:1.48;text-wrap:balance;color:#becbd8}
+#quick #welcome .pick{gap:12px;max-width:336px;min-height:60px;font-size:1.125rem}
+#welcome .pick:hover{background:#fff;border-color:#fff}
+#welcome .pick:active{background:#dae3ec}
+#welcome:not([hidden]) ~ #quickError{grid-area:3/1;text-align:left}
+#welcome:not([hidden]) ~ .more{grid-area:4/1;max-width:336px;margin:8px 0 0;border:none;padding:0}
+#moreTools{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#welcome:not([hidden]) ~ .more #moreTools{text-decoration:none;font-size:1rem}
+#welcome:not([hidden]) ~ .more #moreTools:hover{text-decoration:underline}
+header small{display:inline-flex;gap:6px;align-items:center}
+#example{grid-area:1/2/-1;align-self:center;border-radius:20px;overflow:hidden;background:#151f2b}
+#welcome[hidden] ~ #example{display:none}
+.examplePhoto{position:relative;aspect-ratio:440/360;overflow:hidden}
+/* Display only the court in the public 990 x 667 screenshot, from (44, 108). */
+.examplePhoto img{position:absolute;width:225%;height:auto;left:-10%;top:-30%}
+.examplePhoto svg{position:absolute;inset:0;width:100%;height:100%}
+.exampleLabel{position:absolute;top:16px;left:16px;padding:5px 10px;border-radius:6px;background:#0b1119db;color:white;font-size:.875rem;font-weight:550}
+#example figcaption{display:flex;align-items:center;gap:16px;padding:20px 24px;font-size:1rem;font-weight:550}
+#example b{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ball);font-size:1.25rem;white-space:nowrap}
+.interval{height:12px;flex:1;background:repeating-linear-gradient(to right,#78899c 0 1px,transparent 1px 8px)}
+@media(max-width:920px){
+  main:has(#quick:not([hidden]) #welcome:not([hidden])){padding-inline:24px}
+  #quick:has(#welcome:not([hidden])){column-gap:4%}
+  #welcome p{font-size:1.0625rem}
+  #example figcaption{font-size:.9375rem;padding:16px;gap:12px}
+}
+@media(max-width:760px){
+  main:has(#quick:not([hidden]) #welcome:not([hidden])){max-width:540px;padding:16px 20px 24px}
+  #quick:has(#welcome:not([hidden])){display:block;min-height:0;padding:0}
+  #welcome{margin:32px auto 24px}
+  #quick #welcome h2{font-size:clamp(2rem,10.25vw,3rem);line-height:1.06}
+  #welcome p{font-size:1.0625rem;margin:12px 0 20px}
+  #quick #welcome .pick{max-width:none;min-height:56px;padding:12px}
+  #welcome:not([hidden]) ~ #quickError:not(:empty){padding:0 0 16px}
+  #welcome:not([hidden]) ~ .more{margin:12px auto 0}
+  #example{border-radius:14px}
+  .exampleLabel{font-size:.8125rem;top:12px;left:12px;padding:4px 8px}
+  #example b{font-size:1.125rem}
+}
+@media(min-width:761px) and (max-height:520px){
+  main:has(#quick:not([hidden]) #welcome:not([hidden])){padding-block:12px}
+  #quick:has(#welcome:not([hidden])){padding:16px 0}
+  #quick #welcome h2{font-size:2.25rem}
+  #welcome p{margin:12px 0 16px;font-size:1rem}
+  #example{width:100%;max-width:328px;justify-self:end}
+}
+@media(max-width:360px){
+  header h1{gap:6px}
+  header small{gap:4px}
+  main:has(#quick:not([hidden]) #welcome:not([hidden])){padding-inline:16px}
+  #welcome{margin:20px auto 16px}
+  #welcome p{font-size:1rem;margin-bottom:16px}
+  #example figcaption{padding:12px;gap:8px;font-size:.875rem}
+}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Padel Replay</h1><small>Private on your device</small></header>
+<header>
+  <h1 translate="no">
+    <svg width="24" height="28" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+      <path d="M19 12v13H2V3h9M2 9h9M2 19h17M10.5 9v10" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="18" cy="5" r="4" fill="var(--ball)"/>
+    </svg>
+    Padel Replay
+  </h1>
+  <small>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+    </svg>
+    Stays on your device
+  </small>
+</header>
 <section id="quick" aria-label="Review one video">
   <div id="welcome">
-    <div class="courtArt" aria-hidden="true">
-      <svg viewBox="0 0 640 226" fill="none">
-        <defs>
-          <linearGradient id="courtBlue" x1="0" y1="0" x2="0.9" y2="1">
-            <stop stop-color="#102d60"/><stop offset="1" stop-color="#285da4"/>
-          </linearGradient>
-          <radialGradient id="felt" cx=".28" cy=".2" r=".86">
-            <stop stop-color="#ffffb3"/><stop offset=".6" stop-color="#e5f060"/><stop offset="1" stop-color="#a8be39"/>
-          </radialGradient>
-        </defs>
-        <rect width="640" height="226" fill="url(#courtBlue)"/>
-        <path d="M-12 190 650 51M118 -10 315 246M449 -20 690 173" stroke="#e8f3ff" stroke-width="6"/>
-        <ellipse cx="409" cy="184" rx="48" ry="11" fill="#071e47" opacity=".5"/>
-        <path d="M-30 59Q38 -10 129 106T251 172Q307 58 382 77" stroke="#fbffce" stroke-width="3" stroke-dasharray="8 10"/>
-        <circle cx="408" cy="85" r="42" fill="url(#felt)"/>
-        <path d="M372 65Q415 102 440 58M376 112Q417 77 437 115" stroke="#ffffda" stroke-width="4" stroke-linecap="round"/>
+    <h2>Were you ready for the return?</h2>
+    <p>Mark your hit and theirs in a short clip. Watch your feet in slow motion.</p>
+    <label class="pick big">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" stroke-linejoin="round"/>
       </svg>
-    </div>
-    <h2>Watch your shot in slow motion.</h2>
-    <p>Pick a short padel video. Mark your hit and their return to see how much time you had to get ready.</p>
-    <label class="pick big">Choose my video<input id="pickVideo" type="file" accept="video/*"></label>
-    <small>Your video stays on this device. No account needed.</small>
+      Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
+    </label>
   </div>
   <div id="session" hidden>
     <div id="clipScreen"></div>
@@ -198,7 +258,33 @@ button.text:hover{color:white}
     </div>
   </div>
   <p id="quickError" role="alert"></p>
-  <div class="more"><button id="moreTools" class="text">Compare two clips</button><button id="removeClip" class="text" hidden>Close video</button></div>
+  <figure id="example">
+    <div class="examplePhoto">
+      <img src="replay.png" width="990" height="667" fetchpriority="high"
+           alt="Example rally. One shoe is off the ground at the return. Is the player still moving?"
+           onerror="this.closest('figure').hidden=true">
+      <svg viewBox="0 0 440 360" fill="none" stroke="#ffdc80" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M226 173C198 154 167 174 171 203C175 231 216 243 232 213C247 183 219 157 190 166"/>
+        <path d="M242 211Q267 213 287 237M251 205L242 211L249 219"/>
+        <text x="254" y="263" stroke="none" fill="#fff" font-size="18" font-weight="600">Still moving?</text>
+      </svg>
+      <span class="exampleLabel" aria-hidden="true">Example</span>
+    </div>
+    <figcaption>
+      Your hit <span class="interval"></span>
+      <b>1.30 s</b>
+      <span class="interval"></span> Their return
+    </figcaption>
+  </figure>
+  <div class="more">
+    <button id="moreTools" class="text">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/>
+      </svg>
+      Compare two clips
+    </button>
+    <button id="removeClip" class="text" hidden>Close video</button>
+  </div>
 </section>
 <section id="advanced" hidden>
 <button id="home" class="text">‹ Back to one video</button>
@@ -815,7 +901,7 @@ function switchView(advanced){
   $('#advanced').hidden=!advanced;$('#quick').hidden=advanced;
   if(advanced)redraw();
   window.scrollTo(0,0);
-  (advanced?$('#home'):$('#moreTools')).focus({preventScroll:true});
+  (advanced?$('#home'):$('#moreTools')).focus();
 }
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
