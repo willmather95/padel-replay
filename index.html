@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Padel Replay</title>
+<title>Padel Replay | Review your own video</title>
+<meta name="description" content="Watch your padel clip in slow motion. Mark two hits and check your footwork at the return. Your video stays on your device.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0b1119;--text:#f2f6fa;--soft:#aabacd;--line:#2c3b4a;--surface:#1a2736;--ball:#ffdc80}
@@ -72,11 +73,136 @@ canvas{aspect-ratio:1/1.25}.badge,.time{font-size:10px;padding:5px;left:5px;top:
 select{max-width:70px;font-size:13px;padding:4px}.notes{gap:8px;font-size:13px}.controls{margin-top:10px;padding:10px 0}
 .hint,p,summary{font-size:13px}details .pick{width:auto}
 }
+
+/* One clip at a time. The two-clip studio is a separate, optional view. */
+main:has(#quick:not([hidden]) #welcome:not([hidden])){max-width:790px}
+#quick{max-width:970px;margin:auto}
+#welcome{max-width:530px;margin:clamp(18px,5vw,54px) auto 24px;text-align:center}
+.courtArt{border-radius:18px;overflow:hidden;margin:0 0 27px}
+.courtArt svg{display:block;width:100%}
+#quick h2{font-size:clamp(28px,4.7vw,38px);line-height:1.1;text-wrap:balance;letter-spacing:-.035em}
+#welcome p,#directions{font-size:17px;line-height:1.48;margin:13px auto 0;text-wrap:pretty}
+#welcome p{max-width:435px}
+#welcome small{display:block;margin:12px 0 0;color:#b5c6db}
+#quick .big{width:100%;font-size:17px;padding:15px 12px;font-weight:680;border-radius:12px}
+#quick #welcome .big{margin-top:24px;max-width:396px}
+button.text{background:transparent;color:#c4d5e6;border:0;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+button.text:hover{color:white}
+.more,.smallActions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}
+.more{padding-top:8px;border-top:1px solid var(--line);margin:18px auto 0}
+#quickError:not(:empty),#cue:not(:empty){padding:12px 0;color:var(--ball);font-size:15px}
+#quickError{text-align:center}
+#session{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center;margin:24px auto}
+#clipScreen{background:#080d14;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#clipScreen video{position:static;opacity:1;width:100%;height:auto;max-height:64vh;display:block;object-fit:contain;pointer-events:auto}
+#stepName{color:#ffdc80;font-size:15px;font-weight:650;margin-bottom:8px}
+#quick #work h2{font-size:clamp(24px,3.2vw,32px)}
+#prompt:focus{outline:none}
+#fine .row{gap:8px;margin-top:14px}
+#fine button,#fine select{font-size:15px;flex:1;min-width:0;white-space:nowrap;padding:9px}
+#fine select{max-width:none;flex:1.9}
+#fine #watch{flex:none;min-width:74px}
+#position{min-width:61px}
+#quick #stamp,#again{margin:15px 0 0}
+#quick fieldset{min-width:0;margin:21px 0 0;border:none;padding:0}
+#quick legend{padding:0;font-size:16px;font-weight:550;margin-bottom:9px}
+.responses{display:flex;gap:6px;flex-wrap:wrap}
+.responses button{flex:auto;padding:8px 9px}
+.smallActions{margin:6px 0 0}
+#session .text{padding:7px;font-size:14px}
+#advanced .intro{margin-top:6px}
+#home{padding:8px 0;margin:5px 0}
+#quick #cue{line-height:1.5}
+@media(max-width:760px){
+  #session{display:flex;flex-direction:column;margin:12px 0;gap:14px}
+  #clipScreen,#work{width:100%;max-width:540px}
+  #clipScreen video{max-height:40vh}
+  #quick #directions{margin:7px 0;font-size:15px}
+  #quick #stepName{margin:0 0 4px}
+  #quick #fine .row{margin-top:7px}
+  .smallActions{margin:1px 0}
+  .more{margin-top:10px}
+  #welcome{margin-top:24px}
+  #welcome .courtArt{margin-bottom:23px}
+}
+@media(max-width:370px){
+  #fine .row{gap:4px}#fine button,#fine select{font-size:14px;padding:5px}
+  #session .text{font-size:13px;padding:3px}
+}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Padel Replay</h1><small>Offline · No uploads</small></header>
+<header><h1>Padel Replay</h1><small>Private on your device</small></header>
+<section id="quick" aria-label="Review one video">
+  <div id="welcome">
+    <div class="courtArt" aria-hidden="true">
+      <svg viewBox="0 0 640 226" fill="none">
+        <defs>
+          <linearGradient id="courtBlue" x1="0" y1="0" x2="0.9" y2="1">
+            <stop stop-color="#102d60"/><stop offset="1" stop-color="#285da4"/>
+          </linearGradient>
+          <radialGradient id="felt" cx=".28" cy=".2" r=".86">
+            <stop stop-color="#ffffb3"/><stop offset=".6" stop-color="#e5f060"/><stop offset="1" stop-color="#a8be39"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="226" fill="url(#courtBlue)"/>
+        <path d="M-12 190 650 51M118 -10 315 246M449 -20 690 173" stroke="#e8f3ff" stroke-width="6"/>
+        <ellipse cx="409" cy="184" rx="48" ry="11" fill="#071e47" opacity=".5"/>
+        <path d="M-30 59Q38 -10 129 106T251 172Q307 58 382 77" stroke="#fbffce" stroke-width="3" stroke-dasharray="8 10"/>
+        <circle cx="408" cy="85" r="42" fill="url(#felt)"/>
+        <path d="M372 65Q415 102 440 58M376 112Q417 77 437 115" stroke="#ffffda" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>Watch your shot in slow motion.</h2>
+    <p>Pick a short padel video. Mark your hit and their return to see how much time you had to get ready.</p>
+    <label class="pick big">Choose my video<input id="pickVideo" type="file" accept="video/*"></label>
+    <small>Your video stays on this device. No account needed.</small>
+  </div>
+  <div id="session" hidden>
+    <div id="clipScreen"></div>
+    <div id="work">
+      <div id="stage" aria-live="polite">
+        <div id="stepName"></div>
+        <h2 id="prompt" tabindex="-1"></h2>
+        <p id="directions"></p>
+      </div>
+      <div id="fine">
+        <div class="row">
+          <button id="watch">Play</button>
+          <input id="seek" type="range" min="0" max="1" step="any" aria-label="Move through your video">
+          <output for="seek" id="position"></output>
+        </div>
+        <div class="row">
+          <button id="earlier" aria-label="Go back a tenth of a second">−0.1 s</button>
+          <button id="later" aria-label="Go forward a tenth of a second">+0.1 s</button>
+          <select id="rate" aria-label="Video speed"><option value=".25">Quarter speed</option><option value=".5" selected>Half speed</option><option value="1">Full speed</option></select>
+        </div>
+        <button id="stamp" class="primary big"></button>
+      </div>
+      <div id="result" hidden>
+        <button id="again" class="primary big">Replay in slow motion</button>
+        <fieldset><legend>When they hit back, were you...</legend>
+          <div class="responses">
+            <button data-feet="moving">Still running</button>
+            <button data-feet="ready">Set to move</button>
+            <button data-feet="unsure">Hard to tell</button>
+          </div>
+        </fieldset>
+        <p id="cue" role="status"></p>
+      </div>
+      <div class="row smallActions">
+        <button id="undo" class="text" hidden>Change my hit</button>
+        <button id="another" class="text">Choose another video</button>
+      </div>
+    </div>
+  </div>
+  <p id="quickError" role="alert"></p>
+  <div class="more"><button id="moreTools" class="text">Compare two clips</button><button id="removeClip" class="text" hidden>Close video</button></div>
+</section>
+<section id="advanced" hidden>
+<button id="home" class="text">‹ Back to one video</button>
+
 <div class="intro"><h2>Were you ready for the next ball?</h2>
 <p id="guide">Illustrated demo. Compare the two recoveries, or open your own clips to start.</p></div>
 <div class="grid" id="panes"></div>
@@ -109,6 +235,7 @@ select{max-width:70px;font-size:13px;padding:4px}.notes{gap:8px;font-size:13px}.
 <p>White lines show estimated joints within 0.6 seconds of contact. Inspect them against the video. Missing or uncertain joints stay blank. Use the crop and contact time from the same clip.</p>
 </details>
 <footer>Padel Replay · MIT · Files stay on this device. Reloading clears the session.</footer>
+</section>
 </main>
 <template id="panel">
 <section class="pane">
@@ -128,6 +255,10 @@ select{max-width:70px;font-size:13px;padding:4px}.notes{gap:8px;font-size:13px}.
 /* core:start */
 const clamp=(n,min,max)=>Math.max(min, Math.min(n,max));
 const full=()=>[0,0,1,1];
+function nextFrameTime(now, elapsedMs, rate, end) {
+  // Limit jumps when decoding takes longer than a frame.
+  return Math.min(end,now+rate*clamp(elapsedMs,0,250)/1000);
+}
 function aligned(items) {
   if (!items.length || items.some(p=>p.hit===null)) return null;
   return [Math.max(-1.5,...items.map(p=>-p.hit)),
@@ -532,6 +663,164 @@ $('#save').onclick=()=>{
   });
 };
 reset();
+// One-video walkthrough. The video stays in the browser's local blob store.
+const picker=$('#pickVideo'),screenBox=$('#clipScreen');
+let clip=null, candidate=null, hitAt=null, returnedAt=null, replaying=false;
+let replayFrame=0,loadingTimer=0;
+function warn(text){$('#quickError').textContent=text}
+function cancelCandidate(){
+  clearTimeout(loadingTimer);
+  if(candidate){dispose(candidate);candidate=null}
+}
+function stopQuick(){
+  cancelAnimationFrame(replayFrame);
+  replaying=false;replayFrame=0;
+  $('#again').textContent='Replay in slow motion';
+  $('#watch').textContent='Play';
+}
+function clearChoice(){
+  $('#cue').textContent='';
+  for(const b of document.querySelectorAll('[data-feet]'))b.setAttribute('aria-pressed','false');
+}
+function updateTime(){
+  if(!clip)return;
+  const t=clip.currentTime;
+  $('#seek').value=t;
+  $('#position').textContent=t.toFixed(2)+' s';
+  $('#stamp').disabled=clip.readyState<2||clip.seeking||(hitAt!==null&&t<=hitAt);
+  $('#watch').textContent=replayFrame?'Pause':'Play';
+}
+function quickStage(){
+  const end=returnedAt!==null,first=hitAt===null;
+  $('#stepName').textContent=end?'Your replay':first?'Step 1 of 2':'Step 2 of 2';
+  $('#prompt').textContent=end?(returnedAt-hitAt).toFixed(2)+' seconds between hits':first?'When did you hit the ball?':'When did they hit back?';
+  $('#directions').textContent=end?'Watch your feet as the other player hits back.':
+    first?'Play or drag to the moment your racket meets the ball. Pause there.':
+    'Play forward. Pause when the other player touches the ball.';
+  $('#stamp').textContent=first?'I hit here':'They hit here';
+  $('#fine').hidden=end;$('#result').hidden=!end;
+  $('#undo').hidden=first;$('#undo').textContent=end?'Change their hit':'Change my hit';
+  updateTime();
+}
+function leaveClip(){
+  stopQuick();cancelCandidate();
+  if(clip){dispose(clip);clip=null}
+  hitAt=returnedAt=null;clearChoice();
+  $('#welcome').hidden=false;$('#session').hidden=true;$('#removeClip').hidden=true;
+}
+function showClip(file){
+  cancelCandidate();stopQuick();
+  if(!file.size||(!file.type.startsWith('video/')&&!/\.(mp4|webm|mov|m4v)$/i.test(file.name))){
+    warn('Choose a video with a few seconds of play.');return;
+  }
+  warn('Opening your video…');
+  const v=document.createElement('video');
+  v.playsInline=true;v.muted=true;v.preload='auto';
+  v.setAttribute('aria-label','Your video');
+  candidate=v;document.body.append(v);
+  const failed=()=>{
+    if(v===candidate)cancelCandidate();
+    else if(v===clip)leaveClip();
+    else return;
+    warn('This video would not play. Try a shorter clip or an MP4 saved on your device.');
+  };
+  v.onerror=failed;
+  loadingTimer=setTimeout(failed,30000);
+  v.onloadeddata=()=>{
+    if(candidate!==v)return;
+    if(!Number.isFinite(v.duration)||v.duration<=0||!v.videoWidth||!v.videoHeight){failed();return}
+    candidate=null;leaveClip();warn('');
+    clip=v;screenBox.replaceChildren(v);
+    $('#welcome').hidden=true;$('#session').hidden=false;$('#removeClip').hidden=false;
+    $('#rate').value='.5';
+    $('#seek').max=v.duration;
+    v.ontimeupdate=v.onseeked=v.onseeking=()=>{if(v===clip)updateTime()};
+
+    quickStage();$('#prompt').focus({preventScroll:true});window.scrollTo(0,0);
+  };
+  v.src=URL.createObjectURL(file);
+}
+function seekClip(t){
+  stopQuick();warn('');
+  clip.currentTime=clamp(t,0,clip.duration);
+  updateTime();
+}
+// Use the same paused-frame seeking for playback and scrubbing. Some mobile
+// decoders hang on a seek immediately after native playback is paused.
+function playClip(review){
+  if(replayFrame){stopQuick();updateTime();return}
+  warn('');
+  const v=clip;
+  if(review)v.currentTime=hitAt;
+  else if(v.currentTime>=v.duration-.001)v.currentTime=hitAt??0;
+  replaying=review;
+  if(review)$('#again').textContent='Pause replay';
+  const end=review?returnedAt:v.duration;
+  let previous=performance.now();
+  function tick(now){
+    if(v!==clip||!replayFrame)return;
+    if(!v.seeking&&v.readyState>=2&&now-previous>=30){
+      const speed=review ? .5 : Number($('#rate').value);
+      const target=nextFrameTime(v.currentTime,now-previous,speed,end);
+      previous=now;
+      v.currentTime=target;
+      if(target>=end){stopQuick();updateTime();return}
+    }
+    replayFrame=requestAnimationFrame(tick);
+  }
+  replayFrame=requestAnimationFrame(tick);
+  updateTime();
+}
+picker.onchange=()=>{const f=picker.files[0];picker.value='';if(f)showClip(f)};
+$('#watch').onclick=()=>playClip(false);
+$('#seek').oninput=()=>seekClip(+$('#seek').value);
+$('#earlier').onclick=()=>seekClip(clip.currentTime-.1);
+$('#later').onclick=()=>seekClip(clip.currentTime+.1);
+
+$('#stamp').onclick=()=>{
+  if(!clip||clip.seeking||clip.readyState<2)return;
+  stopQuick();warn('');
+  if(hitAt===null){
+    if(clip.currentTime>=clip.duration-.01){warn('Move back to a hit with some video left after it.');return}
+    hitAt=clip.currentTime;
+  }else{
+    if(clip.currentTime<=hitAt)return;
+    returnedAt=clip.currentTime;
+  }
+  quickStage();$('#prompt').focus({preventScroll:true});
+};
+$('#undo').onclick=()=>{
+  stopQuick();clearChoice();warn('');
+  if(returnedAt!==null){seekClip(returnedAt);returnedAt=null}
+  else{seekClip(hitAt);hitAt=null}
+  quickStage();
+};
+$('#again').onclick=()=>playClip(true);
+const cues={
+  moving:'Next time, try shortening your last two steps as the other player swings. Check whether you can push off either way.',
+  ready:'At their hit, could you push off either way? Try to get set just as early in your next rally.',
+  unsure:'Try a wider clip that shows your shoes and the other player. A steady phone behind the glass works well.'
+};
+for(const b of document.querySelectorAll('[data-feet]')){
+  b.onclick=()=>{
+    if(replaying||clip.currentTime!==returnedAt)seekClip(returnedAt);
+    clearChoice();b.setAttribute('aria-pressed','true');
+    $('#cue').textContent=cues[b.dataset.feet];
+  };
+}
+$('#another').onclick=()=>{stopQuick();picker.click()};
+$('#removeClip').onclick=()=>{leaveClip();warn('');picker.focus()};
+function switchView(advanced){
+  stop();stopQuick();cancelCandidate();warn('');
+  $('#advanced').hidden=!advanced;$('#quick').hidden=advanced;
+  if(advanced)redraw();
+  window.scrollTo(0,0);
+  (advanced?$('#home'):$('#moreTools')).focus({preventScroll:true});
+}
+$('#moreTools').onclick=()=>switchView(true);
+$('#home').onclick=()=>switchView(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopQuick()});
+
 </script>
 </body>
 </html>

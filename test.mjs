@@ -7,8 +7,8 @@ import { Script, runInNewContext } from 'node:vm';
 const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const script = html.split('<script>')[1].split('</script>')[0];
 const core = script.split('/* core:start */')[1].split('/* core:end */')[0];
-const { aligned, cropFrom, fit, checkedTrack, estimate } =
-  runInNewContext(core + '\n;({aligned,cropFrom,fit,checkedTrack,estimate})');
+const { aligned, cropFrom, fit, checkedTrack, estimate, nextFrameTime } =
+  runInNewContext(core + '\n;({aligned,cropFrom,fit,checkedTrack,estimate,nextFrameTime})');
 
 test('standalone script parses and denies remote connections', () => {
   new Script(script);
@@ -49,4 +49,17 @@ test('reject mismatched clip, crop, schema, time or joint coordinates', () => {
     {samples:[{t:1,joints:{ra:[.1,NaN,.4]}}]},{samples:[]}
   ]) assert.throws(()=>checkedTrack({...track,...bad},clip));
   assert.throws(()=>checkedTrack(track,{...clip,hit:null}));
+});
+
+test('guided playback respects speed, slow decoding and the marked return', () => {
+  assert.equal(nextFrameTime(2,100,.5,3),2.05);
+  assert.equal(nextFrameTime(2,100,.25,3),2.025);
+  assert.equal(nextFrameTime(2,1200,.5,3),2.125);
+  assert.equal(nextFrameTime(2.99,100,.5,3),3);
+});
+
+test('the starting view offers one local video before the illustrated comparison', () => {
+  assert.match(html, /Choose my video<input id="pickVideo" type="file" accept="video\/\*"/);
+  assert.match(html, /<section id="advanced" hidden>/);
+  assert.doesNotMatch(html, /src="(?:data:video|replay\.png)/);
 });
