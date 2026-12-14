@@ -1,0 +1,8 @@
+# Recordings, annotations and local exports stay private.
+*
+!.gitignore
+!README.md
+!LICENSE
+!index.html
+!track.swift
+!test.mjs

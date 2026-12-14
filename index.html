@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Padel Replay</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b1119;--text:#f2f6fa;--soft:#aabacd;--line:#2c3b4a;--surface:#1a2736;--ball:#ffdc80}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;margin:0}
+main{max-width:1060px;padding:22px 24px 40px;margin:auto}
+header,.line,.bar,.actions,.row{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1,h2,p,figure{margin:0}
+h1{font-size:22px;letter-spacing:-.05em;display:flex;align-items:center;gap:10px}
+h1:before{content:"";width:17px;height:21px;border:2px solid #fff;border-radius:3px;background:linear-gradient(90deg,transparent 44%,white 44% 56%,transparent 56%) center/100% 52% no-repeat,linear-gradient(transparent 20%,white 20% 28%,transparent 28% 72%,white 72% 80%,transparent 80%)}
+h2{font-size:clamp(20px,3vw,28px);letter-spacing:-.035em;line-height:1.15}
+.intro{margin:20px 0 14px}
+.intro p{margin-top:6px}
+small,.hint,summary,p{color:var(--soft);font-size:14px}
+button,.pick,select{font-family:inherit;font-weight:600;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 13px;min-height:44px;cursor:pointer;touch-action:manipulation}
+.pick,.primary{background:var(--text);color:var(--bg);border-color:transparent}
+.pick{display:inline-flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+button:disabled,input:disabled{opacity:.48;cursor:default}
+button:enabled:hover,.pick:hover,select:hover{border-color:var(--soft)}
+:focus-visible,.pick:focus-within{outline:3px solid #83cfff;outline-offset:3px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pane{min-width:0}
+.line{margin-bottom:8px}
+.title{display:flex;align-items:center;gap:8px;font-weight:650;min-width:0}
+.letter{background:#28394b;display:inline-grid;place-items:center;min-width:25px;height:25px;border-radius:6px;font-size:13px}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame{background:#111d2a;border-radius:11px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;outline-offset:-4px}
+canvas.selecting{cursor:crosshair;touch-action:manipulation}
+.badge{position:absolute;left:10px;top:10px;font-size:12px;line-height:1;padding:7px 9px;font-weight:600;background:#08101fc9;border-radius:5px;pointer-events:none}
+.time,output,.metrics,code{font:13px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.time{position:absolute;bottom:10px;right:10px;background:#08101fc9;border-radius:4px;padding:4px 8px;pointer-events:none}
+.metrics{display:flex;gap:4px 12px;flex-wrap:wrap;color:var(--soft);margin:9px 0 4px}
+.metrics b{color:var(--text)}
+.bar input,.row input{width:100%;min-width:20px;height:44px;margin:0;accent-color:#ecf5ff;cursor:ew-resize}
+.bar{margin-top:9px}
+.bar button{min-width:44px;padding:6px 10px}
+.actions{flex-wrap:wrap;gap:6px;margin-top:6px}
+.actions button{flex:auto;padding:8px;font-size:13px}
+.notice{color:var(--ball);font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.controls{border-block:1px solid var(--line);padding:14px 0;margin:16px 0 12px}
+.row{margin-bottom:8px}
+.row output{white-space:nowrap;min-width:79px;text-align:right;font-size:15px}
+#play{min-width:86px}
+.controls .actions button{flex:1}
+button[aria-pressed=true]{color:#131b24;background:#ffdc80;border-color:transparent}
+#status{margin:8px 0 0}
+.notes label{display:inline-flex;gap:6px;align-items:center;min-height:44px}.notes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+label{cursor:pointer}
+input[type=checkbox]{accent-color:var(--ball);width:16px;height:16px;vertical-align:middle}
+summary{min-height:44px;cursor:pointer;color:var(--text);font-weight:600;padding:10px 0}
+details p{margin:0 0 8px}
+code{display:block;padding:10px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px;user-select:all;margin:8px 0}
+video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+footer{color:var(--soft);font-size:12px;margin-top:17px}
+@media(max-width:700px){
+main{padding:14px 12px 28px}.grid{gap:8px}h1{font-size:18px}header{gap:4px;padding-bottom:11px}header small{font-size:12px}.intro{margin:14px 0}
+.line{gap:5px;flex-wrap:wrap}.name{font-size:13px;max-width:112px}.pick{font-size:13px;width:100%;padding:7px;min-height:44px}
+canvas{aspect-ratio:1/1.25}.badge,.time{font-size:10px;padding:5px;left:5px;top:6px}.time{bottom:6px;right:5px;left:auto;top:auto}
+.bar{gap:3px}.bar button{min-width:44px;padding:2px;min-height:44px}.actions{gap:4px}.actions button{font-size:12px;min-height:44px;padding:6px 4px}
+.metrics{display:grid;font-size:12px;margin:6px 0}.row{gap:5px}#play{min-width:62px;padding:6px}.row output{font-size:13px;min-width:64px}
+select{max-width:70px;font-size:13px;padding:4px}.notes{gap:8px;font-size:13px}.controls{margin-top:10px;padding:10px 0}
+.hint,p,summary{font-size:13px}details .pick{width:auto}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Padel Replay</h1><small>Offline · No uploads</small></header>
+<div class="intro"><h2>Were you ready for the next ball?</h2>
+<p id="guide">Illustrated demo. Compare the two recoveries, or open your own clips to start.</p></div>
+<div class="grid" id="panes"></div>
+<div class="controls">
+<div class="row">
+<button id="play" class="primary">Play</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1">1×</option></select>
+<input type="range" id="clock" min="-0.5" max="1" value="0" step="any" aria-label="Time relative to contact">
+<output id="offset" for="clock"></output>
+</div>
+<div class="actions"><button data-step="-0.25">Before</button><button data-step="0">Contact</button><button data-step="0.35">+350 ms</button><button id="reply">Their hit</button></div>
+<p id="status" role="status"></p>
+</div>
+<div class="notes">
+<button id="save">Save still (PNG)</button><button id="reset">Reset demo</button>
+<label><input type="checkbox" id="marks" checked> Show marks</label>
+<label><input type="checkbox" id="ghost"> Contact ghost</label>
+<label id="courtToggle" hidden><input type="checkbox" id="court"> Full frame</label>
+</div>
+<p id="feedback" class="notice" role="alert"></p>
+<details><summary>How to compare two shots</summary>
+<p>Open a short clip in A and a second in B. The first clip replaces both illustrations. One clip works too. Drag each small slider to the instant the racket meets the ball and choose Set hit. Use the − and + buttons for 1/60 second adjustments.</p>
+<p>Find the opponent's next contact in each clip and choose Set reply. Use the shared slider to see equal time after your two hits. Their hit freezes each clip at its own reply time.</p>
+<p>To zoom in, select Crop and tap two opposite corners around one player. Leave room for the full movement. Pin foot lets you mark a shoe at contact. The gold ring stays there so you can judge the next step. A contact ghost blends in the contact frame.</p>
+<p>Select Full frame to check the other players without losing your crop. Use similar shots and camera angles. A still frame cannot tell you how your weight is distributed. The demo shows invented examples. Save still includes both visible views and overlays. Get permission before sharing footage.</p>
+</details>
+<details><summary>Optional pose tracking on a Mac</summary>
+<p>Mark contact and crop around one player first. In Terminal, from the folder with track.swift, replace clip.mp4 with your local video path. Run the command for that clip, then load its JSON below. Requires Swift and Apple Vision.</p>
+<div id="trackers"></div>
+<p>White lines show estimated joints within 0.6 seconds of contact. Inspect them against the video. Missing or uncertain joints stay blank. Use the crop and contact time from the same clip.</p>
+</details>
+<footer>Padel Replay · MIT · Files stay on this device. Reloading clears the session.</footer>
+</main>
+<template id="panel">
+<section class="pane">
+<div class="line"><div class="title"><span class="letter"></span><span class="name"></span></div><label class="pick">Open clip<input type="file" accept="video/mp4,video/webm,video/quicktime,.m4v"></label></div>
+<div class="frame"><canvas width="960" height="720"></canvas><span class="badge"></span><span class="time"></span></div>
+<div class="metrics"></div>
+<div class="manual" hidden>
+<div class="bar"><button class="back">−</button><input type="range" min="0" max="1" step="any" value="0"><button class="next">+</button></div>
+<div class="actions"><button class="hit">Set hit</button><button class="answer">Set reply</button></div>
+<div class="actions"><button class="crop">Crop</button><button class="pin">Pin foot</button><button class="clear">Clear marks</button></div>
+</div>
+<p class="notice" role="status"></p>
+</section>
+</template>
+<script>
+'use strict';
+/* core:start */
+const clamp=(n,min,max)=>Math.max(min, Math.min(n,max));
+const full=()=>[0,0,1,1];
+function aligned(items) {
+  if (!items.length || items.some(p=>p.hit===null)) return null;
+  return [Math.max(-1.5,...items.map(p=>-p.hit)),
+          Math.min(3,...items.map(p=>p.duration-p.hit))];
+}
+function cropFrom(a,b){
+  return [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
+}
+function fit(w,h,aspect,box){
+  const shape=aspect*box[2]/box[3];
+  const width=Math.min(w,h*shape),height=width/shape;
+  return [(w-width)/2,(h-height)/2,width,height];
+}
+function checkedTrack(track,p) {
+  const unit=x=>Number.isFinite(x)&&x>=0&&x<=1;
+  const match=(a,b,delta)=>Number.isFinite(a)&&Math.abs(a-b)<=delta;
+  if(p.hit===null || track?.version!==1 || !match(track.duration,p.duration,.08) ||
+    !match(track.aspect,p.aspect,.02) || !match(track.contact,p.hit,.002) ||
+    !Array.isArray(track.box)||track.box.length!==4||track.box.some((v,i)=>!match(v,p.box[i],.0001)) ||
+    !Array.isArray(track.samples)||!track.samples.length||track.samples.length>80)
+    throw Error('Check the clip, crop and hit time. They must match the pose file.');
+  let last=-1;
+  for(const s of track.samples) {
+    if(!Number.isFinite(s?.t)||s.t<=last||s.t<0||s.t>p.duration+.08||Math.abs(s.t-p.hit)>.75||
+       !s.joints||typeof s.joints!=='object'||Array.isArray(s.joints)||
+       Object.values(s.joints).some(v=>!Array.isArray(v)||v.length!==3||!v.every(unit)))
+      throw Error('Invalid pose sample.');
+    last=s.t;
+  }
+  return track.samples;
+}
+function estimate(samples,time){
+  if(!samples?.length)return {};
+  const s=samples.reduce((best,v)=>Math.abs(v.t-time)<Math.abs(best.t-time)?v:best);
+  if(Math.abs(s.t-time)>.045)return {};
+  return Object.fromEntries(Object.entries(s.joints).filter(([,a])=>a[2]>=.55));
+}
+/* core:end */
+const $=s=>document.querySelector(s), clock=$('#clock'), statusLine=$('#status');
+const pairs=[['nose','neck'],['neck','rs'],['rs','re'],['re','rw'],['neck','ls'],['ls','le'],['le','lw'],
+  ['rs','rh'],['ls','lh'],['rh','lh'],['rh','rk'],['rk','ra'],['lh','lk'],['lk','la']];
+const panels=[];
+let mode='demo',offset=.35,view='sync',timer=0;
+const current=()=>panels.filter(p=>p.demo||p.video);
+const sec=t=>t.toFixed(3)+' s';
+function stop(){clearTimeout(timer);timer=0;$('#play').textContent='Play'}
+function message(text){$('#feedback').textContent=text}
+function line(c,a,b,color,width){
+  c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.lineWidth=width;
+  c.strokeStyle=color;c.lineCap='round';c.stroke();
+}
+function circle(c,x,y,r,color,fill=true){
+  c.beginPath(); c.arc(x,y,r,0,2*Math.PI);
+  if(fill){c.fillStyle=color;c.fill()}else{c.strokeStyle=color;c.lineWidth=4;c.stroke()}
+}
+function skeleton(c,joints,project){
+  for(const [a,b] of pairs)if(joints[a]&&joints[b])line(c,project(joints[a]),project(joints[b]),'#f9fcff',4);
+  for(const v of Object.values(joints))circle(c,...project(v),6,'#fff');
+}
+
+// Original diagram. All timing and coordinates here are illustrative.
+function illustration(c,p,t,show){
+  c.save(); c.scale(p.canvas.width/960,p.canvas.height/720);
+  const grad=c.createLinearGradient(0,0,0,720);
+  grad.addColorStop(0,'#133568');grad.addColorStop(1,'#255b9f');
+  c.fillStyle=grad;c.fillRect(0,0,960,720);
+  for(let x=0;x<=960;x+=20)line(c,[x,51],[x,145],'#537194',1.2);
+  for(let y=53;y<146;y+=15)line(c,[0,y],[960,y],'#537194',1.2);
+  line(c,[0,50],[960,50],'#c3d2e6',8);
+  line(c,[0,145],[960,145],'#101f3d',4);
+  line(c,[0,531],[960,531],'#d3e5ff',6);
+  line(c,[740,145],[855,575],'#d3e5ff',6);
+  line(c,[145,145],[-48,720],'#d3e5ff',6);
+  const d=t-p.hit,back=clamp(d/.35,0,1),run=clamp((d-.35)/1.05,0,1);
+  const swing=clamp((d+.25)/.55,0,1),load=clamp(-d/.5,0,1);
+  const x=385+(p.i?112*back:-62*back)+78*run;
+  const y=489+(p.i?-10*back:125*back)-(p.i?105:193)*run-96*load;
+  const left=[x-76+58*run*(1-p.i),y-12],right=[x+45+(p.i?34:0)*back,y+5];
+  c.fillStyle='#0b214a80';c.beginPath();c.ellipse(x,y+3,128,18,0,0,Math.PI*2);c.fill();
+  const sh=[x+39,y-184],hand=[x+112-210*Math.pow(swing,3),y-255+152*swing-6*load];
+  const elbow=[x+108-101*swing,y-144-38*(1-swing)];
+  const racket=[hand[0]+72*Math.cos(3.45*swing),hand[1]-97*Math.sin(3.45*swing)];
+  const h=[x,y-98],k1=[x-49,y-63],k2=[x+60-39*run,y-56];
+  for (const [a,b] of [[h,k1],[h,k2],[k1,left],[k2,right]])line(c,a,b,'#14243d',32);
+  for (const shoe of [left,right])line(c,[shoe[0]-6,shoe[1]],[shoe[0]+23,shoe[1]-3],'#f7fbff',18);
+  line(c,[x-30,y-185],[x-100,y-250+125*swing],'#b0cfe8',21);
+  line(c,[x,y-114],[x,y-184],p.i?'#7ce0cb':'#e6edf5',84);
+  circle(c,x-7,y-240,36,'#12243f');
+  line(c,sh,elbow,'#b0cfe8',25);line(c,elbow,hand,'#b0cfe8',20);
+  line(c,hand,racket,'#131c34',13);
+  c.save();c.translate(...racket);c.rotate(1.57-3.45*swing);
+  c.fillStyle='#0c172d';c.strokeStyle='#ccdef5';c.lineWidth=4;c.beginPath();c.ellipse(0,0,33,46,0,0,2*Math.PI);c.fill();c.stroke();
+  for(let i=-1;i<=1;i++)for(let j=-2;j<=2;j++)circle(c,i*13,j*13,3,'#a5bad0');
+  c.restore();
+  const hitY=489-255+152*(.25/.55)-97*Math.sin(3.45*.25/.55);
+  circle(c,478+156*d,hitY-(d<0?440:240)*Math.abs(d),12,'#ffe488');
+  if(show)circle(c,430,494,33,'#ffdc80',false);
+  c.restore();
+}
+function draw(p){
+  if(panels.some(busy))return;
+  const c=p.canvas.getContext('2d'),w=p.canvas.width,h=p.canvas.height;
+  const show=$('#marks').checked;
+  c.fillStyle='#101c29';c.fillRect(0,0,w,h);
+  if(p.demo){
+    if($('#ghost').checked){
+      illustration(c,p,p.hit,false);c.globalAlpha=.72;
+    }
+    illustration(c,p,p.time,show);c.globalAlpha=1;
+  }else if(p.video&&p.video.readyState>=2){
+    const box=$('#court').checked?full():p.box;
+    const rect=fit(w,h,p.aspect,box),[dx,dy,dw,dh]=rect,[x,y,bw,bh]=box;
+    const project=([u,v])=>[dx+(u-x)*dw/bw,dy+(v-y)*dh/bh];
+    const paint=source=>c.drawImage(source,x*p.video.videoWidth,y*p.video.videoHeight,
+      bw*p.video.videoWidth,bh*p.video.videoHeight,...rect);
+    paint(p.video);
+    if($('#ghost').checked&&p.ghost){
+      c.globalAlpha=.33;
+      c.drawImage(p.ghost,x*p.ghost.width,y*p.ghost.height,bw*p.ghost.width,bh*p.ghost.height,...rect);
+      c.globalAlpha=1;
+    }
+    c.save();c.beginPath();c.rect(...rect);c.clip();
+    if(show){
+      skeleton(c,estimate(p.samples,p.time),project);
+      if(p.pin)circle(c,...project(p.pin),22,'#ffdc80',false);
+    }
+    if(p.corner)circle(c,...project(p.corner),11,'#ffdc80');
+    c.restore();
+  }else{
+    c.fillStyle='#aabacd';c.font='500 32px system-ui';c.textAlign='center';
+    c.fillText('Open a second clip',w/2,h/2);
+  }
+  p.el('.time').textContent=p.video||p.demo?sec(p.time):'';
+  p.el('.badge').textContent=p.demo?'Illustration':p.video?(p.samples&&show?(Object.keys(estimate(p.samples,p.time)).length?'Pose estimate':'No pose here'):'Local clip'):'';
+  for(const el of [p.el('.badge'),p.el('.time')])el.hidden=!el.textContent;
+}
+function resize(p){
+  p.canvas.height=innerWidth<=700?1200:720;
+  // The diagram uses a fixed court ratio. Keep people in proportion at phone width.
+  if(p.demo){p.canvas.height=720;p.canvas.style.aspectRatio='4/3'}
+  else p.canvas.style.aspectRatio='';
+  draw(p);
+}
+function cancelTool(p){
+  if(p.originalBox){p.box=p.originalBox;p.originalBox=null}
+  p.tool='';p.corner=null;p.canvas.classList.remove('selecting');
+  p.el('.crop').textContent='Crop';p.el('.pin').textContent='Pin foot';
+  p.el('.notice').textContent='';
+}
+function busy(p){return !!(p.video && (p.video.seeking||p.video.readyState<2))}
+function refresh(){
+  const list=current(),range=aligned(list),waiting=panels.some(busy);
+  $('#courtToggle').hidden=mode==='demo';
+  $('#guide').textContent=mode==='demo'?'Illustrated demo. Compare two recoveries, or open your own clips to start.':
+    !range?'Use each clip slider to find racket contact. Set hit for each clip.':
+    list.some(p=>p.reply===null)?'Now find the opponent’s return in each clip and set the reply.':'Compare at equal times, or choose Their hit to freeze each return.';
+  for(const p of panels){
+    p.el('.manual').hidden=!p.video;
+    p.el('.name').textContent=p.demo?(p.i?'Wide lob':'Deep lob'):p.video?'Your clip':list.length?'Optional':'Choose clip';
+    p.el('.metrics').replaceChildren();
+    if(p.demo||p.video)for(const [label,value] of [['Hit',p.hit],['To reply',p.reply===null?null:p.reply-p.hit]]){
+      const item=document.createElement('span'),num=document.createElement('b');
+      num.textContent=value===null?'...':sec(value);item.append(label+' ',num);p.el('.metrics').append(item);
+    }
+    p.track.hidden=!p.video||p.hit===null||p.tool==='crop';
+    p.track.querySelector('code').textContent='(set -C; swift track.swift clip.mp4 '+(p.hit??0).toFixed(5)+' '+(p.originalBox??p.box).map(v=>v.toFixed(6)).join(',')+' > pose-'+p.letter+'.json)';
+    buttons(p);
+  }
+  clock.disabled=!range;$('#play').disabled=!range;
+  if(range){clock.min=range[0];clock.max=range[1];clock.value=clamp(offset,...range)}
+  for(const b of document.querySelectorAll('[data-step]')){
+    const t=Number(b.dataset.step);
+    b.disabled=!range||t<range[0]||t>range[1];b.setAttribute('aria-pressed',view==='sync'&&!!range&&Math.abs(t-offset)<.0001);
+  }
+  $('#reply').disabled=!range||list.some(p=>p.reply===null);
+  $('#reply').setAttribute('aria-pressed',view==='reply');
+  $('#save').disabled=waiting||!list.length;
+  $('#offset').textContent=view==='reply'?'Reply':view==='sync'&&range?(offset>0?'+':'')+Math.round(offset*1000)+' ms':'Manual';
+  statusLine.textContent=view==='reply'?'Each clip is paused when the opponent hits back.':
+    view==='sync'&&range?'Shared time from contact. The gold ring marks the foot at contact.':
+    'Adjust each clip separately. Choose Contact to sync again once both hits are set.';
+  if(mode==='local'&&view==='sync'&&range){
+    statusLine.textContent='Time is relative to your marked hit. '+(panels.some(p=>p.pin)&&$('#marks').checked?'Gold rings mark the shoes at contact.':'Use Pin foot to add a reference ring.');
+  }
+  if(!range)statusLine.textContent='Mark a hit in each open clip to unlock playback.';
+  if(timer)statusLine.textContent='Playing from your marked hit times.';
+  if(panels.some(p=>p.pending))statusLine.textContent='Checking the new clip…';
+  $('#panes').setAttribute('aria-busy',String(waiting));
+  if(waiting)$('#offset').textContent='Seeking…';
+}
+function buttons(p){
+  for(const k of ['.hit','.answer','.pin','.crop'])p.el(k).disabled=panels.some(busy);
+  p.el('.answer').disabled=panels.some(busy)||p.hit===null||p.time<=p.hit;
+  p.el('.pin').disabled=panels.some(busy)||p.hit===null;
+}
+function seek(p,t){
+  if(!p.video&&!p.demo)return;
+  cancelTool(p);
+  p.time=clamp(t,0,p.duration);
+  p.slider.value=p.time;
+  if(p.demo||Math.abs(p.video.currentTime-p.time)<.00001)return;
+  p.video.currentTime=p.time;
+}
+function sync(t){
+  const list=current(),bounds=aligned(list);
+  if(!bounds)return;
+  offset=clamp(t,...bounds);view='sync';message('');
+  for(const p of list)seek(p,p.hit+offset);
+  present();
+}
+// Keep both previous images on screen until both new frames have decoded.
+function present(){
+  if(!panels.some(busy))redraw();
+  refresh();
+}
+function manual(p,t){stop();view='manual';message('');seek(p,t);present()}
+function clear(p){
+  cancelTool(p);
+  Object.assign(p,{pin:null,hit:null,reply:null,ghost:null,samples:null,box:full()});
+}
+function dispose(video){
+  const url=video.src;
+  video.onerror=video.onloadeddata=video.onseeked=video.oncanplay=null;
+  video.removeAttribute('src');video.load();video.remove();
+  URL.revokeObjectURL(url);
+}
+function discardCandidate(p){
+  if(p.pending){dispose(p.pending);p.pending=null}
+}
+function release(p){
+  p.generation++;clear(p);
+  if(p.video){dispose(p.video);p.video=null}
+  Object.assign(p,{time:0,demo:false,aspect:4/3,duration:0});
+  resize(p);
+}
+function reset(){
+  stop();mode='demo';message('');
+  $('#marks').checked=true;$('#ghost').checked=false;$('#court').checked=false;
+  for(const p of panels){
+    discardCandidate(p);release(p);
+    Object.assign(p,{demo:true,hit:1,reply:p.i?1.85:2.2,duration:2.5});
+    resize(p);
+  }
+  sync(.35);
+}
+function openClip(p,file){
+  stop();message('');discardCandidate(p);
+  if(!/\.(mp4|webm|mov|m4v)$/i.test(file.name)||!file.size){message('Select a nonempty MP4, MOV, M4V or WebM clip.');refresh();return}
+  const video=document.createElement('video');
+  p.pending=video;
+  video.playsInline=true;video.muted=true;video.preload='auto';video.setAttribute('aria-hidden','true');
+  document.body.append(video);
+  function failed(){
+    if(p.pending===video)discardCandidate(p);
+    else if(p.video===video){stop();release(p);view='manual'}
+    else return;
+    message('Cannot read clip '+p.letter+'. Try an H.264 MP4.');present();
+  }
+  video.onerror=failed;
+  video.onloadeddata=()=>{
+    if(p.pending!==video)return;
+    if(!(Number.isFinite(video.duration)&&video.duration>0&&video.videoWidth&&video.videoHeight)){failed();return}
+    // Swap only after decoding a real frame. Invalid replacements retain all marks.
+    stop();p.pending=null;view='manual';
+    if(mode==='demo'){for(const item of panels)release(item);mode='local'}
+    else release(p);
+    p.video=video;
+    p.duration=video.duration;p.aspect=video.videoWidth/video.videoHeight;
+    p.slider.max=p.duration;p.slider.value=p.time=0;
+    resize(p);present();
+  };
+  video.onseeked=video.oncanplay=()=>{if(p.video===video)present()};
+  video.src=URL.createObjectURL(file);refresh();
+}
+
+function choose(p,tool){
+  stop();
+  if(p.tool===tool){cancelTool(p);draw(p);refresh();return}
+  $('#court').checked=false;
+  for(const item of panels){if(item!==p)cancelTool(item)}
+  redraw();
+  if(tool==='pin')manual(p,p.hit);
+  else {cancelTool(p);p.originalBox=p.box;p.box=full();draw(p)}
+  p.tool=tool;p.canvas.classList.add('selecting');
+  p.el('.'+tool).textContent='Cancel';
+  p.el('.notice').textContent=tool==='pin'?'Tap the shoe at contact.':'Tap two opposite corners of the crop.';
+  refresh();
+}
+function point(p,event){
+  if(!p.tool||panels.some(busy))return;
+  const r=p.canvas.getBoundingClientRect(),[x,y,w,h]=fit(r.width,r.height,p.aspect,p.box);
+  const a=(event.clientX-r.left-x)/w,b=(event.clientY-r.top-y)/h;
+  if(a<0||a>1||b<0||b>1)return;
+  if(p.tool==='pin'){
+    p.pin=[p.box[0]+a*p.box[2],p.box[1]+b*p.box[3]];$('#marks').checked=true;
+  }else if(!p.corner){p.corner=[a,b];draw(p);return}
+  else{
+    const box=cropFrom(p.corner,[a,b]);
+    if(box[2]<.03||box[3]<.03){p.corner=null;p.el('.notice').textContent='Crop too small. Tap two corners again.';draw(p);return}
+    p.box=box;p.originalBox=null;p.samples=null;
+  }
+  cancelTool(p);redraw();refresh();
+}
+function redraw(){for(const p of panels)draw(p)}
+function create(i){
+  const node=$('#panel').content.firstElementChild.cloneNode(true),el=s=>node.querySelector(s);
+  const letter=i?'B':'A',canvas=el('canvas'),slider=el('.bar input');
+  const track=document.createElement('div');
+  track.innerHTML='<code></code><label class="pick">Load pose '+letter+'<input type="file" accept=".json,application/json"></label>';
+  $('#trackers').append(track);$('#panes').append(node);
+  const p={i,letter,el,canvas,slider,track,generation:0};
+  panels.push(p);
+  node.setAttribute('aria-label','Clip '+letter);el('.letter').textContent=letter;
+  canvas.setAttribute('aria-label','Replay '+letter);
+  el('.pick input').setAttribute('aria-label','Open clip '+letter);
+  el('.pick input').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openClip(p,f)};
+  slider.setAttribute('aria-label','Find contact in clip '+letter);
+  slider.oninput=()=>manual(p,+slider.value);
+  for(const [selector,sign] of [['.back',-1],['.next',1]]){
+    el(selector).setAttribute('aria-label',(sign<0?'Back':'Forward')+' 1/60 second in '+letter);
+    el(selector).onclick=()=>manual(p,p.time+sign/60);
+  }
+  el('.hit').onclick=()=>{
+    stop();if(busy(p))return;
+    cancelTool(p);p.hit=p.time;p.pin=p.samples=p.reply=null;
+    const ghost=document.createElement('canvas');
+    const scale=Math.min(1,1920/Math.max(p.video.videoWidth,p.video.videoHeight));
+    ghost.width=Math.max(1,Math.round(p.video.videoWidth*scale));
+    ghost.height=Math.max(1,Math.round(p.video.videoHeight*scale));
+    ghost.getContext('2d').drawImage(p.video,0,0,ghost.width,ghost.height);p.ghost=ghost;
+    view='manual';refresh();draw(p);
+  };
+  el('.answer').onclick=()=>{
+    stop();if(busy(p)||p.hit===null||p.time<=p.hit)return;
+    p.reply=p.time;cancelTool(p);refresh();draw(p);
+  };
+  el('.clear').onclick=()=>{stop();clear(p);view='manual';refresh();draw(p)};
+  el('.crop').onclick=()=>choose(p,'crop');
+  el('.pin').onclick=()=>choose(p,'pin');
+  canvas.onclick=e=>point(p,e);
+  track.querySelector('input').onchange=async e=>{
+    const file=e.target.files[0]; e.target.value='';
+    if(!file)return;
+    const generation=p.generation;
+    try{
+      if(file.size>1024*1024)throw Error('Pose files must be under 1 MB.');
+      const data=JSON.parse(await file.text());
+      if(generation!==p.generation||p.tool==='crop')return;
+      p.samples=checkedTrack(data,p);$('#marks').checked=true;
+      stop();manual(p,p.hit);redraw();message('Pose '+letter+' loaded. Verify the joints against your video.');
+    }catch(error){message(error instanceof SyntaxError?'Invalid JSON. Select a pose file.':error.message)}
+  };
+  new ResizeObserver(()=>resize(p)).observe(node);
+}
+for(const i of [0,1])create(i);
+clock.oninput=()=>{stop();sync(+clock.value)};
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>{stop();sync(+b.dataset.step)};
+$('#reply').onclick=()=>{
+  stop();view='reply';for(const p of current())seek(p,p.reply);present();
+};
+$('#play').onclick=()=>{
+  if(timer){stop();refresh();return}
+  const [lo,hi]=aligned(current());
+  if(view!=='sync'||offset>=hi-.001)sync(lo);
+  $('#play').textContent='Pause';
+  let previous=performance.now();
+  function next(){
+    const now=performance.now();
+    if(!panels.some(busy)){
+      sync(offset+Math.min(100,now-previous)/1000*Number($('#speed').value));
+      if(offset>=hi){stop();refresh();return}
+    }
+    previous=now;timer=setTimeout(next,24);
+  }
+  timer=setTimeout(next,24);
+};
+$('#reset').onclick=reset;
+$('#court').onchange=()=>{for(const p of panels)cancelTool(p);redraw();refresh()};
+$('#ghost').onchange=redraw;$('#marks').onchange=()=>{redraw();refresh()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){stop();for(const p of panels)cancelTool(p);redraw();refresh()}});
+$('#save').onclick=()=>{
+  stop();const list=current();
+  if(!list.length||panels.some(busy))return;
+  const out=document.createElement('canvas'),height=list[0].canvas.height;
+  out.width=960*list.length;out.height=height+114;
+  const c=out.getContext('2d');
+  c.fillStyle='#0b1119';c.fillRect(0,0,out.width,out.height);
+  list.forEach((p,i)=>{
+    const x=i*960;c.drawImage(p.canvas,x,0,960,height);c.fillStyle='#fff';c.font='600 29px system-ui';
+    const label=p.demo?'Illustration '+p.letter:'Clip '+p.letter;
+    const time=p.hit===null?sec(p.time):Math.round((p.time-p.hit)*1000)+' ms from contact';
+    c.fillText(label+'   /   '+time,x+24,height+46);
+    c.font='24px system-ui';c.fillStyle='#bdcede';
+    c.fillText('Padel Replay'+(view==='reply'?'   /   Opponent contact':''),x+24,height+86);
+  });
+  out.toBlob(blob=>{
+    if(!blob){message('Could not save the image.');return}
+    const link=document.createElement('a'),url=URL.createObjectURL(blob);
+    link.href=url;link.download='padel-replay.png';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  });
+};
+reset();
+</script>
+</body>
+</html>
