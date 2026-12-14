@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.js https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b1119">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
 <title>Padel Replay | Review your own video</title>
-<meta name="description" content="Watch your padel clip in slow motion. Mark two hits and check your footwork at the return. Your video stays on your device.">
+<meta name="description" content="Mark contact and review your padel shot in slow motion with on-device pose estimates. Your video stays on your device.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0b1119;--text:#f2f6fa;--soft:#aabacd;--line:#2c3b4a;--surface:#1a2736;--ball:#ffdc80}
@@ -75,149 +75,119 @@ select{max-width:70px;font-size:13px;padding:4px}.notes{gap:8px;font-size:13px}.
 .hint,p,summary{font-size:13px}details .pick{width:auto}
 }
 
-/* One clip at a time. The two-clip studio is a separate, optional view. */
-#quick{max-width:970px;margin:auto}
-#quick h2{font-size:clamp(28px,4.7vw,38px);line-height:1.1;text-wrap:balance;letter-spacing:-.035em}
-#directions{font-size:17px;line-height:1.48;margin:13px auto 0;text-wrap:pretty}
-#quick .big{width:100%;font-size:17px;padding:15px 12px;font-weight:680;border-radius:12px}
-button.text{background:transparent;color:#c4d5e6;border:0;text-decoration:underline;text-underline-offset:4px;font-weight:500}
-button.text:hover{color:white}
-.more,.smallActions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}
-.more{padding-top:8px;border-top:1px solid var(--line);margin:18px auto 0}
-#quickError:not(:empty),#cue:not(:empty){padding:12px 0;color:var(--ball);font-size:15px}
-#quickError{text-align:center}
-#session{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center;margin:24px auto}
-#clipScreen{background:#080d14;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-#clipScreen video{position:static;opacity:1;width:100%;height:auto;max-height:64vh;display:block;object-fit:contain;pointer-events:auto}
-#stepName{color:#ffdc80;font-size:15px;font-weight:650;margin-bottom:8px}
-#quick #work h2{font-size:clamp(24px,3.2vw,32px)}
-#prompt:focus{outline:none}
-#fine .row{gap:8px;margin-top:14px}
-#fine button,#fine select{font-size:15px;flex:1;min-width:0;white-space:nowrap;padding:9px}
-#fine select{max-width:none;flex:1.9}
-#fine #watch{flex:none;min-width:74px}
-#position{min-width:61px}
-#quick #stamp,#again{margin:15px 0 0}
-#quick fieldset{min-width:0;margin:21px 0 0;border:none;padding:0}
-#quick legend{padding:0;font-size:16px;font-weight:550;margin-bottom:9px}
-.responses{display:flex;gap:6px;flex-wrap:wrap}
-.responses button{flex:auto;padding:8px 9px}
-.smallActions{margin:6px 0 0}
-#session .text{padding:7px;font-size:14px}
-#advanced .intro{margin-top:6px}
-#home{padding:8px 0;margin:5px 0}
-#quick #cue{line-height:1.5}
-@media(max-width:760px){
-  #session{display:flex;flex-direction:column;margin:12px 0;gap:14px}
-  #clipScreen,#work{width:100%;max-width:540px}
-  #clipScreen video{max-height:40vh}
-  #quick #directions{margin:7px 0;font-size:15px}
-  #quick #stepName{margin:0 0 4px}
-  #quick #fine .row{margin-top:7px}
-  .smallActions{margin:1px 0}
-  .more{margin-top:10px}
+/* Shot viewer. The court is also the player's working surface. */
+main:has(#quick:not([hidden])){max-width:1250px;padding-inline:clamp(22px,5vw,64px)}
+header small,button.text,#extras a,.big{display:inline-flex;gap:8px;align-items:center}
+header small{font-size:13px}
+header{padding-block:5px 22px}
+#quick{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);column-gap:6%;padding-top:clamp(28px,5vh,80px);align-items:center}
+#quick>*{min-width:0}
+#quick h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:680;line-height:1.06;letter-spacing:-.04em;text-wrap:balance}
+#quick #welcome h2{font-size:clamp(3.5rem,6.4vw,5.6rem);line-height:.99}
+#quick p{font-size:clamp(1rem,1.45vw,1.17rem);line-height:1.5;text-wrap:pretty;color:#bfcbda;margin-top:16px}
+#welcome p{max-width:22em;margin-top:22px}
+#quick .big{min-height:58px;justify-content:center;background:var(--ball);max-width:100%;padding:12px 25px;gap:12px;font-size:18px;border-radius:10px;font-weight:700;letter-spacing:-.02em;margin-top:26px}
+#quick .big:enabled:hover,#quick .big.pick:hover{background:#ffe9b7}
+#quick small,#quick #download{display:block;font-size:.875rem;line-height:1.45;margin-top:12px;color:var(--soft)}
+#welcome small{font-size:13px}
+#viewer{grid-column:2;grid-row:1}
+#shotCourt{position:relative;border-radius:16px;overflow:hidden;background:#0f2039}
+#screen{width:100%;height:auto;aspect-ratio:1.42;object-fit:fill}
+#tag,#angle{position:absolute;pointer-events:none;color:white;font-weight:600;line-height:1.2;text-shadow:0 1px 4px #05153188}
+#tag{left:5%;top:6%;font-size:.84rem}
+#angle{left:5%;top:48%;display:grid;gap:2px;font-variant-numeric:tabular-nums}
+#angle span{color:#e2efff;font-size:13px}
+#angle b{color:var(--ball);font-size:clamp(1.25rem,2.2vw,2.1rem);line-height:1.1;font-weight:600;letter-spacing:-.035em}
+#quick input[type=range]{width:100%;height:44px;min-width:0;cursor:ew-resize;margin:0;accent-color:var(--ball)}
+#transport,.buttons,#extras,.settings,#phases{display:flex;gap:10px;align-items:center}
+#transport{padding-block:9px 6px}
+#transport output{min-width:7ch;text-align:right;white-space:nowrap;color:var(--text)}
+#toggle{display:grid;place-items:center;padding:0;min-width:44px;color:var(--bg);background:var(--text);border-radius:50%}
+#tempo{padding:4px 6px;background:transparent}
+#phases{gap:0}
+#phases button{flex:1 1 auto;background:transparent;min-height:46px;border:0;border-bottom:2px solid var(--line);border-radius:0;color:var(--soft);padding:8px 4px;font-size:14px}
+#phases button:hover{color:var(--text);border-color:var(--soft)}
+#phases button[aria-pressed=true]{color:var(--ball);border-color:var(--ball)}
+#caption{font-size:14px;color:var(--soft);margin:14px 0 0;text-wrap:pretty}
+#extras{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(24px,4.5vh,76px)}
+button.text,#extras a{border:0;background:none;color:#c0cede;text-underline-offset:4px;font-size:14px;font-weight:550;padding:0;min-height:44px;text-decoration:none}
+button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:white}
+#quick #quickError{grid-column:1/-1;color:var(--ball);font-size:1rem}
+#quickError:empty,#quick #progress:empty{display:none}
+#edit{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:5%}
+#editText{grid-column:2;grid-row:1}
+#editScreen{grid-column:1;grid-row:1;min-width:0}
+#frame{margin:auto;height:auto;width:auto;max-width:100%;max-height:58vh;aspect-ratio:auto;border-radius:10px;touch-action:manipulation}
+#frame[tabindex]{cursor:crosshair;outline-offset:2px}
+#trim .row{margin:7px 0}
+.buttons button{min-width:50px}
+#watch{flex:1}
+#framing{margin-top:17px}
+#quick #framing small{margin:0}
+#quick #progress{font-size:15px;color:var(--ball)}
+#undo,#adjust{display:flex;margin-top:8px}
+.settings{margin:14px 0;font-size:14px;flex-wrap:wrap}
+.settings label:last-child{display:flex;gap:4px;margin-left:auto;align-items:center;min-height:44px}
+#measures table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;text-align:right;font-size:15px}
+#measures th,#measures td{border-bottom:1px solid var(--line);padding:8px 0;font-weight:500}
+#measures th:first-child{text-align:left}
+#measures thead{font-size:13px;color:var(--soft)}
+#measures .current{color:var(--ball);font-weight:700}
+#quick #footnote{font-size:15px;margin:14px 0 0}
+#quick #footnote:empty{display:none}
+#quick #precision{font-size:13px}
+#quick #reviewTitle{font-size:clamp(1.7rem,4vw,3.25rem)}
+#quick #toggle:focus-visible{outline-offset:2px}
+#toggle:hover{background:var(--ball)}
+#tempo{background-color:var(--bg)}
+#readout:not([hidden])+#viewer #screen{aspect-ratio:1;max-height:65vh;object-fit:contain}
+#readout:not([hidden])+#viewer #tag{background:#0b1119e6;padding:6px 10px;border-radius:6px;top:3%;left:3%}
+@media(max-width:800px){
+  main:has(#quick:not([hidden])){max-width:590px;padding:16px 18px 24px}
+  header{padding:0 0 13px}header h1{gap:6px;font-size:18px}header small{gap:5px;font-size:12px}
+  #quick{display:flex;flex-direction:column;align-items:stretch;padding-top:22px}
+  #quick #welcome h2{font-size:clamp(2rem,8.6vw,3rem);line-height:1.05;text-wrap:wrap}
+  #welcome br{display:none}
+  #quick p{margin-top:10px;font-size:16px}
+  #welcome p{max-width:none}
+  #quick .big{margin-top:16px;width:100%;min-height:52px;font-size:17px}
+  #quick #welcome small{margin-top:8px;text-align:center;font-size:13px}
+  #viewer{margin-top:20px}
+  #screen{aspect-ratio:1.21}
+  #angle span,#tag{font-size:12px}#angle span{max-width:9.2em}
+  #angle b{font-size:clamp(18px,5.4vw,25px)}
+  #transport{gap:7px;padding-block:9px 3px}
+  #transport output{font-size:12px}
+  #phases button,#caption{font-size:13px}
+  #extras{margin-top:20px;padding-top:5px}
+  #extras a,#extras button{font-size:13px}
+  #edit{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  #editText{display:contents}
+  #editScreen{order:1;margin-top:12px}
+  #editText>*:not(h2,#directions){order:2}
+  #frame{max-height:42vh}
+  #framing{margin-top:8px}
+  #quick #download{font-size:13px;margin-top:6px}
+  #undo,#adjust{margin:4px 0 0}
+  #quickError{order:-1}
+  #quick:has(#readout:not([hidden])){padding-top:10px}
+  #readout{display:contents}
+  #quick #reviewTitle{font-size:1.5rem}
+  #readout:not([hidden])+#viewer{margin-top:10px}
+  #readout:not([hidden])+#viewer #screen{max-height:43vh}
+  #readout>*:not(h2){order:1}
+  #extras{order:2}
+  .settings{margin:4px 0}
+  #measures th,#measures td{padding:6px 0;font-size:13px}
 }
 @media(max-width:370px){
-  #fine .row{gap:4px}#fine button,#fine select{font-size:14px;padding:5px}
-  #session .text{font-size:13px;padding:3px}
-}
-
-/* Welcome screen. Keep the file chooser first even on a narrow phone. */
-main:has(#quick:not([hidden]) #welcome:not([hidden])){
-  max-width:1184px;padding:24px 40px 40px;
-}
-#quick:has(#welcome:not([hidden])){
-  max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
-  grid-template-rows:1fr auto auto auto 1fr;column-gap:6%;
-  min-height:min(800px,calc(100svh - 116px));padding:48px 0 64px;
-}
-/* The viewer also works when someone saves the HTML without its example. */
-#quick:has(#welcome:not([hidden])):has(#example[hidden]){grid-template-columns:minmax(0,480px);justify-content:center}
-#welcome{grid-area:2/1}
-#quick #welcome h2{font-size:clamp(2.375rem,5.25vw,4rem);line-height:1.05;letter-spacing:-.032em;font-weight:650}
-#welcome p{max-width:23em;margin:20px 0 28px;font-size:1.1875rem;line-height:1.48;text-wrap:balance;color:#becbd8}
-#quick #welcome .pick{gap:12px;max-width:336px;min-height:60px;font-size:1.125rem}
-#welcome .pick:hover{background:#fff;border-color:#fff}
-#welcome .pick:active{background:#dae3ec}
-#welcome:not([hidden]) ~ #quickError{grid-area:3/1;text-align:left}
-#welcome:not([hidden]) ~ .more{grid-area:4/1;max-width:336px;margin:8px 0 0;border:none;padding:0}
-#moreTools{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-#welcome:not([hidden]) ~ .more #moreTools{text-decoration:none;font-size:1rem}
-#welcome:not([hidden]) ~ .more #moreTools:hover{text-decoration:underline}
-header small{display:inline-flex;gap:6px;align-items:center}
-#example{grid-area:1/2/-1;align-self:center;border-radius:20px;overflow:hidden;background:#151f2b}
-#welcome[hidden] ~ #example{display:none}
-.examplePhoto{position:relative;aspect-ratio:440/360;overflow:hidden}
-/* Display only the court in the public 990 x 667 screenshot, from (44, 108). */
-.examplePhoto img{position:absolute;width:225%;height:auto;left:-10%;top:-30%}
-.examplePhoto>svg{position:absolute;inset:0;width:100%;height:100%}
-#example.waiting .examplePhoto>svg,#example.waiting figcaption{visibility:hidden}
-.exampleLabel{position:absolute;top:16px;left:16px;padding:5px 10px;border-radius:6px;background:#0b1119db;color:white;font-size:.875rem;font-weight:550}
-#example figcaption{position:relative;display:flex;align-items:center;gap:16px;padding:20px 24px;font-size:1rem;font-weight:550}
-#example b{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ball);font-size:1.25rem;white-space:nowrap}
-.interval{height:12px;flex:1;background:repeating-linear-gradient(to right,#78899c 0 1px,transparent 1px 8px)}
-#timingToggle{
-  position:absolute;right:12px;top:9px;display:flex;align-items:center;justify-content:center;
-  gap:6px;width:124px;padding:0 8px;color:white;font-size:13px;background:#0b1119e6;border-color:#ffffff47
-}
-#timingToggle:hover{background:#0b1119;border-color:white}
-#timingToggle:focus-visible{outline-color:white}
-#timingToggle span{min-width:80px;text-align:left}
-#timingToggle .skip,#example.playing .repeat{display:none}
-#example.playing .skip{display:block}
-.timingRail{position:absolute;top:-1px;left:11%;right:13%;height:2px;background:#edf4ff80;display:none}
-.timingRail i{display:block;height:100%;background:var(--ball);transform-origin:left}
-.timingRail span{position:absolute;inset:0}
-.timingRail span:after{
-  content:"";position:absolute;top:-4px;left:-5px;width:10px;height:10px;
-  border-radius:50%;background:var(--ball);box-shadow:0 0 0 2px #151f2b
-}
-@media(prefers-reduced-motion:no-preference){
-  /* Let the real interval elapse, then draw the coaching marks on the still. */
-  #example.playing .timingRail{display:block;animation:railOut 240ms calc(var(--return) + 150ms) both}
-  #example.playing .examplePhoto>svg path{stroke-dasharray:1;animation:ink 400ms var(--return) ease-out backwards}
-  #example.playing .examplePhoto .arrow{animation-duration:210ms;animation-delay:calc(var(--return) + 340ms)}
-  #example.playing .examplePhoto text{animation:showCue 200ms calc(var(--return) + 490ms) backwards}
-  @keyframes railOut{to{opacity:0}}
-  @keyframes ink{from{stroke-dashoffset:1;opacity:0}10%{opacity:1}to{stroke-dashoffset:0}}
-  @keyframes showCue{from{opacity:0}to{opacity:1}}
-  #welcome .pick,#moreTools,#timingToggle,#stamp,#again,.responses button{transition:transform 130ms ease-out}
-  #welcome .pick:active,#moreTools:active,#timingToggle:active,#stamp:enabled:active,#again:active,.responses button:active{transform:scale(.975)}
-  #result:not([hidden]),#cue:not(:empty){animation:showCue 160ms ease-out}
-}
-@media(max-width:920px){
-  main:has(#quick:not([hidden]) #welcome:not([hidden])){padding-inline:24px}
-  #quick:has(#welcome:not([hidden])){column-gap:4%}
-  #welcome p{font-size:1.0625rem}
-  #example figcaption{font-size:.9375rem;padding:16px;gap:12px}
-}
-@media(max-width:760px){
-  main:has(#quick:not([hidden]) #welcome:not([hidden])){max-width:540px;padding:16px 20px 24px}
-  #quick:has(#welcome:not([hidden])){display:block;min-height:0;padding:0}
-  #welcome{margin:32px auto 24px}
-  #quick #welcome h2{font-size:clamp(2rem,10.25vw,3rem);line-height:1.06}
-  #welcome p{font-size:1.0625rem;margin:12px 0 20px}
-  #quick #welcome .pick{max-width:none;min-height:56px;padding:12px}
-  #welcome:not([hidden]) ~ #quickError:not(:empty){padding:0 0 16px}
-  #welcome:not([hidden]) ~ .more{margin:12px auto 0}
-  #example{border-radius:14px}
-  .exampleLabel{font-size:.8125rem;top:12px;left:12px;padding:4px 8px}
-  #example b{font-size:1.125rem}
-}
-@media(min-width:761px) and (max-height:520px){
-  main:has(#quick:not([hidden]) #welcome:not([hidden])){padding-block:12px}
-  #quick:has(#welcome:not([hidden])){padding:16px 0}
-  #quick #welcome h2{font-size:2.25rem}
-  #welcome p{margin:12px 0 16px;font-size:1rem}
-  #example{width:100%;max-width:328px;justify-self:end}
-}
-@media(max-width:360px){
-  header h1{gap:6px}
-  header small{gap:4px}
-  main:has(#quick:not([hidden]) #welcome:not([hidden])){padding-inline:16px}
-  #welcome{margin:20px auto 16px}
-  #welcome p{font-size:1rem;margin-bottom:16px}
-  #example figcaption{padding:12px;gap:8px;font-size:.875rem}
+  #angle span{font-size:11px}
+  main:has(#quick:not([hidden])){padding-inline:12px}
+  header small{font-size:11px}header h1{font-size:16px}
+  header small svg{display:none}
+  #extras{gap:5px}
+  #quick #welcome h2{font-size:1.9rem}
+  #quick p{font-size:15px}
 }
 </style>
 </head>
@@ -238,96 +208,92 @@ header small{display:inline-flex;gap:6px;align-items:center}
     Stays on your device
   </small>
 </header>
-<section id="quick" aria-label="Review one video">
+<section id="quick" aria-label="Review one shot">
   <div id="welcome">
-    <h2>Were you ready for the return?</h2>
-    <p>Mark your hit and theirs in a short clip. Watch your feet in slow motion.</p>
+    <h2>Break down <br>your shot.</h2>
+    <p>Pick a padel clip. See how your arm and feet move through the hit in slow motion.</p>
     <label class="pick big">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" stroke-linejoin="round"/>
       </svg>
       Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
     </label>
+    <small>Free and open source. No account needed.</small>
   </div>
-  <div id="session" hidden>
-    <div id="clipScreen"></div>
-    <div id="work">
-      <div id="stage" aria-live="polite">
-        <div id="stepName"></div>
-        <h2 id="prompt" tabindex="-1"></h2>
-        <p id="directions"></p>
+  <div id="edit" hidden>
+    <div id="editText">
+      <h2 id="prompt" tabindex="-1">Find the hit</h2>
+      <p id="directions">Drag to the moment your racket touches the ball. Use − and + to get closer.</p>
+      <div id="framing" hidden>
+        <label for="size">Frame size</label>
+        <input id="size" type="range" min="20" max="100" step="1" value="78">
+        <small>Tap to move the box, or use the arrow keys on the video.</small>
       </div>
-      <div id="fine">
+      <p id="progress" role="status"></p>
+      <button id="stamp" class="big primary">Mark contact</button>
+      <p id="download" hidden>The first analysis downloads about 24&nbsp;MB from jsDelivr and Google. Only your device sees the video.</p>
+      <button id="undo" class="text" hidden>Change contact</button>
+    </div>
+    <div id="editScreen">
+      <canvas id="frame" role="img" width="960" height="540" aria-label="Video frame"></canvas>
+      <div id="trim">
         <div class="row">
+          <input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Find contact">
+          <output id="position" aria-live="off" for="seek"></output>
+        </div>
+        <div class="buttons">
           <button id="watch">Play</button>
-          <input id="seek" type="range" min="0" max="1" step="any" aria-label="Move through your video">
-          <output for="seek" id="position"></output>
+          <select id="rate" aria-label="Video speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+          <button id="earlier" aria-label="Back one sixtieth of a second">−</button>
+          <button id="later" aria-label="Forward one sixtieth of a second">+</button>
         </div>
-        <div class="row">
-          <button id="earlier" aria-label="Go back a tenth of a second">−0.1 s</button>
-          <button id="later" aria-label="Go forward a tenth of a second">+0.1 s</button>
-          <select id="rate" aria-label="Video speed"><option value=".25">Quarter speed</option><option value=".5" selected>Half speed</option><option value="1">Full speed</option></select>
-        </div>
-        <button id="stamp" class="primary big"></button>
-      </div>
-      <div id="result" hidden>
-        <button id="again" class="primary big">Replay in slow motion</button>
-        <fieldset><legend>When they hit back, were you...</legend>
-          <div class="responses">
-            <button data-feet="moving">Still running</button>
-            <button data-feet="ready">Set to move</button>
-            <button data-feet="unsure">Hard to tell</button>
-          </div>
-        </fieldset>
-        <p id="cue" role="status"></p>
-      </div>
-      <div class="row smallActions">
-        <button id="undo" class="text" hidden>Change my hit</button>
-        <button id="another" class="text">Choose another video</button>
       </div>
     </div>
   </div>
-  <p id="quickError" role="alert"></p>
-  <figure id="example" aria-label="Example rally with 1.30 seconds between hits">
-    <div class="examplePhoto">
-      <img src="replay.png" width="990" height="667" fetchpriority="high"
-           alt="Example rally. One shoe is off the ground at the return. Is the player still moving?"
-           onerror="this.closest('figure').hidden=true">
-      <svg viewBox="0 0 440 360" fill="none" stroke="#ffdc80" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path pathLength="1" d="M226 173C198 154 167 174 171 203C175 231 216 243 232 213C247 183 219 157 190 166"/>
-        <path class="arrow" pathLength="1" d="M287 237Q267 213 242 211L251 205M242 211L249 219"/>
-        <text x="254" y="263" stroke="none" fill="#fff" font-size="18" font-weight="600">Still moving?</text>
-      </svg>
-      <span class="exampleLabel" aria-hidden="true">Example</span>
-      <button id="timingToggle" hidden>
-        <svg class="repeat" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M3 4v5h5M3 9a7 7 0 1 1 1.6 5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg class="skip" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.5"/></svg>
-        <span>Replay timer</span>
-      </button>
+  <div id="readout" hidden>
+    <h2 id="reviewTitle" tabindex="-1">Your shot</h2>
+    <p id="finding"></p>
+    <div class="settings">
+      <label for="side">Hitting arm</label>
+      <select id="side"><option value="r">Right</option><option value="l">Left</option></select>
+      <label><input type="checkbox" id="showPose" checked> Joint lines</label>
     </div>
-    <figcaption aria-hidden="true">
-      <span class="timingRail"><i></i><span></span></span>
-      Your hit <span class="interval"></span>
-      <b><span id="exampleTime">1.30</span> s</b>
-      <span class="interval"></span> Their return
-    </figcaption>
+    <div id="measures">
+      <table aria-label="Estimated joint angles in this camera view">
+        <thead><tr><th scope="col" id="measureSide">Right</th><th scope="col">Setup<br>−350 ms</th><th scope="col">Contact<br>0 ms</th><th scope="col">Finish<br>+350 ms</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="footnote"></p>
+    </div>
+    <small id="precision">2D estimates from this camera angle. Check the lines against your body. A gap means the joint was unclear.</small>
+    <button id="adjust" class="text">Adjust frame or contact</button>
+  </div>
+  <figure id="viewer">
+    <div id="shotCourt">
+      <canvas id="screen" width="1100" height="800" role="img" aria-label="Animated trace of a padel shot. The right foot steps back beyond the service line."></canvas>
+      <span id="tag">Example swing</span>
+      <div id="angle" aria-hidden="true"><span>Elbow at contact</span><b></b></div>
+    </div>
+    <div id="transport">
+      <button id="toggle" aria-label="Play example"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 1L16 9 3 17Z"/></svg></button>
+      <input type="range" id="scrub" min="-500" max="500" step="1" value="0" aria-label="Time from contact in milliseconds">
+      <output id="delta" aria-live="off" for="scrub">0 ms</output>
+      <select id="tempo" name="replay-speed" aria-label="Replay speed"><option value=".125">⅛×</option><option value=".25">¼×</option><option value=".5">½×</option><option value="1">1×</option></select>
+    </div>
+    <div id="phases"><button data-phase="-350">Setup</button><button data-phase="0">Contact</button><button data-phase="350">Follow-through</button></div>
+    <figcaption id="caption">Traced from a real shot. Watch the right foot move back after contact.</figcaption>
   </figure>
-  <div class="more">
-    <button id="moreTools" class="text">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/>
-      </svg>
-      Compare two clips
-    </button>
+  <p id="quickError" role="alert"></p>
+  <div id="extras">
+    <button id="moreTools" class="text">Compare two clips</button>
     <button id="removeClip" class="text" hidden>Close video</button>
+    <a href="https://github.com/willmather95/padel-replay" rel="noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 <section id="advanced" hidden>
 <button id="home" class="text">‹ Back to one video</button>
 
-<div class="intro"><h2>Were you ready for the next ball?</h2>
+<div class="intro"><h2>Compare two shots</h2>
 <p id="guide">Illustrated demo. Compare the two recoveries, or open your own clips to start.</p></div>
 <div class="grid" id="panes"></div>
 <div class="controls">
@@ -419,6 +385,64 @@ function estimate(samples,time){
   const s=samples.reduce((best,v)=>Math.abs(v.t-time)<Math.abs(best.t-time)?v:best);
   if(Math.abs(s.t-time)>.045)return {};
   return Object.fromEntries(Object.entries(s.joints).filter(([,a])=>a[2]>=.55));
+}
+// All distances and angles are in the image plane. Never mix x/y fractions
+// of a non-square frame. Missing or ambiguous positions stay missing.
+function jointAngle(a,b,c){
+  if(!a||!b||!c)return null;
+  const u=a[0]-b[0], v=a[1]-b[1], x=c[0]-b[0], y=c[1]-b[1];
+  if(Math.min(Math.hypot(u,v),Math.hypot(x,y))<4)return null;
+  return Math.round(Math.atan2(Math.abs(u*y-v*x),u*x+v*y)*36/Math.PI)*5;
+}
+// A forearm pointing toward the camera can look very short even if the model
+// reports high visibility. Suppress unstable projected angles in such views.
+function readableAngle(pose,side,keys){
+  const [a,b,c]=[...keys].map(k=>pose[side+k]);
+  const shoulder=pose[side+'s'],hip=pose[side+'h'];
+  const angle=jointAngle(a,b,c);
+  if(angle===null||angle<35||!shoulder||!hip)return null;
+  const distance=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1]);
+  const torso=distance(shoulder,hip);
+  if(torso<16||Math.min(distance(a,b),distance(b,c))<torso*.32)return null;
+  return angle;
+}
+function posePoints(people,size){
+  if(people.length!==1)return {};
+  const pose=people[0],joints={};
+  for(const [name,i] of Object.entries({ls:11,le:13,lw:15,rs:12,re:14,rw:16,lh:23,lk:25,la:27,rh:24,rk:26,ra:28})){
+    const p=pose[i];
+    if(p?.visibility>=.70 && p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1)joints[name]=[p.x*size,p.y*size];
+  }
+  if(![joints.ls,joints.rs].some(Boolean)||![joints.lh,joints.rh].some(Boolean))return {};
+  return joints;
+}
+function windowTimes(hit,duration){
+  return Array.from({length:21},(_,i)=>hit+(i-10)/20).filter(t=>t>=0&&t<duration);
+}
+function closestIndex(samples,t){
+  return samples.reduce((best,s,i)=>Math.abs(s.t-t)<Math.abs(samples[best].t-t)?i:best,0);
+}
+function playerBox(width,height,center,scale){
+  // Let a portrait recording fill the entire height. Pad only the analysis
+  // canvas, keeping the visible selection and recorded pixels undistorted.
+  const size=height*scale;
+  const left=size>width?(width-size)/2:clamp(center[0]*width-size/2,0,width-size);
+  return [left,clamp(center[1]*height-size/2,0,height-size),size];
+}
+function frameRect(width,[x,y,d],output){
+  const pad=Math.max(0,-x),visible=Math.min(width,d),ratio=output/d;
+  return [Math.max(0,x),y,visible,d,pad*ratio,0,visible*ratio,output];
+}
+function racketBreadth(ms){
+  // The face turns edge-on in the backswing and opens before impact.
+  return clamp(Math.abs(ms+275)*.055,3,10);
+}
+function projectedHeight(j,side){
+  const w=j[side+'w'],s=j[side+'s'],h=j[side+'h'];
+  if(!w||!s||!h)return null;
+  const reference=Math.hypot(s[0]-h[0],s[1]-h[1]);
+  if(reference<12)return null;
+  return Math.abs(s[1]-w[1])<reference*.25?'about level with':w[1]<s[1]?'above':'below';
 }
 /* core:end */
 const $=s=>document.querySelector(s), clock=$('#clock'), statusLine=$('#status');
@@ -788,202 +812,556 @@ $('#save').onclick=()=>{
 };
 reset();
 
-// This is the measured interval in the public example, independent of video playback.
-const example=$('#example'),timingToggle=$('#timingToggle'),exampleTime=$('#exampleTime');
-const motion=matchMedia('(prefers-reduced-motion: no-preference)');
-const bar=$('.timingRail i'),ball=$('.timingRail span'),timerLabel=timingToggle.querySelector('span');
-const finalTime=exampleTime.textContent,intervalMs=Number(finalTime)*1000;
-example.style.setProperty('--return',intervalMs+'ms');
-let timingFrame=0;
-function finishTiming(){
-  if(!timingFrame)return;
-  cancelAnimationFrame(timingFrame);timingFrame=0;
-  example.classList.remove('playing');
-  exampleTime.textContent=finalTime;
-  timerLabel.textContent='Replay timer';
-}
-function playTiming(){
-  const start=performance.now(),animate=motion.matches;
-  example.classList.add('playing');
-  timerLabel.textContent='Skip to end';
-  function update(now){
-    const elapsed=Math.max(0,now-start);
-    if(elapsed>=intervalMs+(animate?700:0)){finishTiming();return}
-    const progress=Math.min(1,elapsed/intervalMs);
-    const value=(Math.min(elapsed,intervalMs)/1000).toFixed(2);
-    if(exampleTime.textContent!==value)exampleTime.textContent=value;
-    if(animate){
-      bar.style.transform='scaleX('+progress+')';
-      ball.style.transform='translateX('+progress*100+'%)';
-    }
-    timingFrame=requestAnimationFrame(update);
+;(()=>{
+// Only these four fixed, integrity-pinned downloads are allowed. No frame data
+// or user-provided strings go into a request. The example never calls this.
+const source='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/';
+const assets=[
+  [source+'vision_bundle.mjs','F4l6qpcCVLZ0gOFeV0oH7v/4gbg35k5obgsJzNHbgOY='],
+  [source+'wasm/vision_wasm_internal.js','aSP7gc0ynMF4v2QxgQsHWlMY7YLUcn7QwUuZtGVxWbs='],
+  [source+'wasm/vision_wasm_internal.wasm','9XbI61Hv1BnnALE8WALPud8dFQ4a2kQqc+sRlLsmg+M='],
+  ['https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task','UTSjqtJ6WLk9oAiNQx82baNitE48z740YrOCeoOQEbE=']
+];
+let cachedPose;
+async function loadPose(signal){
+  const controller=new AbortController();
+  const abort=()=>controller.abort();
+  signal.addEventListener('abort',abort,{once:true});
+  const timeout=setTimeout(()=>controller.abort(),45000);
+  const urls=[];
+  function url(bytes,type='text/javascript'){
+    const result=URL.createObjectURL(new Blob([bytes],{type}));
+    urls.push(result);
+    return result;
   }
-  update(start);
+  try{
+    const [module,loader,wasm,model]=await Promise.all(assets.map(async ([path,hash])=>{
+      const response=await fetch(path,{signal:controller.signal,credentials:'omit',
+        referrerPolicy:'no-referrer',redirect:'error',integrity:'sha256-'+hash});
+      if(!response.ok)throw Error('Download failed');
+      const bytes=await response.arrayBuffer();
+      const digest=await crypto.subtle.digest('SHA-256',bytes);
+      if(btoa(String.fromCharCode(...new Uint8Array(digest)))!==hash)throw Error('Model files changed');
+      return bytes;
+    }));
+    if(controller.signal.aborted)throw Error('Download cancelled');
+    const {PoseLandmarker}=await import(url(module));
+    return await PoseLandmarker.createFromOptions({
+      wasmLoaderPath:url(loader),wasmBinaryPath:url(wasm,'application/wasm')
+    },{baseOptions:{modelAssetBuffer:new Uint8Array(model),delegate:'CPU'},runningMode:'IMAGE',
+       numPoses:2,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.55});
+  }finally{
+    signal.removeEventListener('abort',abort);
+    clearTimeout(timeout);controller.abort();
+    urls.forEach(u=>URL.revokeObjectURL(u));
+  }
 }
-function enableTiming(){
-  example.classList.remove('waiting');
-  timingToggle.hidden=false;
-  if(motion.matches&&!document.hidden&&!$('#quick').hidden&&!$('#welcome').hidden)playTiming();
+async function getPose(signal){
+  if(cachedPose)return cachedPose;
+  const model=await loadPose(signal);
+  if(signal.aborted){model.close();throw Error('Analysis cancelled')}
+  cachedPose=model;
+  return model;
 }
-const photo=$('.examplePhoto img');
-if(photo.complete&&photo.naturalWidth)enableTiming();
-else{
-  example.classList.add('waiting');
-  photo.addEventListener('load',enableTiming,{once:true});
-}
-timingToggle.onclick=()=>timingFrame?finishTiming():playTiming();
-motion.addEventListener?.('change',finishTiming);
 
-// One-video walkthrough. The video stays in the browser's local blob store.
-const picker=$('#pickVideo'),screenBox=$('#clipScreen');
-let clip=null, candidate=null, hitAt=null, returnedAt=null, replaying=false;
-let replayFrame=0,loadingTimer=0;
+// One second of an overhead, in illustration coordinates. Selected source frames at
+// 60 fps. Pose estimates corrected by hand, with extra samples through impact.
+// The racket and ball are traced for this example only. Occluded joints are
+// drawn behind the shirt and excluded from measurements. No source images.
+// Order: frame offset, head center, left S/E/W, right S/E/W, left H/K/A,
+// right H/K/A, then racket face and ball when visible.
+const trace=[
+  [-30,125,125,138,126,149,115,169,106,128,149,139,171,164,154,147,167,169,186,163,209,135,174,154,202,133,224,166,130],
+  [-27,125,132,139,130,148,120,166,110,127,156,134,178,152,166,150,174,171,189,164,210,138,182,153,216,134,246,152,141],
+  [-24,123,141,134,138,145,128,162,117,125,156,131,184,138,176,149,184,170,192,162,211,138,192,149,228,137,266,128,151],
+  [-21,122,150,132,148,143,136,161,124,124,174,128,196,125,190,146,193,165,199,162,213,136,203,148,241,135,281,110,166],
+  [-18,121,160,129,158,142,144,159,130,124,185,125,211,115,201,139,203,157,203,161,212,135,214,148,251,133,285,95,181],
+  [-15,119,168,126,165,137,150,154,136,121,194,124,221,110,212,138,207,155,213,155,222,132,218,152,254,133,285,84,196],
+  [-12,116,173,123,170,131,154,149,138,119,198,124,227,109,221,136,213,155,216,149,226,131,225,151,256,132,285,80,211],
+  [-9,112,175,116,174,123,155,145,140,118,199,125,227,116,224,129,217,153,224,143,238,128,227,149,256,133,286,82,222],
+  [-6,106,173,109,173,115,160,138,144,117,201,127,224,133,218,126,218,145,228,130,249,124,230,144,257,133,286,101,225,189,43],
+  [-5,104,173,107,175,113,161,135,147,115,200,126,219,140,215,124,216,145,240,125,249,122,228,143,256,132,286,116,223,189,61],
+  [-4,103,173,106,177,111,163,134,149,113,198,127,214,144,211,122,222,141,232,127,251,121,231,142,257,132,286,137,221,189,80],
+  [-3,103,173,106,179,111,166,131,151,112,198,128,211,150,206,121,223,139,234,127,255,119,233,141,258,132,287,149,212,189,99],
+  [-2,102,172,104,178,110,169,129,154,113,196,136,208,155,201,119,224,141,232,121,259,117,233,139,258,130,288,168,198,188,120],
+  [-1,99,171,102,178,110,169,127,158,112,196,140,206,162,193,117,224,141,226,120,254,115,234,138,260,131,288,180,186,188,140],
+  [0,98,170,101,179,106,171,125,161,113,196,141,204,166,188,115,226,139,228,121,257,114,236,136,262,130,290,188,175,187,160],
+  [1,96,170,99,180,104,173,123,166,113,196,142,202,170,184,114,228,139,231,125,260,114,239,134,266,129,293,194,170,187,152],
+  [2,95,170,96,181,105,178,121,169,111,196,141,200,170,182,112,231,136,230,129,251,112,242,131,269,125,295,195,167,186,130],
+  [3,94,170,94,183,100,182,119,174,111,195,140,199,169,181,110,231,134,231,125,258,111,243,131,269,125,299,195,165,186,111],
+  [6,91,174,87,192,83,198,89,194,108,197,136,198,156,182,106,238,130,233,123,254,107,245,127,276,119,311,176,165,184,67],
+  [9,90,180,78,202,74,217,87,209,108,200,129,200,137,189,99,249,114,233,122,247,112,251,125,290,111,329,139,166,183,34],
+  [12,88,189,75,211,69,230,83,223,107,206,119,213,110,196,98,258,113,245,125,255,109,261,121,303,107,346,106,173,182,12],
+  [15,85,198,73,219,65,244,78,249,106,216,115,226,98,215,94,269,110,255,120,265,107,270,121,310,107,349,71,200],
+  [18,84,204,70,225,63,247,60,263,105,223,111,236,92,224,90,275,109,254,98,276,104,277,124,310,106,351,63,214],
+  [21,82,204,66,226,58,250,51,273,101,225,109,237,90,225,84,272,103,263,73,292,99,275,123,308,105,351,58,218],
+  [24,77,200,59,219,52,245,46,270,96,220,107,236,92,224,77,270,82,280,62,300,93,273,116,306,106,350,57,220],
+  [27,70,194,54,216,44,241,40,264,90,215,105,235,94,220,73,266,70,280,52,305,90,267,108,302,106,349],
+  [30,61,189,47,210,39,235,36,250,86,208,101,231,91,217,67,261,62,277,45,311,86,260,103,297,106,345],
+];
+
+const screen=$('#screen'),ctx=screen.getContext('2d');
+const amber='#ffdc80',white='#fafbff',navy='#0b1933';
+const background=document.createElement('canvas');
+const names=['head','ls','le','lw','rs','re','rw','lh','lk','la','rh','rk','ra','racket','ball'];
+function sampleTrace(ms){
+  const f=clamp(ms*.06,-30,30);
+  const b=trace.find(row=>row[0]>=f)||trace.at(-1);
+  const a=trace[Math.max(0,trace.indexOf(b)-1)];
+  const u=b===a?1:(f-a[0])/(b[0]-a[0]);
+  const p={};
+  names.forEach((name,i)=>{
+    const k=2*i+1;
+    if(u===1&&b.length>k)p[name]=b.slice(k,k+2);
+    else if(a.length>k&&b.length>k)p[name]=[a[k]+(b[k]-a[k])*u,a[k+1]+(b[k+1]-a[k+1])*u];
+  });
+  return p;
+}
+function prepareCourt(){
+  const w=Math.round(800*screen.clientWidth/Math.max(1,screen.clientHeight));
+  if(w<300||w>3000||background.width===w&&screen.width===w)return;
+  background.width=screen.width=w;background.height=screen.height=800;
+  const c=background.getContext('2d',{willReadFrequently:true});
+  const light=c.createRadialGradient(w*.6,460,48,w*.45,275,w*.75);
+  light.addColorStop(0,'#2264c0');light.addColorStop(.72,'#164591');light.addColorStop(1,'#102f67');
+  c.fillStyle=light;c.fillRect(0,0,w,800);
+  c.save();courtSpace(c);
+  const stripe='#ebf3ffca';
+  line(c,[-300,288],[520,280],stripe,4);
+  line(c,[204,-20],[212,299],stripe,4);
+  // Back edge of the net in the reference crop.
+  c.fillStyle='#091a3475';c.fillRect(-300,-20,900,58);
+  for(let x=-300;x<600;x+=4)line(c,[x,-18],[x+3,38],'#0418338a',.6);
+  for(let y=-10;y<=38;y+=4)line(c,[-300,y],[600,y],'#0418338a',.6);
+  line(c,[-300,38],[600,38],'#03162e99',1.7);
+  c.restore();
+  const pixels=c.getImageData(0,0,w,800),data=pixels.data;
+  let seed=329;
+  for(let i=0;i<data.length;i+=4){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const n=(seed>>>27)-15;
+    data[i]+=n;data[i+1]+=n;data[i+2]+=n;
+  }
+  c.putImageData(pixels,0,0);
+}
+function courtSpace(c){
+  c.translate(screen.width*.60,0);c.scale(2.25,2.25);c.translate(-118,-18);
+}
+function poly(points,fill){
+  ctx.fillStyle=fill;ctx.beginPath();
+  for(const p of points)ctx.lineTo(...p);
+  ctx.closePath();ctx.fill();
+}
+function ellipse(x,y,rx,ry,angle,fill){
+  ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,angle,0,2*Math.PI);ctx.fill();
+}
+function mid(a,b,u=.5){return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+function limb(a,b,r,s,color){
+  const theta=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  const side=(p,w)=>[p[0]-Math.sin(theta)*w,p[1]+Math.cos(theta)*w];
+  poly([side(a,r),side(b,s),side(b,-s),side(a,-r)],color);
+  circle(ctx,...a,r,color);circle(ctx,...b,s,color);
+}
+function player(p,ms){
+  const {ls,le,lw,rs,re,rw,lh,lk,la,rh,rk,ra,head,racket,ball}=p;
+  const far='#90b5e6',near='#bddaf9',shorts='#11264c';
+  const shoulder=mid(ls,rs),hip=mid(lh,rh);
+  for(const [ankle,knee,h,back] of [[la,lk,lh,true],[ra,rk,rh,false]]){
+    const direction=back&&ms>=250?-1:1;
+    const [x,y]=ankle;
+    ellipse(x+direction*4,y+10,19,5,0,'#041f4e70');
+    limb(h,knee,10,6.5,back?far:near);
+    limb(knee,ankle,6,3.8,back?far:near);
+    limb(mid(knee,ankle,.7),ankle,5,4,white);
+    const toe=[x+direction*14,y+6];
+    line(ctx,[x-2*direction,y+6],[toe[0],toe[1]+2],navy,9);
+    line(ctx,[x-2*direction,y+3],toe,white,9);
+    line(ctx,[x+4*direction,y+2],[x+7*direction,y+5],back?far:'#5498eb',2);
+    limb(h,mid(h,knee,.65),13,10,back?navy:shorts);
+  }
+  function arm(a,b,d,color){
+    limb(a,b,7,5,color);limb(b,d,5.6,3.3,color);
+    limb(a,mid(a,b,.45),9,8,white);
+    ellipse(...d,4.6,4,.2,color);
+  }
+  function bat(){
+    if(!racket)return;
+    const angle=Math.atan2(racket[1]-rw[1],racket[0]-rw[0]);
+    const breadth=racketBreadth(ms);
+    line(ctx,rw,racket,navy,4.5);line(ctx,rw,mid(rw,racket,.29),white,3.4);
+    ctx.save();ctx.translate(...racket);ctx.rotate(angle);
+    ellipse(0,0,15,breadth+1,0,'#d3ecff');ellipse(0,0,14,breadth,0,navy);
+    for(let i=-8;i<=8;i+=4)for(let j=-1;j<=1;j++)circle(ctx,i,j*breadth*.48,1,'#83a9df');
+    ctx.restore();
+  }
+  arm(ls,le,lw,far);
+  if(ms>190){arm(rs,re,rw,near);bat()}
+  limb(hip,mid(hip,shoulder,.2),16,16,shorts);
+  limb(mid(hip,shoulder,.21),shoulder,16,19,white);
+  limb(ls,rs,9,10,white);
+  const seam=mid(hip,shoulder,.2);
+  line(ctx,[seam[0]-10,seam[1]-3],[seam[0]+8,seam[1]-5],'#d2e2f7',2);
+  limb(shoulder,head,7,7,far);
+  ellipse(...head,11,12.7,.32,'#7da7db');
+  ellipse(head[0]-.7,head[1]-2,10.4,11,.32,near);
+  if(ms<=190){bat();arm(rs,re,rw,near)}
+  if(ball){
+    circle(ctx,...ball,5,'#16305855');
+    circle(ctx,...ball,4.3,'#faff65');circle(ctx,ball[0]-.9,ball[1]-1.6,1.4,'#fff');
+  }
+}
+function drawDemo(ms){
+  const j=sampleTrace(ms);
+  ctx.drawImage(background,0,0);
+  ctx.save();courtSpace(ctx);
+  // The path ends at the last visible racket hand. It never tracks the ball.
+  const last=Math.min(ms,150),first=Math.max(-500,ms-350);
+  for(let t=first;t<last;t+=10){
+    ctx.globalAlpha=.2+.8*(t-first)/350;
+    line(ctx,sampleTrace(t).rw,sampleTrace(Math.min(t+10,last)).rw,amber,2.5);
+  }
+  ctx.globalAlpha=1;
+  player(j,ms);
+  const visible=ms<=150;
+  if(visible){
+    line(ctx,j.rs,j.re,navy,3);line(ctx,j.re,j.rw,navy,3);
+    line(ctx,j.rs,j.re,amber,1.8);line(ctx,j.re,j.rw,amber,1.8);
+    for(const p of [j.rs,j.re,j.rw]){
+      circle(ctx,...p,4,navy);circle(ctx,...p,2.7,amber);
+    }
+  }else{
+    const origin=sampleTrace(0).ra;
+    ctx.setLineDash([3,3]);line(ctx,origin,j.ra,amber,1.8);ctx.setLineDash([]);
+    circle(ctx,...origin,5,amber,false);circle(ctx,...j.ra,4,amber);
+  }
+  ctx.restore();
+  const hitPose=sampleTrace(0);
+  const labels=ms<-85?['Right hand','Backswing']:ms<0?['Right hand','Forward']:visible?['Elbow at contact','≈'+jointAngle(hitPose.rs,hitPose.re,hitPose.rw)+'°']:['Right foot','Steps back'];
+  if($('#angle b').textContent!==labels[1]){
+    $('#angle span').textContent=labels[0];$('#angle b').textContent=labels[1];
+  }
+}
+
+const edit=$('#edit'),readout=$('#readout'),viewer=$('#viewer'),frame=$('#frame'),picker=$('#pickVideo');
+const scrub=$('#scrub'),toggle=$('#toggle'),stamp=$('#stamp'),slider=$('#seek');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const phases=[...document.querySelectorAll('[data-phase]')];
+let stage='example',clip=null,candidate=null,loadingTimer=0,hit=0,center=[.5,.5],samples=[];
+let replayFrame=0,editFrame=0,ms=0,generation=0,active=-1,run=null;
 function warn(text){$('#quickError').textContent=text}
-function cancelCandidate(){
+function setStage(next){
+  stage=next;
+  const example=stage==='example',review=stage==='review',trim=stage==='trim',busy=stage==='busy';
+  stamp.disabled=false;
+  $('#welcome').hidden=!example;readout.hidden=!review;
+  edit.hidden=example||review;viewer.hidden=!edit.hidden;
+  $('#trim').hidden=!trim;$('#framing').hidden=trim||busy;$('#download').hidden=trim||busy;
+  $('#removeClip').hidden=example;$('#moreTools').hidden=busy;
+  $('#angle').hidden=!example;$('#caption').hidden=!example;
+  $('#prompt').textContent=trim?'Find the hit':busy?'Reading your shot':'Tap your player';
+  $('#directions').textContent=trim?'Drag to the moment your racket touches the ball. Use − and + to get closer.':
+    busy?'Keep this tab open while the frames are checked.':'Center the box on yourself. Include your hands and feet, and keep other players outside.';
+  $('#stamp').textContent=trim?'Mark contact':busy?'Cancel':'Analyze my shot';
+  $('#undo').hidden=trim||busy;
+  $('#progress').textContent='';
+  frame.removeAttribute('tabindex');
+  if(stage==='box')frame.tabIndex=0;
+  frame.setAttribute('aria-label',stage==='box'?'Move the player frame with the arrow keys or tap a player':'Your video');
+  if(!edit.hidden)$('#prompt').focus({preventScroll:true});
+}
+function pressed(playing){
+  toggle.setAttribute('aria-label',(playing?'Pause ':'Play ')+(stage==='example'?'example':'shot'));
+  $('#toggle path').setAttribute('d',playing?'M3 2h4v14H3zM11 2h4v14h-4z':'M3 1L16 9 3 17Z');
+}
+function pause(){
+  cancelAnimationFrame(replayFrame);replayFrame=0;pressed(false);
+  cancelAnimationFrame(editFrame);editFrame=0;$('#watch').textContent='Play';
+}
+function changeTime(value,force=false){
+  let t=clamp(Math.round(value),+scrub.min,+scrub.max);
+  if(stage==='review'){
+    const i=closestIndex(samples,t);
+    if(i===active&&!force){scrub.value=ms;return}
+    active=i;t=samples[i].t;
+    showResult(i);
+  }else if(stage==='example')drawDemo(t);
+  else return;
+  ms=t;scrub.value=t;
+  const label=(t>0?'+':'')+t+' ms';
+  $('#delta').textContent=label;
+  scrub.setAttribute('aria-valuetext',t===0?'Contact':label+' from contact');
+  for(const b of phases){
+    const selected=!b.disabled&&+b.dataset.phase===(stage==='review'?t:t<-150?-350:t>150?350:0);
+    if(b.getAttribute('aria-pressed')!==String(selected))b.setAttribute('aria-pressed',String(selected));
+  }
+}
+function replay(){
+  if(replayFrame){pause();return}
+  if(ms>=+scrub.max)changeTime(+scrub.min);
+  let cursor=ms,then=performance.now();
+  function tick(now){
+    const speed=+$('#tempo').value;
+    cursor+=Math.min(100,now-then)*speed;then=now;
+    if(cursor>+scrub.max){
+      if(ms!==+scrub.max)changeTime(+scrub.max);
+      if(stage!=='example'){pause();return}
+      if(cursor>=+scrub.max+speed*700)cursor=+scrub.min;
+    }else changeTime(cursor);
+    replayFrame=requestAnimationFrame(tick);
+  }
+  pressed(true);replayFrame=requestAnimationFrame(tick);
+}
+function setupViewer(){
+  const demo=stage==='example';
+  screen.setAttribute('aria-label',demo?'Animation of a padel shot with a marked right elbow and a step back across the service line':'Your selected video frame and estimated joints');
+  if(demo)prepareCourt();
+  else screen.width=screen.height=samples[0].canvas.width;
+  scrub.min=demo?-500:samples[0].t;scrub.max=demo?500:samples.at(-1).t;
+  scrub.step=demo?1:50;
+  for(const b of phases)b.disabled=+b.dataset.phase<+scrub.min||+b.dataset.phase>+scrub.max;
+  $('#tempo').value=demo?'.125':'.25';
+  $('#tag').textContent=demo?'Example swing':'Your shot';
+  active=-1;pressed(false);changeTime(0,true);
+}
+toggle.onclick=replay;
+for(const button of phases)button.onclick=()=>{pause();changeTime(+button.dataset.phase)};
+scrub.oninput=()=>{pause();changeTime(+scrub.value)};
+scrub.onpointerdown=pause;
+reduced.onchange=()=>{if(reduced.matches&&stage==='example'){pause();changeTime(0)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+new ResizeObserver(()=>{
+  if(stage==='example'&&!$('#quick').hidden){prepareCourt();drawDemo(ms)}
+}).observe(screen);
+function endLoad(){
   clearTimeout(loadingTimer);
   if(candidate){dispose(candidate);candidate=null}
 }
-function stopQuick(){
-  finishTiming();
-  cancelAnimationFrame(replayFrame);
-  replaying=false;replayFrame=0;
-  $('#again').textContent='Replay in slow motion';
-  $('#watch').textContent='Play';
+function cancel(){
+  generation++;
+  if(run)run.abort();
+  run=null;
 }
-function clearChoice(){
-  $('#cue').textContent='';
-  for(const b of document.querySelectorAll('[data-feet]'))b.setAttribute('aria-pressed','false');
-}
-function updateTime(){
-  if(!clip)return;
-  const t=clip.currentTime;
-  $('#seek').value=t;
-  $('#position').textContent=t.toFixed(2)+' s';
-  $('#stamp').disabled=clip.readyState<2||clip.seeking||(hitAt!==null&&t<=hitAt);
-  $('#watch').textContent=replayFrame?'Pause':'Play';
-}
-function quickStage(){
-  const end=returnedAt!==null,first=hitAt===null;
-  $('#stepName').textContent=end?'Your replay':first?'Step 1 of 2':'Step 2 of 2';
-  $('#prompt').textContent=end?(returnedAt-hitAt).toFixed(2)+' seconds between hits':first?'When did you hit the ball?':'When did they hit back?';
-  $('#directions').textContent=end?'Watch your feet as the other player hits back.':
-    first?'Play or drag to the moment your racket meets the ball. Pause there.':
-    'Play forward. Pause when the other player touches the ball.';
-  $('#stamp').textContent=first?'I hit here':'They hit here';
-  $('#fine').hidden=end;$('#result').hidden=!end;
-  $('#undo').hidden=first;$('#undo').textContent=end?'Change their hit':'Change my hit';
-  updateTime();
-}
-function leaveClip(){
-  stopQuick();cancelCandidate();
+function closeVideo(){
+  cancel();pause();endLoad();warn('');
+  $('#measures tbody').replaceChildren();$('#finding').textContent=$('#footnote').textContent='';
   if(clip){dispose(clip);clip=null}
-  hitAt=returnedAt=null;clearChoice();
-  $('#welcome').hidden=false;$('#session').hidden=true;$('#removeClip').hidden=true;
+  samples=[];frame.width=1;frame.height=1;screen.width=1;
+  setStage('example');setupViewer();picker.focus();window.scrollTo(0,0);
 }
 function showClip(file){
-  cancelCandidate();stopQuick();
+  pause();endLoad();warn('Opening video…');
   if(!file.size||(!file.type.startsWith('video/')&&!/\.(mp4|webm|mov|m4v)$/i.test(file.name))){
     warn('Choose a video with a few seconds of play.');return;
   }
-  warn('Opening your video…');
   const v=document.createElement('video');
-  v.playsInline=true;v.muted=true;v.preload='auto';
-  v.setAttribute('aria-label','Your video');
+  v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-hidden','true');
   candidate=v;document.body.append(v);
   const failed=()=>{
-    if(v===candidate)cancelCandidate();
-    else if(v===clip)leaveClip();
+    if(v===candidate)endLoad();
+    else if(v===clip)closeVideo();
     else return;
-    warn('This video would not play. Try a shorter clip or an MP4 saved on your device.');
+    warn('Cannot read this video. Try a short MP4 clip in H.264 format.');
   };
-  v.onerror=failed;
-  loadingTimer=setTimeout(failed,30000);
+  v.onerror=failed;loadingTimer=setTimeout(failed,15000);
   v.onloadeddata=()=>{
-    if(candidate!==v)return;
-    if(!Number.isFinite(v.duration)||v.duration<=0||!v.videoWidth||!v.videoHeight){failed();return}
-    candidate=null;leaveClip();warn('');
-    clip=v;screenBox.replaceChildren(v);
-    $('#welcome').hidden=true;$('#session').hidden=false;$('#removeClip').hidden=false;
-    $('#rate').value='.5';
-    $('#seek').max=v.duration;
-    v.ontimeupdate=v.onseeked=v.onseeking=()=>{if(v===clip)updateTime()};
-
-    quickStage();$('#prompt').focus({preventScroll:true});window.scrollTo(0,0);
+    if(v!==candidate)return;
+    if(!Number.isFinite(v.duration)||v.duration<.15||!v.videoWidth||!v.videoHeight){failed();return}
+    clearTimeout(loadingTimer);candidate=null;clip=v;hit=0;center=[.5,.5];
+    $('#size').value=v.videoHeight>v.videoWidth?100:78;slider.max=Math.max(0,v.duration-.001);
+    const scale=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
+    frame.width=Math.max(1,Math.round(scale*v.videoWidth));frame.height=Math.max(1,Math.round(scale*v.videoHeight));
+    v.onseeked=v.oncanplay=paint;
+    warn('');setStage('trim');paint();window.scrollTo(0,0);
   };
   v.src=URL.createObjectURL(file);
 }
-function seekClip(t){
-  stopQuick();warn('');
-  clip.currentTime=clamp(t,0,clip.duration);
-  updateTime();
+function box(){return playerBox(clip.videoWidth,clip.videoHeight,center,+$('#size').value/100)}
+function paint(){
+  if(!clip||edit.hidden||stage==='busy')return;
+  const t=clip.currentTime;
+  slider.value=t;$('#position').textContent=sec(t);
+  stamp.disabled=clip.readyState<2||clip.seeking;
+  if(stamp.disabled)return;
+  const c=frame.getContext('2d');
+  c.drawImage(clip,0,0,frame.width,frame.height);
+  if(stage==='box'){
+    const [x,y,d]=box().map(n=>n*frame.width/clip.videoWidth);
+    const left=Math.max(0,x),w=Math.min(frame.width,d);
+    c.beginPath();c.rect(0,0,frame.width,frame.height);c.rect(left,y,w,d);
+    c.fillStyle='#020a18a3';c.fill('evenodd');c.lineWidth=Math.max(2,frame.width/230);
+    c.strokeStyle=amber;c.strokeRect(left,y,w,d);
+  }
 }
-// Use the same paused-frame seeking for playback and scrubbing. Some mobile
-// decoders hang on a seek immediately after native playback is paused.
-function playClip(review){
-  if(replayFrame){stopQuick();updateTime();return}
-  warn('');
-  const v=clip;
-  if(review)v.currentTime=hitAt;
-  else if(v.currentTime>=v.duration-.001)v.currentTime=hitAt??0;
-  replaying=review;
-  if(review)$('#again').textContent='Pause replay';
-  const end=review?returnedAt:v.duration;
+function jump(t){
+  pause();warn('');clip.currentTime=clamp(t,0,+slider.max);paint();
+}
+function playClip(){
+  if(editFrame){pause();return}
+  if(clip.currentTime>=+slider.max-.001)clip.currentTime=0;
   let previous=performance.now();
   function tick(now){
-    if(v!==clip||!replayFrame)return;
-    if(!v.seeking&&v.readyState>=2&&now-previous>=30){
-      const speed=review ? .5 : Number($('#rate').value);
-      const target=nextFrameTime(v.currentTime,now-previous,speed,end);
-      previous=now;
-      v.currentTime=target;
-      if(target>=end){stopQuick();updateTime();return}
+    if(!clip.seeking&&clip.readyState>=2&&now-previous>=30){
+      const target=nextFrameTime(clip.currentTime,now-previous,+$('#rate').value,+slider.max);
+      previous=now;clip.currentTime=target;paint();
+      if(target>=+slider.max){pause();return}
     }
-    replayFrame=requestAnimationFrame(tick);
+    editFrame=requestAnimationFrame(tick);
   }
-  replayFrame=requestAnimationFrame(tick);
-  updateTime();
+  $('#watch').textContent='Pause';editFrame=requestAnimationFrame(tick);
 }
+function reframe(){
+  cancel();pause();warn('');setStage('box');jump(hit);window.scrollTo(0,0);
+}
+frame.onclick=e=>{
+  if(stage!=='box')return;
+  const rect=frame.getBoundingClientRect();
+  center=[(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height];
+  paint();
+};
+frame.onkeydown=e=>{
+  const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(stage!=='box'||!dir)return;
+  e.preventDefault();
+  const [x,y,d]=box();
+  center=[(x+d/2)/clip.videoWidth,(y+d/2)/clip.videoHeight].map((v,i)=>clamp(v+.035*dir[i],0,1));
+  paint();
+};
+$('#size').oninput=paint;
 picker.onchange=()=>{const f=picker.files[0];picker.value='';if(f)showClip(f)};
-$('#watch').onclick=()=>playClip(false);
-$('#seek').oninput=()=>seekClip(+$('#seek').value);
-$('#earlier').onclick=()=>seekClip(clip.currentTime-.1);
-$('#later').onclick=()=>seekClip(clip.currentTime+.1);
-
-$('#stamp').onclick=()=>{
+$('#watch').onclick=playClip;
+slider.oninput=()=>jump(+slider.value);
+$('#earlier').onclick=()=>jump(clip.currentTime-1/60);
+$('#later').onclick=()=>jump(clip.currentTime+1/60);
+$('#undo').onclick=()=>{warn('');setStage('trim');jump(hit);window.scrollTo(0,0)};
+$('#removeClip').onclick=closeVideo;
+$('#adjust').onclick=()=>{samples=[];reframe();window.scrollTo(0,0)};
+stamp.onclick=()=>{
+  if(stage==='busy'){reframe();return}
   if(!clip||clip.seeking||clip.readyState<2)return;
-  stopQuick();warn('');
-  if(hitAt===null){
-    if(clip.currentTime>=clip.duration-.01){warn('Move back to a hit with some video left after it.');return}
-    hitAt=clip.currentTime;
-  }else{
-    if(clip.currentTime<=hitAt)return;
-    returnedAt=clip.currentTime;
-  }
-  quickStage();$('#prompt').focus({preventScroll:true});
+  pause();
+  if(stage==='trim'){hit=clip.currentTime;setStage('box');paint();window.scrollTo(0,0)}
+  else analyze();
 };
-$('#undo').onclick=()=>{
-  stopQuick();clearChoice();warn('');
-  if(returnedAt!==null){seekClip(returnedAt);returnedAt=null}
-  else{seekClip(hitAt);hitAt=null}
-  quickStage();
-};
-$('#again').onclick=()=>playClip(true);
-const cues={
-  moving:'Next time, try shortening your last two steps as the other player swings. Check whether you can push off either way.',
-  ready:'At their hit, could you push off either way? Try to get set just as early in your next rally.',
-  unsure:'Try a wider clip that shows your shoes and the other player. A steady phone behind the glass works well.'
-};
-for(const b of document.querySelectorAll('[data-feet]')){
-  b.onclick=()=>{
-    if(replaying||clip.currentTime!==returnedAt)seekClip(returnedAt);
-    clearChoice();b.setAttribute('aria-pressed','true');
-    $('#cue').textContent=cues[b.dataset.feet];
-  };
+
+function seekFrame(v,t,signal){
+  return new Promise((resolve,reject)=>{
+    function clearListeners(){
+      clearTimeout(limit);v.removeEventListener('seeked',finish);signal.removeEventListener('abort',fail);
+    }
+    function finish(){
+      if(v.seeking)return;
+      clearListeners();
+      if(!signal.aborted&&v.readyState>=2&&Math.abs(v.currentTime-t)<.005)resolve();
+      else reject(Error('Missing frame'));
+    }
+    function fail(){clearListeners();reject(Error('Seek failed'))}
+    const limit=setTimeout(fail,5000);
+    signal.addEventListener('abort',fail,{once:true});
+    if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.0001){finish();return}
+    v.addEventListener('seeked',finish);
+    v.currentTime=t;
+  });
 }
-$('#another').onclick=()=>{stopQuick();picker.click()};
-$('#removeClip').onclick=()=>{leaveClip();warn('');picker.focus()};
+async function analyze(){
+  const v=clip,id=++generation,controller=new AbortController();
+  run=controller;
+  const times=windowTimes(hit,v.duration),rect=frameRect(v.videoWidth,box(),640),frames=[];
+  let model=null,unavailable=false;
+  warn('');setStage('busy');
+  $('#progress').textContent='Loading the pose model…';
+  try{
+    try{model=await getPose(controller.signal)}catch{unavailable=true}
+    if(id!==generation)return;
+    for(const t of times){
+      $('#progress').textContent='Frame '+(frames.length+1)+' of '+times.length;
+      await seekFrame(v,t,controller.signal);
+      if(id!==generation)return;
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=640;
+      const c=canvas.getContext('2d');
+      c.fillStyle=navy;c.fillRect(0,0,640,640);c.drawImage(v,...rect);
+      let joints={};
+      if(model){
+        try{
+          const result=model.detect(canvas);
+          joints=posePoints(result.landmarks,canvas.width);
+          result.close();
+        }catch{cachedPose=null;unavailable=true;model.close();model=null}
+      }
+      frames.push({t:Math.round((t-hit)*1000),canvas,joints});
+    }
+    samples=frames;run=null;setStage('review');
+    $('#showPose').checked=true;
+    const found=samples.some(s=>Object.keys(s.joints).length);
+    $('#showPose').disabled=!found;
+    $('#side').disabled=!found;
+    $('#precision').textContent=unavailable?'Pose analysis unavailable. You can still replay the video. Check your connection and try again.':
+      !found?'Could not isolate one player. Reframe a single person with their whole body visible.':
+      '2D estimates rounded to 5°. Check the lines against your body. A moving camera can change the readings.';
+    setupViewer();$('#reviewTitle').focus({preventScroll:true});window.scrollTo(0,0);
+  }catch{
+    if(id===generation){reframe();warn('Could not read the frames around this hit. Try a shorter clip or another contact time.')}
+  }
+}
+function showResult(index){
+  const {t,canvas,joints:j}=samples[index],side=$('#side').value;
+  const label=side==='r'?'Right':'Left',arm=label.toLowerCase();
+  const at=samples.find(s=>s.t===0).joints,contact=at[side+'a'];
+  ctx.drawImage(canvas,0,0);
+  if($('#showPose').checked){
+    if(contact){
+      if(t!==0&&j[side+'a']){
+        ctx.setLineDash([5,5]);line(ctx,contact,j[side+'a'],amber,2);ctx.setLineDash([]);
+      }
+      circle(ctx,...contact,12,amber,false);
+    }
+    for(const [a,b] of [...pairs,['ls','rs']]){
+      if(!j[a]||!j[b])continue;
+      line(ctx,j[a],j[b],'#091221bf',6);
+      line(ctx,j[a],j[b],a.startsWith(side)&&b.startsWith(side)?amber:white,3);
+    }
+    for(const [key,p] of Object.entries(j)){
+      circle(ctx,...p,6,navy);circle(ctx,...p,4,key.startsWith(side)?amber:white);
+    }
+  }
+  $('#tag').textContent=t===0?'Contact':t<0?'Before contact':'After contact';
+  const disabled=$('#side').disabled;
+  $('#measures').hidden=disabled;
+  if(disabled){$('#finding').textContent='Review the frames around your hit.';return}
+  const height=projectedHeight(at,side);
+  $('#finding').textContent=height?'At contact, your '+arm+' wrist was '+height+' your shoulder in this view.':
+      'Your wrist or shoulder was hard to see at contact. Check the frame before drawing a conclusion.';
+  $('#measureSide').textContent=label+' side';
+  const format=n=>n===null?'Unclear':n+'°';
+  const stops=[-350,0,350];
+  const joints=stops.map(t=>samples.find(s=>s.t===t)?.joints);
+  const after=joints[2]?.[side+'a'];
+  const shoulder=at[side+'s'],hip=at[side+'h'];
+  let footnote='';
+  if(contact&&after&&shoulder&&hip&&$('#showPose').checked){
+    const threshold=Math.max(12,.35*Math.hypot(shoulder[0]-hip[0],shoulder[1]-hip[1]));
+    const dx=after[0]-contact[0],dy=after[1]-contact[1];
+    const direction=Math.abs(dy)>=Math.abs(dx)?(dy>0?'lower':'higher'):(dx>0?'farther right':'farther left');
+    footnote='The ring marks your '+arm+' ankle at contact. ';
+    footnote+=Math.max(Math.abs(dx),Math.abs(dy))>threshold?
+      'At the finish, it appears '+direction+' in the frame.':'At the finish, it appears near the same spot.';
+  }
+  $('#footnote').textContent=footnote;
+  const body=$('#measures tbody');
+  body.replaceChildren();
+  for(const [name,points] of [['Elbow','sew'],['Knee','hka']]){
+    const row=body.insertRow(),th=document.createElement('th');
+    th.scope='row';th.textContent=name;row.append(th);
+    joints.forEach((pose,i)=>{
+      const cell=row.insertCell();
+      cell.textContent=pose?format(readableAngle(pose,side,points)):'No frame';
+      if(stops[i]===t)cell.className='current';
+    });
+  }
+}
+for(const el of [$('#side'),$('#showPose')])el.onchange=()=>{pause();changeTime(ms,true)};
 function switchView(advanced){
-  stop();stopQuick();cancelCandidate();warn('');
+  pause();stop();endLoad();warn('');
   $('#advanced').hidden=!advanced;$('#quick').hidden=advanced;
   if(advanced)redraw();
   window.scrollTo(0,0);
@@ -991,8 +1369,9 @@ function switchView(advanced){
 }
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopQuick()});
-
+setStage('example');setupViewer();
+if(!reduced.matches&&!document.hidden){changeTime(-500);replay()}
+})();
 </script>
 </body>
 </html>

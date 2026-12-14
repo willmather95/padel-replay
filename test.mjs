@@ -10,11 +10,26 @@ const core = script.split('/* core:start */')[1].split('/* core:end */')[0];
 const { aligned, cropFrom, fit, checkedTrack, estimate, nextFrameTime } =
   runInNewContext(core + '\n;({aligned,cropFrom,fit,checkedTrack,estimate,nextFrameTime})');
 
-test('standalone script parses and denies remote connections', () => {
+const { jointAngle, racketBreadth, readableAngle, posePoints, projectedHeight, playerBox, frameRect, windowTimes, closestIndex } =
+  runInNewContext(core + '\n;({jointAngle,racketBreadth,readableAngle,posePoints,projectedHeight,playerBox,frameRect,windowTimes,closestIndex})');
+
+test('standalone script allows four fixed pose downloads and no media hosts', () => {
   new Script(script);
-  assert.match(html, /connect-src 'none'/);
-  assert.match(html, /media-src blob:/);
-  assert.doesNotMatch(html, /https?:\/\/|\bfetch\(|XMLHttpRequest|localStorage|sessionStorage/);
+  const assets=runInNewContext(script.slice(script.indexOf('const source='),script.indexOf('let cachedPose'))+';assets');
+  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/';
+  const allowed=[base+'vision_bundle.mjs',base+'wasm/vision_wasm_internal.js',
+    base+'wasm/vision_wasm_internal.wasm',
+    'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'];
+  assert.deepEqual(Array.from(assets,([path])=>path),allowed);
+  assert.ok(assets.every(([,hash])=>Buffer.from(hash,'base64').length===32));
+  assert.ok(html.includes('connect-src blob: '+allowed.join(' ')+';'));
+  assert.match(html, /media-src blob:;/);
+  assert.match(html, /integrity:'sha256-'\+hash/);
+  assert.match(script, /credentials:'omit'/);
+  assert.equal(script.match(/\bfetch\(/g).length,1);
+  assert.doesNotMatch(script, /XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|FormData/);
+  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
 });
 
 test('sync waits for each hit and uses only shared clip time', () => {
@@ -51,7 +66,7 @@ test('reject mismatched clip, crop, schema, time or joint coordinates', () => {
   assert.throws(()=>checkedTrack(track,{...clip,hit:null}));
 });
 
-test('guided playback respects speed, slow decoding and the marked return', () => {
+test('guided playback respects speed, slow decoding and the end of the clip', () => {
   assert.equal(nextFrameTime(2,100,.5,3),2.05);
   assert.equal(nextFrameTime(2,100,.25,3),2.025);
   assert.equal(nextFrameTime(2,1200,.5,3),2.125);
@@ -64,11 +79,92 @@ test('the starting view offers one local video before the illustrated comparison
   assert.doesNotMatch(html, /src="data:video/);
 });
 
-test('the welcome example uses only the bundled still, with no external image hosts', () => {
-  assert.match(html, /img-src 'self' blob: data:;/);
-  assert.deepEqual([...html.matchAll(/\bsrc=["']([^"']+)["']/g)].map(match => match[1]), ['replay.png']);
-  const png = readFileSync(new URL('replay.png', import.meta.url));
-  // The court crop and the foot marker share this coordinate system.
-  assert.equal(png.readUInt32BE(16), 990);
-  assert.equal(png.readUInt32BE(20), 667);
+test('the moving example contains no picture or clip and spans the marked hit', () => {
+  assert.doesNotMatch(html, /<img|['\x22]replay\.png|exampleTime|your hit.*their return/i);
+  const source=script.slice(script.indexOf('const trace='),script.indexOf('const screen='));
+  const trace=runInNewContext(source+';trace');
+  assert.equal(trace[0][0],-30);
+  assert.equal(trace.at(-1)[0],30);
+  assert.ok(trace.every((p,i)=>[27,29,31].includes(p.length)&&p.every(Number.isFinite)&&(!i||p[0]>trace[i-1][0])));
+  const hit=trace.find(p=>p[0]===0);
+  // Even the short axis of the rim plus the ball radius must bridge the gap.
+  assert.ok(Math.hypot(hit[27]-hit[29],hit[28]-hit[30])<=racketBreadth(0)+1+4.3);
+  assert.equal(racketBreadth(-1),racketBreadth(0));
+  assert.equal(jointAngle(hit.slice(9,11),hit.slice(11,13),hit.slice(13,15)),130);
+  assert.ok(trace.find(p=>p[0]===21)[26]-hit[26]>50);
+  const png=readFileSync(new URL('replay.png',import.meta.url));
+  assert.equal(png.readUInt32BE(16),1280);
+});
+
+test('projected angles round to 5 degrees and reject collapsed or missing limbs',()=>{
+  assert.equal(jointAngle([0,0],[10,0],[10,10]),90);
+  assert.equal(jointAngle([0,0],[10,0],[20,0]),180);
+  assert.equal(jointAngle([0,0],[10,0],[20,1]),175);
+  assert.equal(jointAngle(null,[10,0],[20,0]),null);
+  assert.equal(jointAngle([0,0],[0,0],[20,0]),null);
+  assert.equal(projectedHeight({rs:[1,50],rh:[1,150],rw:[2,44]},'r'),'about level with');
+  assert.equal(projectedHeight({rs:[1,50],rh:[1,150],rw:[2,100]},'r'),'below');
+  assert.equal(projectedHeight({rs:[1,50],rh:[1,150],rw:[2,0]},'r'),'above');
+  assert.equal(projectedHeight({rs:[1,50],rh:[1,150]},'r'),null);
+});
+
+test('ambiguous players, missing torso, weak joints and out-of-frame wrists stay blank',()=>{
+  const p=Array(33).fill({x:.2,y:.3,visibility:.95});
+  assert.deepEqual(Object.keys(posePoints([p,p],640)),[]);
+  assert.deepEqual(Object.keys(posePoints([],640)),[]);
+  assert.deepEqual([...posePoints([p],640).la],[128,192]);
+  p[16]={...p[16],visibility:.69};
+  p[15]={...p[15],x:1.2};
+  const result=posePoints([p],640);
+  assert.ok(!result.rw&&!result.lw&&result.rs);
+  p[11]=p[12]=null;
+  assert.deepEqual(Object.keys(posePoints([p],640)),[]);
+});
+
+test('portrait frames use the full height with symmetric padding and no stretching',()=>{
+  assert.deepEqual([...playerBox(1920,1080,[.99,.01],.5)],[1380,0,540]);
+  const portrait=playerBox(1080,1920,[.1,.95],1);
+  assert.deepEqual([...portrait],[-420,0,1920]);
+  assert.deepEqual([...frameRect(1080,portrait,640)],[0,0,1080,1920,140,0,360,640]);
+  assert.deepEqual([...frameRect(1920,[1380,0,540],640)],[1380,0,540,540,0,0,640,640]);
+});
+
+test('one-second review always contains contact and never invents missing frames',()=>{
+  const ts=windowTimes(2,5);
+  assert.equal(ts.length,21);
+  assert.equal(ts[10],2);
+  assert.equal(ts[3],1.65);
+  assert.equal(ts[17],2.35);
+  assert.ok(windowTimes(0,5).every(t=>t>=0));
+  assert.ok(windowTimes(.18,.2).every(t=>t<.2&&t>=0));
+  assert.equal(closestIndex([{t:-50},{t:0},{t:50}],-34),0);
+});
+
+test('short or overlapping projected limbs do not produce misleading angles',()=>{
+  const pose={rs:[0,0],rh:[0,100],re:[60,0],rw:[60,40]};
+  assert.equal(readableAngle(pose,'r','sew'),90);
+  assert.equal(readableAngle({...pose,rw:[60,10]},'r','sew'),null);
+  assert.equal(readableAngle({...pose,rw:[0,5]},'r','sew'),null);
+  assert.equal(readableAngle(pose,'l','sew'),null);
+});
+
+test('cancel stops all four model requests and an immediate retry starts afresh',async()=>{
+  const seen=[];
+  const loader=script.slice(script.indexOf('const source='),script.indexOf('// One second of an overhead'));
+  const getPose=runInNewContext(loader+';getPose',{
+    AbortController,setTimeout,clearTimeout,URL,
+    fetch:(_,opts)=>new Promise((resolve,reject)=>{
+      seen.push(opts.signal);
+      opts.signal.addEventListener('abort',()=>reject(Error('cancelled')),{once:true});
+    })
+  });
+  for(const expected of [4,8]){
+    const stop=new AbortController();
+    const job=getPose(stop.signal);
+    assert.equal(seen.length,expected);
+    assert.equal(seen.at(-1).aborted,false);
+    stop.abort();
+    await assert.rejects(job,/cancelled/);
+    assert.ok(seen.every(signal=>signal.aborted));
+  }
 });

@@ -2,17 +2,37 @@
 
 ## [Open Padel Replay on your phone or computer](https://willmather95.github.io/padel-replay/)
 
-Watch your own shot in slow motion. Your video stays on your device. No account or download needed.
+See where your racket arm and feet were when you hit the ball. Your video stays on your device.
 
-1. Tap **Choose my video**. Pick a short clip that shows you and the other player.
-2. Pause when your racket touches the ball. Tap **I hit here**.
-3. Pause when they hit it back. Tap **They hit here**.
+1. Tap **Choose my video**. Pick a short clip from a steady camera.
+2. Drag the slider to the hit. Tap **Mark contact**.
+3. Tap yourself and fit the box around your whole body. Keep other players outside the box. Tap **Analyze my shot**.
 
-Replay the time between the two hits. Look at your feet when the other player hits back. Choose what you see for a practice tip.
+Pick your hitting arm. Jump between **Setup**, **Contact** and **Follow-through**. The gold ring marks where your ankle was at contact. Watch how far you step away from it.
 
-[![Example of a player reviewing the 1.30 seconds between two hits](replay.png)](https://willmather95.github.io/padel-replay/)
+[![The interactive example shows a traced player swinging on a blue court. Open Padel Replay.](replay.png)](https://willmather95.github.io/padel-replay/)
 
-*Example from a real rally. "Still running" is selected here. You mark the hits and judge your own footwork. The app does not automatically score your swing.*
+The example uses a one-second trace from a real rally. The player is drawn from estimated positions, corrected by hand and animated between frames. The racket and ball were marked by hand for this example. On your own clip, you see your video with estimated joints. You choose the contact time.
+
+<details>
+<summary>What can I learn from the numbers?</summary>
+
+The viewer requests up to 21 frames at 50 ms intervals across half a second on either side of your mark. Setup and finish are shortcuts to 350 ms before and after contact. A short clip can run out of frames. What you see depends on your browser and the recording's frame rate.
+
+The table shows the angle at the elbow and knee on the selected side. A straight limb measures about 180° in the picture. Values round to the nearest five degrees. Camera position, motion blur, a hidden arm and a second player can all change a reading. Only compare similar views. Check the lines on the video. If they miss you, adjust the box or try a different clip.
+
+The viewer hides joint estimates when it detects multiple poses or a joint falls below 70% visibility. A limb pointing straight at the camera can look tiny. The viewer withholds angles below 35° or with either projected segment shorter than 32% of the visible torso. These are conservative display rules, not medical thresholds. It cannot verify identity across frames or measure weight transfer. There is no technique score.
+
+</details>
+
+<details>
+<summary>Privacy and the first download</summary>
+
+After you choose **Analyze my shot**, the browser downloads [MediaPipe Tasks Vision 1.4.0](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/1.4.0) from jsDelivr and Google's [Pose Landmarker Full model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker). The four files total about 24 MB. Each host receives a normal file request, including your IP address. The requests omit cookies and the referring page.
+
+The browser checks each download against a pinned SHA-256 hash. The page restricts connections to those file paths and local blobs. Video, frames and joint estimates stay in memory on your device. Close the video or reload the page to clear the review. There is no account, analytics script or video server.
+
+</details>
 
 <details>
 <summary>Compare two shots, zoom in or save a picture</summary>
@@ -32,7 +52,7 @@ Get permission before sharing footage.
 <details>
 <summary>Use the viewer offline</summary>
 
-[Download the ZIP](https://github.com/willmather95/padel-replay/archive/refs/heads/main.zip), unzip it and open `index.html` in a desktop browser. Refreshing the page clears your session.
+[Download the ZIP](https://github.com/willmather95/padel-replay/archive/refs/heads/main.zip), unzip it and open `index.html` in a desktop browser. The example and manual controls work offline. Automatic pose estimates need the model files. If the download fails, you can still review the frames.
 
 </details>
 
@@ -58,8 +78,8 @@ The helper samples up to 0.6 seconds on either side of the hit. It skips ambiguo
 <details>
 <summary>For developers</summary>
 
-Open the HTML file directly to work on the viewer. Run the logic checks with `node --test test.mjs` on Node 20+ and check the helper with `swiftc -typecheck track.swift` on a Mac. For a manual test, mark two different reply intervals, verify **Their hit**, switch back to **Contact**, save a still and reset. Check that a broken clip gives an error. Keep recordings and pose files out of commits and issues.
+Open the HTML file directly to work on the viewer. Run the logic checks with `node --test test.mjs` on Node 20+ and check the helper with `swiftc -typecheck track.swift` on a Mac. For a manual test, mark a shot, check the overlay against the clip, switch arms, check the two ends of a short clip and block the model request to test video-only replay. In the comparison tool, mark two different reply intervals, verify **Their hit**, switch back to **Contact**, save a still and reset. Check that a broken clip gives an error. Keep recordings and pose files out of commits and issues.
 
 </details>
 
-[MIT license for the code](LICENSE). The example photograph is separate from the code license.
+[MIT license for the code](LICENSE). The external [MediaPipe runtime](https://github.com/google-ai-edge/mediapipe) and model are downloaded separately under their own terms.
