@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b1119">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
 <title>Padel Replay | Review your own video</title>
-<meta name="description" content="Mark contact and review your padel shot in slow motion with on-device pose estimates. Your video stays on your device.">
+<meta name="description" content="See how your knees bend, where your wrist is at contact and which way you step next. Review your padel video in slow motion on your device.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0b1119;--text:#f2f6fa;--soft:#aabacd;--line:#2c3b4a;--surface:#1a2736;--ball:#ffdc80}
@@ -83,7 +83,7 @@ header{padding-block:5px 22px}
 #quick{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);column-gap:6%;padding-top:clamp(28px,5vh,80px);align-items:center}
 #quick>*{min-width:0}
 #quick h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:680;line-height:1.06;letter-spacing:-.04em;text-wrap:balance}
-#quick #welcome h2{font-size:clamp(3.5rem,6.4vw,5.6rem);line-height:.99}
+#quick #welcome h2{font-size:clamp(3.5rem,6.4vw,4.5rem);line-height:.99}
 #quick p{font-size:clamp(1rem,1.45vw,1.17rem);line-height:1.5;text-wrap:pretty;color:#bfcbda;margin-top:16px}
 #welcome p{max-width:22em;margin-top:22px}
 #quick .big{min-height:58px;justify-content:center;background:var(--ball);max-width:100%;padding:12px 25px;gap:12px;font-size:18px;border-radius:10px;font-weight:700;letter-spacing:-.02em;margin-top:26px}
@@ -92,7 +92,7 @@ header{padding-block:5px 22px}
 #welcome small{font-size:13px}
 #viewer{grid-column:2;grid-row:1}
 #shotCourt{position:relative;border-radius:16px;overflow:hidden;background:#0f2039}
-#screen{width:100%;height:auto;aspect-ratio:1.42;object-fit:fill}
+#screen{width:100%;height:auto;aspect-ratio:1.72;object-fit:fill}
 #tag,#angle{position:absolute;pointer-events:none;color:white;font-weight:600;line-height:1.2;text-shadow:0 1px 4px #05153188}
 #tag{left:5%;top:6%;font-size:.84rem}
 #angle{left:5%;top:48%;display:grid;gap:2px;font-variant-numeric:tabular-nums}
@@ -104,12 +104,19 @@ header{padding-block:5px 22px}
 #transport output{min-width:7ch;text-align:right;white-space:nowrap;color:var(--text)}
 #toggle{display:grid;place-items:center;padding:0;min-width:44px;color:var(--bg);background:var(--text);border-radius:50%}
 #tempo{padding:4px 6px;background:transparent}
-#phases{gap:0}
-#phases button{flex:1 1 auto;background:transparent;min-height:46px;border:0;border-bottom:2px solid var(--line);border-radius:0;color:var(--soft);padding:8px 4px;font-size:14px}
-#phases button:hover{color:var(--text);border-color:var(--soft)}
-#phases button[aria-pressed=true]{color:var(--ball);border-color:var(--ball)}
-#caption{font-size:14px;color:var(--soft);margin:14px 0 0;text-wrap:pretty}
-#extras{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(24px,4.5vh,76px)}
+#phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#phases button{min-width:0;padding:0 0 7px;background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:0;color:var(--soft);font-size:14px}
+#phases canvas{background:var(--surface);aspect-ratio:17/12;width:100%;object-fit:contain;border-radius:7px;margin-bottom:6px}
+#phases span{display:block;margin-top:2px;font:12px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#phases button:enabled:hover:not([aria-pressed=true]){color:var(--text);border-color:var(--soft)}
+#phases button.playingPhase,#phases button[aria-pressed=true]{color:var(--ball);border-color:var(--ball)}
+#phases button.playingPhase canvas,#phases button[aria-pressed=true] canvas{outline:2px solid var(--ball);outline-offset:-2px}
+#caption{font-size:15px;line-height:1.45;color:#bfcbda;margin-top:15px;min-height:4.8em;text-wrap:pretty}
+#caption strong{display:block;color:var(--text);font-size:17px;line-height:1.3;letter-spacing:-.015em;margin-bottom:4px}
+#quick #compareLink small{display:none}
+#quick:has(#welcome:not([hidden])) #compareLink small{display:block;margin:0}
+#quick:has(#welcome:not([hidden])) #moreTools{color:var(--text);font-size:16px}
+#extras{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(18px,3vh,46px)}
 button.text,#extras a{border:0;background:none;color:#c0cede;text-underline-offset:4px;font-size:14px;font-weight:550;padding:0;min-height:44px;text-decoration:none}
 button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:white}
 #quick #quickError{grid-column:1/-1;color:var(--ball);font-size:1rem}
@@ -153,13 +160,18 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   #quick .big{margin-top:16px;width:100%;min-height:52px;font-size:17px}
   #quick #welcome small{margin-top:8px;text-align:center;font-size:13px}
   #viewer{margin-top:20px}
-  #screen{aspect-ratio:1.21}
+  #screen{aspect-ratio:1.48}
   #angle span,#tag{font-size:12px}#angle span{max-width:9.2em}
   #angle b{font-size:clamp(18px,5.4vw,25px)}
   #transport{gap:7px;padding-block:9px 3px}
   #transport output{font-size:12px}
-  #phases button,#caption{font-size:13px}
-  #extras{margin-top:20px;padding-top:5px}
+  #phases{gap:6px}
+  #phases button{font-size:13px}
+  #phases span{font-size:11px}
+  #caption{font-size:14px;margin-top:12px;min-height:6.25em}
+  #caption strong{font-size:16px}
+  #extras{margin-top:14px;padding-top:5px}
+  #quick:has(#welcome:not([hidden])) #compareLink{width:100%}
   #extras a,#extras button{font-size:13px}
   #edit{display:flex;flex-direction:column;align-items:stretch;gap:0}
   #editText{display:contents}
@@ -182,6 +194,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 }
 @media(max-width:370px){
   #angle span{font-size:11px}
+  #phases button{font-size:12px}
   main:has(#quick:not([hidden])){padding-inline:12px}
   header small{font-size:11px}header h1{font-size:16px}
   header small svg{display:none}
@@ -211,7 +224,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 <section id="quick" aria-label="Review one shot">
   <div id="welcome">
     <h2>Break down <br>your shot.</h2>
-    <p>Pick a padel clip. See how your arm and feet move through the hit in slow motion.</p>
+    <p>See what you miss at full speed. Freeze your swing in three frames to check your footwork and hitting arm.</p>
     <label class="pick big">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" stroke-linejoin="round"/>
@@ -252,7 +265,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   </div>
   <div id="readout" hidden>
     <h2 id="reviewTitle" tabindex="-1">Your shot</h2>
-    <p id="finding"></p>
+    <p id="finding" aria-live="polite" aria-atomic="true"></p>
     <div class="settings">
       <label for="side">Hitting arm</label>
       <select id="side"><option value="r">Right</option><option value="l">Left</option></select>
@@ -271,8 +284,8 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   <figure id="viewer">
     <div id="shotCourt">
       <canvas id="screen" width="1100" height="800" role="img" aria-label="Animated trace of a padel shot. The right foot steps back beyond the service line."></canvas>
-      <span id="tag">Example swing</span>
-      <div id="angle" aria-hidden="true"><span>Elbow at contact</span><b></b></div>
+      <span id="tag">Traced from a real shot</span>
+      <div id="angle" aria-hidden="true"><span>Wrist at contact</span><b></b></div>
     </div>
     <div id="transport">
       <button id="toggle" aria-label="Play example"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 1L16 9 3 17Z"/></svg></button>
@@ -280,12 +293,19 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
       <output id="delta" aria-live="off" for="scrub">0 ms</output>
       <select id="tempo" name="replay-speed" aria-label="Replay speed"><option value=".125">⅛×</option><option value=".25">¼×</option><option value=".5">½×</option><option value="1">1×</option></select>
     </div>
-    <div id="phases"><button data-phase="-350">Setup</button><button data-phase="0">Contact</button><button data-phase="350">Follow-through</button></div>
-    <figcaption id="caption">Traced from a real shot. Watch the right foot move back after contact.</figcaption>
+    <div id="phases" role="group" aria-label="Pause on a frame to inspect the shot">
+      <button data-phase="-350"><canvas width="340" height="240" aria-hidden="true"></canvas>Setup<span>−0.35 s</span></button>
+      <button data-phase="0"><canvas width="340" height="240" aria-hidden="true"></canvas>Contact<span>0.00 s</span></button>
+      <button data-phase="350"><canvas width="340" height="240" aria-hidden="true"></canvas>Follow-through<span>+0.35 s</span></button>
+    </div>
+    <figcaption id="caption" aria-live="polite" aria-atomic="true"><strong></strong><span></span></figcaption>
   </figure>
   <p id="quickError" role="alert"></p>
   <div id="extras">
-    <button id="moreTools" class="text">Compare two clips</button>
+    <div id="compareLink">
+      <button id="moreTools" class="text">Compare two clips <span aria-hidden="true">→</span></button>
+      <small>Line up a winner and a miss at contact to see what changed.</small>
+    </div>
     <button id="removeClip" class="text" hidden>Close video</button>
     <a href="https://github.com/willmather95/padel-replay" rel="noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
   </div>
@@ -315,7 +335,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 <p id="feedback" class="notice" role="alert"></p>
 <details><summary>How to compare two shots</summary>
 <p>Open a short clip in A and a second in B. The first clip replaces both illustrations. One clip works too. Drag each small slider to the instant the racket meets the ball and choose Set hit. Use the − and + buttons for 1/60 second adjustments.</p>
-<p>Find the opponent's next contact in each clip and choose Set reply. Use the shared slider to see equal time after your two hits. Their hit freezes each clip at its own reply time.</p>
+<p>Choose Contact and drag the shared slider to compare both swings. If both shots came back, you can also mark the next hit in each clip with Set reply. Their hit then pauses each clip at its return.</p>
 <p>To zoom in, select Crop and tap two opposite corners around one player. Leave room for the full movement. Pin foot lets you mark a shoe at contact. The gold ring stays there so you can judge the next step. A contact ghost blends in the contact frame.</p>
 <p>Select Full frame to check the other players without losing your crop. Use similar shots and camera angles. A still frame cannot tell you how your weight is distributed. The demo shows invented examples. Save still includes both visible views and overlays. Get permission before sharing footage.</p>
 </details>
@@ -405,6 +425,15 @@ function readableAngle(pose,side,keys){
   const torso=distance(shoulder,hip);
   if(torso<16||Math.min(distance(a,b),distance(b,c))<torso*.32)return null;
   return angle;
+}
+function kneeChange(before,contact,side){
+  if(!before||!contact)return null;
+  const start=readableAngle(before,side,'hka'),end=readableAngle(contact,side,'hka');
+  if(start===null||end===null)return null;
+  const diff=start-end,leg=side==='r'?'right':'left';
+  if(Math.abs(diff)<10)return 'The '+leg+' knee angle looks similar at setup and contact.';
+  const change=diff>0?'bends more':'straightens';
+  return 'The '+leg+' knee '+change+' from setup to contact. The angle goes from about '+start+'° to '+end+'°.';
 }
 function posePoints(people,size){
   if(people.length!==1)return {};
@@ -562,7 +591,7 @@ function refresh(){
   $('#courtToggle').hidden=mode==='demo';
   $('#guide').textContent=mode==='demo'?'Illustrated demo. Compare two recoveries, or open your own clips to start.':
     !range?'Use each clip slider to find racket contact. Set hit for each clip.':
-    list.some(p=>p.reply===null)?'Now find the opponent’s return in each clip and set the reply.':'Compare at equal times, or choose Their hit to freeze each return.';
+    list.some(p=>p.reply===null)?'Use the shared slider to compare the shots at the same instant. Set reply is optional.':'Compare at equal times, or choose Their hit to freeze each return.';
   for(const p of panels){
     p.el('.manual').hidden=!p.video;
     p.el('.name').textContent=p.demo?(p.i?'Wide lob':'Deep lob'):p.video?'Your clip':list.length?'Optional':'Choose clip';
@@ -1010,7 +1039,15 @@ function player(p,ms){
     circle(ctx,...ball,4.3,'#faff65');circle(ctx,ball[0]-.9,ball[1]-1.6,1.4,'#fff');
   }
 }
-function drawDemo(ms){
+function markJoint(a,b,c){
+  for(const [start,end] of [[a,b],[b,c]]){
+    line(ctx,start,end,navy,3.5);line(ctx,start,end,amber,2);
+  }
+  for(const p of [a,b,c]){
+    circle(ctx,...p,4,navy);circle(ctx,...p,2.7,amber);
+  }
+}
+function drawDemo(ms,thumbnail=false){
   const j=sampleTrace(ms);
   ctx.drawImage(background,0,0);
   ctx.save();courtSpace(ctx);
@@ -1022,22 +1059,26 @@ function drawDemo(ms){
   }
   ctx.globalAlpha=1;
   player(j,ms);
-  const visible=ms<=150;
-  if(visible){
-    line(ctx,j.rs,j.re,navy,3);line(ctx,j.re,j.rw,navy,3);
-    line(ctx,j.rs,j.re,amber,1.8);line(ctx,j.re,j.rw,amber,1.8);
-    for(const p of [j.rs,j.re,j.rw]){
-      circle(ctx,...p,4,navy);circle(ctx,...p,2.7,amber);
+  const hitPose=sampleTrace(0);
+  const setup=ms<-150,finish=ms>150;
+  if(setup){
+    markJoint(j.rh,j.rk,j.ra);
+  }else if(!finish){
+    markJoint(j.rs,j.re,j.rw);
+    if(ms===0){
+      ctx.setLineDash([4,3]);line(ctx,[j.rs[0]-48,j.rs[1]],[j.rw[0]+21,j.rs[1]],white,1.6);ctx.setLineDash([]);
+      circle(ctx,...j.ra,6,amber,false);
     }
   }else{
-    const origin=sampleTrace(0).ra;
-    ctx.setLineDash([3,3]);line(ctx,origin,j.ra,amber,1.8);ctx.setLineDash([]);
-    circle(ctx,...origin,5,amber,false);circle(ctx,...j.ra,4,amber);
+    const origin=hitPose.ra;
+    ctx.setLineDash([3,3]);line(ctx,origin,j.ra,amber,2);ctx.setLineDash([]);
+    circle(ctx,...origin,6,amber,false);circle(ctx,...j.ra,4,amber);
   }
   ctx.restore();
-  const hitPose=sampleTrace(0);
-  const labels=ms<-85?['Right hand','Backswing']:ms<0?['Right hand','Forward']:visible?['Elbow at contact','≈'+jointAngle(hitPose.rs,hitPose.re,hitPose.rw)+'°']:['Right foot','Steps back'];
-  if($('#angle b').textContent!==labels[1]){
+  if(thumbnail)return;
+  const labels=setup?['Right knee','≈'+jointAngle(j.rh,j.rk,j.ra)+'°']:
+    finish?['Right foot','Steps back']:['Wrist at contact','Near shoulder'];
+  if($('#angle b').textContent!==labels[1]||$('#angle span').textContent!==labels[0]){
     $('#angle span').textContent=labels[0];$('#angle b').textContent=labels[1];
   }
 }
@@ -1048,6 +1089,37 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const phases=[...document.querySelectorAll('[data-phase]')];
 let stage='example',clip=null,candidate=null,loadingTimer=0,hit=0,center=[.5,.5],samples=[];
 let replayFrame=0,editFrame=0,ms=0,generation=0,active=-1,run=null;
+// Snapshot each shortcut only once per clip. These canvases are never encoded or saved.
+function fillFrames(demo){
+  for(const button of phases){
+    const t=+button.dataset.phase,thumb=button.querySelector('canvas');
+    const c=thumb.getContext('2d');
+    c.clearRect(0,0,thumb.width,thumb.height);
+    const sample=demo?null:samples.find(s=>s.t===t);
+    const missing=!demo&&!sample;
+    button.disabled=missing;
+    button.querySelector('span').textContent=missing?'No frame':(t<0?'−':t>0?'+':'')+(Math.abs(t)/1000).toFixed(2)+' s';
+    if(missing)continue;
+    if(demo){
+      drawDemo(t,true);
+      // Keep the service line fixed, so the step back is visible across frames.
+      c.drawImage(screen,screen.width*.60-425,200,850,600,0,0,thumb.width,thumb.height);
+    }else{
+      c.drawImage(sample.canvas,(thumb.width-thumb.height)/2,0,thumb.height,thumb.height);
+    }
+  }
+}
+function explainExample(t){
+  const setup=sampleTrace(-350),hit=sampleTrace(0);
+  const explanation=t===-350?
+    ['How much does the knee bend?',kneeChange(setup,hit,'r')]:
+    t===0?['How high is the hitting hand?','The dotted line marks shoulder height. The wrist is just above it. Where is yours when you hit?']:
+    t===350?['Which way does the player step?', 'The ring marks the right ankle at contact. The foot lands farther from the net. Do you step back or forward?']:
+    ['What changed in 0.7 seconds?', 'The right knee bends more as the ball arrives. Then the player steps back. Pick a frame to see each detail.'];
+  if($('#caption strong').textContent===explanation[0])return;
+  $('#caption strong').textContent=explanation[0];
+  $('#caption span').textContent=explanation[1];
+}
 function warn(text){$('#quickError').textContent=text}
 function setStage(next){
   stage=next;
@@ -1074,7 +1146,15 @@ function pressed(playing){
   $('#toggle path').setAttribute('d',playing?'M3 2h4v14H3zM11 2h4v14h-4z':'M3 1L16 9 3 17Z');
 }
 function pause(){
+  const wasPlaying=!!replayFrame;
   cancelAnimationFrame(replayFrame);replayFrame=0;pressed(false);
+  // The current sample may already be painted. Restore its paused cue even
+  // when no seek occurs (a tap on the active thumbnail or the scrubber).
+  if(wasPlaying&&stage==='review'&&samples[active])showResult(active);
+  if(wasPlaying&&stage==='example'){
+    updatePhases(ms);
+    explainExample(ms);
+  }
   cancelAnimationFrame(editFrame);editFrame=0;$('#watch').textContent='Play';
 }
 function changeTime(value,force=false){
@@ -1090,13 +1170,20 @@ function changeTime(value,force=false){
   const label=(t>0?'+':'')+t+' ms';
   $('#delta').textContent=label;
   scrub.setAttribute('aria-valuetext',t===0?'Contact':label+' from contact');
+  updatePhases(t);
+}
+function updatePhases(t){
   for(const b of phases){
-    const selected=!b.disabled&&+b.dataset.phase===(stage==='review'?t:t<-150?-350:t>150?350:0);
+    const playing=stage==='example'&&!!replayFrame;
+    const selected=!b.disabled&&!playing&&+b.dataset.phase===t;
+    const nearby=playing&&+b.dataset.phase===(t<-150?-350:t>150?350:0);
+    b.classList.toggle('playingPhase',nearby);
     if(b.getAttribute('aria-pressed')!==String(selected))b.setAttribute('aria-pressed',String(selected));
   }
 }
 function replay(){
   if(replayFrame){pause();return}
+  if(stage==='example')explainExample(null);
   if(ms>=+scrub.max)changeTime(+scrub.min);
   let cursor=ms,then=performance.now();
   function tick(now){
@@ -1113,21 +1200,28 @@ function replay(){
 }
 function setupViewer(){
   const demo=stage==='example';
-  screen.setAttribute('aria-label',demo?'Animation of a padel shot with a marked right elbow and a step back across the service line':'Your selected video frame and estimated joints');
+  screen.setAttribute('aria-label',demo?'A padel player bends the right knee, hits with the wrist near shoulder height and steps back.':'Your selected video frame and estimated joints');
   if(demo)prepareCourt();
   else screen.width=screen.height=samples[0].canvas.width;
   scrub.min=demo?-500:samples[0].t;scrub.max=demo?500:samples.at(-1).t;
   scrub.step=demo?1:50;
-  for(const b of phases)b.disabled=+b.dataset.phase<+scrub.min||+b.dataset.phase>+scrub.max;
+  fillFrames(demo);
+  if(demo)explainExample(null);
   $('#tempo').value=demo?'.125':'.25';
-  $('#tag').textContent=demo?'Example swing':'Your shot';
+  $('#tag').textContent=demo?'Traced from a real shot':'Your shot';
   active=-1;pressed(false);changeTime(0,true);
 }
 toggle.onclick=replay;
-for(const button of phases)button.onclick=()=>{pause();changeTime(+button.dataset.phase)};
-scrub.oninput=()=>{pause();changeTime(+scrub.value)};
+for(const button of phases)button.onclick=()=>{
+  pause();changeTime(+button.dataset.phase);
+  if(stage==='example')explainExample(ms);
+};
+scrub.oninput=()=>{
+  pause();changeTime(+scrub.value);
+  if(stage==='example')explainExample(ms);
+};
 scrub.onpointerdown=pause;
-reduced.onchange=()=>{if(reduced.matches&&stage==='example'){pause();changeTime(0)}};
+reduced.onchange=()=>{if(reduced.matches&&stage==='example'){pause();changeTime(0);explainExample(0)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 new ResizeObserver(()=>{
   if(stage==='example'&&!$('#quick').hidden){prepareCourt();drawDemo(ms)}
@@ -1234,7 +1328,11 @@ $('#earlier').onclick=()=>jump(clip.currentTime-1/60);
 $('#later').onclick=()=>jump(clip.currentTime+1/60);
 $('#undo').onclick=()=>{warn('');setStage('trim');jump(hit);window.scrollTo(0,0)};
 $('#removeClip').onclick=closeVideo;
-$('#adjust').onclick=()=>{samples=[];reframe();window.scrollTo(0,0)};
+$('#adjust').onclick=()=>{
+  samples=[];
+  for(const thumb of document.querySelectorAll('#phases canvas'))thumb.getContext('2d').clearRect(0,0,thumb.width,thumb.height);
+  reframe();
+};
 stamp.onclick=()=>{
   if(stage==='busy'){reframe();return}
   if(!clip||clip.seeking||clip.readyState<2)return;
@@ -1315,6 +1413,12 @@ function showResult(index){
       }
       circle(ctx,...contact,12,amber,false);
     }
+    if(t===0&&projectedHeight(j,side)){
+      const [sx,sy]=j[side+'s'],[wx]=j[side+'w'];
+      ctx.setLineDash([7,6]);
+      line(ctx,[Math.min(sx,wx)-20,sy],[Math.max(sx,wx)+20,sy],white,2);
+      ctx.setLineDash([]);
+    }
     for(const [a,b] of [...pairs,['ls','rs']]){
       if(!j[a]||!j[b])continue;
       line(ctx,j[a],j[b],'#091221bf',6);
@@ -1327,9 +1431,11 @@ function showResult(index){
   $('#tag').textContent=t===0?'Contact':t<0?'Before contact':'After contact';
   const disabled=$('#side').disabled;
   $('#measures').hidden=disabled;
-  if(disabled){$('#finding').textContent='Review the frames around your hit.';return}
+  const finding=$('#finding');
+  const announce=text=>{if(finding.textContent!==text)finding.textContent=text};
+  if(disabled){announce('Review the frames around your hit.');return}
   const height=projectedHeight(at,side);
-  $('#finding').textContent=height?'At contact, your '+arm+' wrist was '+height+' your shoulder in this view.':
+  let summary=height?'At contact, your '+arm+' wrist was '+height+' your shoulder in this view.':
       'Your wrist or shoulder was hard to see at contact. Check the frame before drawing a conclusion.';
   $('#measureSide').textContent=label+' side';
   const format=n=>n===null?'Unclear':n+'°';
@@ -1346,7 +1452,15 @@ function showResult(index){
     footnote+=Math.max(Math.abs(dx),Math.abs(dy))>threshold?
       'At the finish, it appears '+direction+' in the frame.':'At the finish, it appears near the same spot.';
   }
-  $('#footnote').textContent=footnote;
+  // Only explain a stopped frame. During playback the contact summary stays put.
+  const selected=replayFrame?null:t;
+  if(selected===-350){
+    summary=kneeChange(joints[0],at,side)||'Compare your '+arm+' knee at setup and contact. The angle was unclear in at least one frame.';
+  }else if(selected===350){
+    summary=footnote||'Compare where your '+arm+' foot lands with where it was at contact.';
+  }
+  announce(summary);
+  $('#footnote').textContent=selected===350?'':footnote;
   const body=$('#measures tbody');
   body.replaceChildren();
   for(const [name,points] of [['Elbow','sew'],['Knee','hka']]){

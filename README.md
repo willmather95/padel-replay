@@ -2,13 +2,25 @@
 
 ## [Open Padel Replay on your phone or computer](https://willmather95.github.io/padel-replay/)
 
-See where your racket arm and feet were when you hit the ball. Your video stays on your device.
+See what you miss at full speed. Tap any of the three frames in the example to try it before you choose a video.
+
+| Frame | What to check |
+| --- | --- |
+| **Setup** | Does your knee bend more as the ball arrives? In the example, the angle goes from about 145° to 130°. A smaller angle means a deeper bend in this view. |
+| **Contact** | Is your wrist above, below or near shoulder height? Compare two shots from the same camera angle. |
+| **Follow-through** | Where does your next step take you? The gold ring marks your ankle at contact. |
+
+The example shows one player's motion. The angles are estimates, not targets.
+
+### Try your own shot
+
+Your video stays on your device.
 
 1. Tap **Choose my video**. Pick a short clip from a steady camera.
 2. Drag the slider to the hit. Tap **Mark contact**.
 3. Tap yourself and fit the box around your whole body. Keep other players outside the box. Tap **Analyze my shot**.
 
-Pick your hitting arm. Jump between **Setup**, **Contact** and **Follow-through**. The gold ring marks where your ankle was at contact. Watch how far you step away from it.
+Select your hitting arm. Tap a frame to pause there and read the result. If the camera missed a joint, use the video to check it yourself. To see what changed between a winner and a miss, choose **Compare two clips**.
 
 [![The interactive example shows a traced player swinging on a blue court. Open Padel Replay.](replay.png)](https://willmather95.github.io/padel-replay/)
 
@@ -39,11 +51,11 @@ The browser checks each download against a pinned SHA-256 hash. The page restric
 
 Choose **Compare two clips**. The drawings show how the controls work. They disappear when you pick a video.
 
-1. Pick one or two short, steady clips. A phone recording works. Keep your shoes, racket and the opponent in view. H.264 MP4 is a good starting point.
+1. Pick one or two short, steady clips. A phone recording works. Keep your shoes and racket in view. H.264 MP4 is a good starting point.
 2. Open clip A. Drag its slider to racket contact and choose **Set hit**. The small minus and plus buttons move by 1/60 second. The actual frame depends on the video and browser.
-3. Find the opponent's next contact and choose **Set reply**. Repeat for B. You can also load the same rally twice and mark two different shots.
+3. Repeat for B. Choose **Contact** and drag the shared slider to compare both swings. You can also open the same rally twice and mark two different shots.
 4. Use **Crop** and tap two opposite corners to isolate a player. **Pin foot** takes you to your hit so you can tap a shoe. The gold ring stays at that spot. **Full frame** brings the rest of the court back into view.
-5. Scrub together around contact or play in slow motion. **Their hit** jumps each clip to its own reply. **To reply** is the time between your two marks. Try **Contact ghost** to see where you started. **Save still** downloads a PNG of the views currently shown.
+5. Scrub together around contact or play in slow motion. If both shots came back, you can also mark the next hit in each clip with **Set reply**. **Their hit** jumps to those returns. Try **Contact ghost** to see where you started. **Save still** downloads a PNG of the views currently shown.
 
 Get permission before sharing footage.
 

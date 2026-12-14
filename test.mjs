@@ -10,8 +10,8 @@ const core = script.split('/* core:start */')[1].split('/* core:end */')[0];
 const { aligned, cropFrom, fit, checkedTrack, estimate, nextFrameTime } =
   runInNewContext(core + '\n;({aligned,cropFrom,fit,checkedTrack,estimate,nextFrameTime})');
 
-const { jointAngle, racketBreadth, readableAngle, posePoints, projectedHeight, playerBox, frameRect, windowTimes, closestIndex } =
-  runInNewContext(core + '\n;({jointAngle,racketBreadth,readableAngle,posePoints,projectedHeight,playerBox,frameRect,windowTimes,closestIndex})');
+const { jointAngle, racketBreadth, readableAngle, kneeChange, posePoints, projectedHeight, playerBox, frameRect, windowTimes, closestIndex } =
+  runInNewContext(core + '\n;({jointAngle,racketBreadth,readableAngle,kneeChange,posePoints,projectedHeight,playerBox,frameRect,windowTimes,closestIndex})');
 
 test('standalone script allows four fixed pose downloads and no media hosts', () => {
   new Script(script);
@@ -167,4 +167,28 @@ test('cancel stops all four model requests and an immediate retry starts afresh'
     await assert.rejects(job,/cancelled/);
     assert.ok(seen.every(signal=>signal.aborted));
   }
+});
+
+test('the three tap targets match the traced knee, hand and foot observations',()=>{
+  const buttons=[...html.matchAll(/<button data-phase="(-?\d+)"><canvas[^>]*><\/canvas>([^<]+)/g)];
+  assert.deepEqual(buttons.map(m=>[+m[1],m[2]]),[[-350,'Setup'],[0,'Contact'],[350,'Follow-through']]);
+  const source=script.slice(script.indexOf('const trace='),script.indexOf('const screen='));
+  const sample=script.slice(script.indexOf("const names=['head'"),script.indexOf('function prepareCourt()'));
+  const at=runInNewContext(core+source+sample+';sampleTrace');
+  assert.match(kneeChange(at(-350),at(0),'r'),/right knee bends more.*145° to 130°/);
+  assert.equal(projectedHeight(at(0),'r'),'about level with');
+  assert.ok(at(0).rw[1]<at(0).rs[1]);
+  assert.ok(at(350).ra[1]>at(0).ra[1]);
+});
+
+test('knee feedback follows the chosen leg and requires two usable frames',()=>{
+  const pose=angle=>({ls:[0,0],lh:[0,100],lk:[0,150],
+    la:[50*Math.sin(angle*Math.PI/180),150-50*Math.cos(angle*Math.PI/180)]});
+  const start=pose(120),end=pose(150);
+  assert.match(kneeChange(start,end,'l'),/left knee straightens.*120° to 150°/);
+  assert.match(kneeChange(start,pose(125),'l'),/looks similar/);
+  assert.equal(kneeChange(start,end,'r'),null);
+  assert.equal(kneeChange(undefined,end,'l'),null);
+  assert.equal(kneeChange(start,{...end,la:null},'l'),null);
+  assert.equal(kneeChange({...start,la:start.lk},end,'l'),null);
 });
