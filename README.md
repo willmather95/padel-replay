@@ -2,6 +2,8 @@
 
 ## [Open Padel Replay on your phone or computer](https://willmather95.github.io/padel-replay/)
 
+[Watch the 19-second demo](https://willmather95.github.io/padel-replay/demo.mp4). Watch the gold ring around my right shoe. Where does my foot land after I hit the ball?
+
 See what you miss at full speed. Tap any of the three frames in the example to try it before you choose a video.
 
 | Frame | What to check |
@@ -94,4 +96,4 @@ Open the HTML file directly to work on the viewer. Run the logic checks with `no
 
 </details>
 
-[MIT license for the code](LICENSE). The external [MediaPipe runtime](https://github.com/google-ai-edge/mediapipe) and model are downloaded separately under their own terms.
+[MIT license for the code](LICENSE). The demo video is excluded from the code license. The external [MediaPipe runtime](https://github.com/google-ai-edge/mediapipe) and model are downloaded separately under their own terms.

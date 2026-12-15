@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.js https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.js https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b1119">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
 <title>Padel Replay | Review your own video</title>
@@ -63,7 +63,7 @@ input[type=checkbox]{accent-color:var(--ball);width:16px;height:16px;vertical-al
 summary{min-height:44px;cursor:pointer;color:var(--text);font-weight:600;padding:10px 0}
 details p{margin:0 0 8px}
 code{display:block;padding:10px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px;user-select:all;margin:8px 0}
-video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+video:not(#demoFilm){position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 footer{color:var(--soft);font-size:12px;margin-top:17px}
 @media(max-width:700px){
 main{padding:14px 12px 28px}.grid{gap:8px}h1{font-size:18px}header{gap:4px;padding-bottom:11px}header small{font-size:12px}.intro{margin:14px 0}
@@ -90,6 +90,18 @@ header{padding-block:5px 22px}
 #quick .big:enabled:hover,#quick .big.pick:hover{background:#ffe9b7}
 #quick small,#quick #download{display:block;font-size:.875rem;line-height:1.45;margin-top:12px;color:var(--soft)}
 #welcome small{font-size:13px}
+#watchDemo{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;color:var(--text);text-decoration:none;font-size:15px;font-weight:600;text-underline-offset:4px}
+#watchDemo:hover{text-decoration:underline}
+#watchDemo svg{color:var(--ball)}
+#demo{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);padding:0;width:min(430px,94vw);max-height:96vh;max-height:96dvh}
+#demo::backdrop{background:rgb(2 7 14 / .86)}
+#demo .line{padding:4px 8px 4px 16px}
+#demo h2{font-size:17px}
+#demoFilm{display:block;width:100%;aspect-ratio:9/16;max-height:calc(96vh - 58px);max-height:calc(96dvh - 58px);background:#050a10;object-fit:contain}
+#demoFilm:focus-visible{outline-offset:-4px}
+#demoError{padding:16px;color:var(--text)}
+#demoError a{color:var(--ball)}
+body:has(#demo[open]){overflow:hidden}
 #viewer{grid-column:2;grid-row:1}
 #shotCourt{position:relative;border-radius:16px;overflow:hidden;background:#0f2039}
 #screen{width:100%;height:auto;aspect-ratio:1.72;object-fit:fill}
@@ -159,6 +171,8 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   #welcome p{max-width:none}
   #quick .big{margin-top:16px;width:100%;min-height:52px;font-size:17px}
   #quick #welcome small{margin-top:8px;text-align:center;font-size:13px}
+  #watchDemo{display:flex;justify-content:center;margin-top:2px}
+  #welcome:not([hidden])~#viewer{margin-top:8px}
   #viewer{margin-top:20px}
   #screen{aspect-ratio:1.48}
   #angle span,#tag{font-size:12px}#angle span{max-width:9.2em}
@@ -232,6 +246,13 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
       Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
     </label>
     <small>Free and open source. No account needed.</small>
+    <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        <path d="M8 6l6 4-6 4z" fill="currentColor"/>
+      </svg>
+      Watch the 19-second demo
+    </a>
   </div>
   <div id="edit" hidden>
     <div id="editText">
@@ -347,6 +368,15 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 <footer>Padel Replay · MIT · Files stay on this device. Reloading clears the session.</footer>
 </section>
 </main>
+<dialog id="demo" aria-labelledby="demoTitle" aria-describedby="demoSummary">
+  <div class="line">
+    <h2 id="demoTitle">Watch my right foot</h2>
+    <button id="closeDemo" type="button" autofocus>Close</button>
+  </div>
+  <p id="demoSummary" hidden>The swing trace and court camera show the same shot. A gold ring marks my right shoe at contact. A third of a second later I step back. Tap the three frames in the example to check the movement yourself.</p>
+  <video id="demoFilm" aria-label="Padel Replay demo" controls playsinline preload="none"></video>
+  <p id="demoError" role="alert" hidden>Can't play the demo here. <a href="demo.mp4">Open the video</a> or close this window to try the example.</p>
+</dialog>
 <template id="panel">
 <section class="pane">
 <div class="line"><div class="title"><span class="letter"></span><span class="name"></span></div><label class="pick">Open clip<input type="file" accept="video/mp4,video/webm,video/quicktime,.m4v"></label></div>
@@ -1481,6 +1511,31 @@ function switchView(advanced){
   window.scrollTo(0,0);
   (advanced?$('#home'):$('#moreTools')).focus();
 }
+const demo=$('#demo'),film=$('#demoFilm'),watchDemo=$('#watchDemo');
+watchDemo.onclick=event=>{
+  if(!demo.showModal||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  pause();
+  demo.showModal();
+  $('#demoError').hidden=true;
+  film.hidden=false;
+  film.src=watchDemo.href;
+  // A browser may require a second tap. Leave the native controls available.
+  film.play().catch(()=>{if(film.error)film.onerror()});
+};
+film.onerror=()=>{
+  if(!demo.open)return;
+  film.hidden=true;
+  $('#demoError').hidden=false;
+};
+$('#closeDemo').onclick=()=>demo.close();
+demo.onclose=()=>{
+  if(demo.open)return;
+  film.pause();
+  film.removeAttribute('src');
+  film.load();
+  watchDemo.focus({preventScroll:true});
+};
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
 setStage('example');setupViewer();

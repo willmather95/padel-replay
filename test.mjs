@@ -23,7 +23,7 @@ test('standalone script allows four fixed pose downloads and no media hosts', ()
   assert.deepEqual(Array.from(assets,([path])=>path),allowed);
   assert.ok(assets.every(([,hash])=>Buffer.from(hash,'base64').length===32));
   assert.ok(html.includes('connect-src blob: '+allowed.join(' ')+';'));
-  assert.match(html, /media-src blob:;/);
+  assert.match(html, /media-src 'self' blob:;/);
   assert.match(html, /integrity:'sha256-'\+hash/);
   assert.match(script, /credentials:'omit'/);
   assert.equal(script.match(/\bfetch\(/g).length,1);
@@ -77,6 +77,20 @@ test('the starting view offers one local video before the illustrated comparison
   assert.match(html, /Choose my video<input id="pickVideo" type="file" accept="video\/\*"/);
   assert.match(html, /<section id="advanced" hidden>/);
   assert.doesNotMatch(html, /src="data:video/);
+});
+
+test('the optional demo is local and separate from the traced example', () => {
+  const link = html.match(/<a id="watchDemo" href="([^"]+)"/)[1];
+  assert.equal(link, 'demo.mp4');
+  const film = html.match(/<video id="demoFilm"[^>]*>/)[0];
+  assert.match(film, /controls playsinline preload="none"/);
+  assert.doesNotMatch(film, /autoplay|src=/);
+  assert.match(html, /<dialog id="demo" aria-labelledby="demoTitle"/);
+  const file=readFileSync(new URL(link,import.meta.url));
+  assert.equal(file.toString('ascii',4,8),'ftyp');
+  assert.ok(file.indexOf('moov')>0 && file.indexOf('moov')<file.indexOf('mdat'));
+  const readme=readFileSync(new URL('README.md',import.meta.url),'utf8');
+  assert.ok(readme.includes('https://willmather95.github.io/padel-replay/'+link));
 });
 
 test('the moving example contains no picture or clip and spans the marked hit', () => {

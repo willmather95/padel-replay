@@ -7,3 +7,5 @@
 !track.swift
 !test.mjs
 !replay.png
+# Only the public, cropped walkthrough belongs in this repository.
+!/demo.mp4
