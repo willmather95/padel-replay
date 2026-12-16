@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b1119">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
 <title>Padel Replay | Review your own video</title>
-<meta name="description" content="See how your knees bend, where your wrist is at contact and which way you step next. Review your padel video in slow motion on your device.">
+<meta name="description" content="Watch a real lob in slow motion. See how one step affects the return to the net, then review your own padel video on your device.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0b1119;--text:#f2f6fa;--soft:#aabacd;--line:#2c3b4a;--surface:#1a2736;--ball:#ffdc80}
@@ -63,7 +63,7 @@ input[type=checkbox]{accent-color:var(--ball);width:16px;height:16px;vertical-al
 summary{min-height:44px;cursor:pointer;color:var(--text);font-weight:600;padding:10px 0}
 details p{margin:0 0 8px}
 code{display:block;padding:10px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px;user-select:all;margin:8px 0}
-video:not(#demoFilm){position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+video:not(#demoFilm,#footage){position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 footer{color:var(--soft);font-size:12px;margin-top:17px}
 @media(max-width:700px){
 main{padding:14px 12px 28px}.grid{gap:8px}h1{font-size:18px}header{gap:4px;padding-bottom:11px}header small{font-size:12px}.intro{margin:14px 0}
@@ -85,7 +85,43 @@ header{padding-block:5px 22px}
 #quick h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:680;line-height:1.06;letter-spacing:-.04em;text-wrap:balance}
 #quick #welcome h2{font-size:clamp(3.5rem,6.4vw,4.5rem);line-height:.99}
 #quick p{font-size:clamp(1rem,1.45vw,1.17rem);line-height:1.5;text-wrap:pretty;color:#bfcbda;margin-top:16px}
-#welcome p{max-width:22em;margin-top:22px}
+#welcome p{max-width:25em}
+#quick .eyebrow{display:flex;align-items:center;gap:10px;color:var(--ball);font:650 12px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.105em;margin:0 0 16px}
+#lesson h2 em{font:inherit;color:var(--ball)}
+#quick .cue{padding-left:17px;border-left:2px solid var(--ball);margin:24px 0 0}
+#quick .cue strong{display:block;color:var(--text);margin-bottom:4px}
+#quick #lesson .cue{font-size:clamp(1rem,1.25vw,1.08rem)}
+#actions{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:25px}
+#quick #actions .big,#actions #watchDemo{margin-top:0}
+#quick:has(#welcome:not([hidden])){grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);padding-top:clamp(22px,4vh,45px)}
+#quick:has(#welcome:not([hidden])) #viewer{width:min(100%,max(440px,65vh));justify-self:end}
+#traceStage,#camera{position:relative}
+#camera{background:#0f2039;border-top:2px solid #deedff;isolation:isolate}
+#footage{display:block;width:100%;height:auto;aspect-ratio:540/248}
+#footGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cameraLabel,#tag{position:absolute;top:12px;left:12px;background:#071525cc;padding:5px 9px;color:white;border-radius:5px;font:650 12px/1.25 system-ui,sans-serif;pointer-events:none}
+#cameraLabel{top:auto;bottom:12px}
+#cameraMessage{display:block;padding:12px 15px;color:var(--soft);font-size:14px}
+#viewer.lesson #screen{aspect-ratio:2.12}
+#viewer.lesson #phases canvas{display:none}
+#viewer.lesson #phases button{padding:6px 0 9px}
+#viewer.lesson #caption{min-height:4.6em}
+@media(min-width:801px){
+  #viewer.lesson #caption.overview{display:none}
+  #viewer.lesson #caption:not(.overview){min-height:0}
+  #quick:has(#welcome:not([hidden])){align-items:start}
+  #welcome{padding-top:clamp(6px,5vh,60px)}
+}
+#viewer.lesson #angle{top:39%;left:4%}
+#viewer.lesson #angle b{font-size:clamp(17px,4.75vw,29px)}
+#viewer.lesson #angle span{font-size:13px}
+#recovery{margin-top:16px;border-top:1px solid var(--line);color:var(--text)}
+#recovery summary{color:var(--ball);line-height:1.5}
+#quick #recovery p{font-size:15px;margin:3px 0 10px}
+#recovery .buttons{flex-wrap:wrap;gap:6px}
+#recovery button[aria-pressed=true]{color:var(--bg);background:var(--ball)}
+#quick #recoveryTip:not(:empty){color:var(--text);margin-top:12px}
+#quick #recoveryTip:empty{display:none}
 #quick .big{min-height:58px;justify-content:center;background:var(--ball);max-width:100%;padding:12px 25px;gap:12px;font-size:18px;border-radius:10px;font-weight:700;letter-spacing:-.02em;margin-top:26px}
 #quick .big:enabled:hover,#quick .big.pick:hover{background:#ffe9b7}
 #quick small,#quick #download{display:block;font-size:.875rem;line-height:1.45;margin-top:12px;color:var(--soft)}
@@ -166,13 +202,30 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   header{padding:0 0 13px}header h1{gap:6px;font-size:18px}header small{gap:5px;font-size:12px}
   #quick{display:flex;flex-direction:column;align-items:stretch;padding-top:22px}
   #quick #welcome h2{font-size:clamp(2rem,8.6vw,3rem);line-height:1.05;text-wrap:wrap}
+  #welcome{display:contents}
+  #quick #lesson{display:contents}
+  #quick #lesson .eyebrow{margin-bottom:7px;font-size:11px}
+  #quick #lesson p{order:1}
+  #cost{display:none}
+  #quick #lesson h2{font-size:clamp(1.48rem,8.25vw,2.8rem)}
+  #quick #lesson .cue{margin-top:13px;padding-left:12px;font-size:15px}
+  #quick #lesson .cue strong{margin-bottom:1px}
+  #quick #actions{order:1;margin-top:14px;gap:4px}
+  #quick #actions #watchDemo{width:100%}
+  #quick #welcome small{order:1}
+  #quick:has(#welcome:not([hidden])){padding-top:18px}
+  #quick:has(#welcome:not([hidden])) #viewer{width:100%;margin-top:16px}
+  #viewer.lesson #screen{aspect-ratio:1.94}
+  #viewer.lesson #caption{min-height:0}
+  #viewer.lesson #tag,#cameraLabel{font-size:11px;left:9px;padding:4px 7px}
+  #viewer.lesson #tag{top:9px}
+  #cameraLabel{bottom:9px}
   #welcome br{display:none}
   #quick p{margin-top:10px;font-size:16px}
   #welcome p{max-width:none}
   #quick .big{margin-top:16px;width:100%;min-height:52px;font-size:17px}
   #quick #welcome small{margin-top:8px;text-align:center;font-size:13px}
   #watchDemo{display:flex;justify-content:center;margin-top:2px}
-  #welcome:not([hidden])~#viewer{margin-top:8px}
   #viewer{margin-top:20px}
   #screen{aspect-ratio:1.48}
   #angle span,#tag{font-size:12px}#angle span{max-width:9.2em}
@@ -213,7 +266,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   header small{font-size:11px}header h1{font-size:16px}
   header small svg{display:none}
   #extras{gap:5px}
-  #quick #welcome h2{font-size:1.9rem}
+  #quick #welcome h2{font-size:clamp(1.42rem,7.7vw,1.8rem)}
   #quick p{font-size:15px}
 }
 </style>
@@ -237,22 +290,28 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 </header>
 <section id="quick" aria-label="Review one shot">
   <div id="welcome">
-    <h2>Break down <br>your shot.</h2>
-    <p>See what you miss at full speed. Freeze your swing in three frames to check your footwork and hitting arm.</p>
-    <label class="pick big">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" stroke-linejoin="round"/>
-      </svg>
-      Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
-    </label>
-    <small>Free and open source. No account needed.</small>
-    <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
-        <path d="M8 6l6 4-6 4z" fill="currentColor"/>
-      </svg>
-      Watch the 19-second demo
-    </a>
+    <div id="lesson">
+      <div class="eyebrow">Example lesson · Defending a lob</div>
+      <h2>You're still <em>moving back.</em></h2>
+      <p id="cost">You want to hold the net. You hit with your right foot behind the service line, then step even deeper. Now you have to brake before you can move in.</p>
+      <p class="cue"><strong>Turn early. Decide at the service line.</strong>Balanced behind the ball? Hit deep and move in. Still retreating? Let the lob bounce and play it off the back glass.</p>
+    </div>
+    <div id="actions">
+      <label class="pick big">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" stroke-linejoin="round"/>
+        </svg>
+        Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
+      </label>
+      <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <path d="M8 6l6 4-6 4z" fill="currentColor"/>
+        </svg>
+        Full demo · 19s
+      </a>
+    </div>
+    <small>Choose a clip to check your own footwork. No account needed.</small>
   </div>
   <div id="edit" hidden>
     <div id="editText">
@@ -300,13 +359,34 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
       <p id="footnote"></p>
     </div>
     <small id="precision">2D estimates from this camera angle. Check the lines against your body. A gap means the joint was unclear.</small>
+    <details id="recovery">
+      <summary>Trying to hold the net after a lob?</summary>
+      <p>Compare contact with the finish. Use a court line as your reference. Where did your next step take you?</p>
+      <div class="buttons" role="group" aria-label="Direction of your step">
+        <button type="button" data-step-choice="back" aria-pressed="false">Farther back</button>
+        <button type="button" data-step-choice="in" aria-pressed="false">Toward the net</button>
+        <button type="button" data-step-choice="unclear" aria-pressed="false">Hard to tell</button>
+      </div>
+      <p id="recoveryTip" role="status"></p>
+    </details>
     <button id="adjust" class="text">Adjust frame or contact</button>
   </div>
   <figure id="viewer">
     <div id="shotCourt">
-      <canvas id="screen" width="1100" height="800" role="img" aria-label="Animated trace of a padel shot. The right foot steps back beyond the service line."></canvas>
-      <span id="tag">Traced from a real shot</span>
-      <div id="angle" aria-hidden="true"><span>Wrist at contact</span><b></b></div>
+      <div id="traceStage">
+        <canvas id="screen" width="1100" height="800" role="img" aria-label="Animated trace of a padel shot. The right foot steps back beyond the service line."></canvas>
+        <span id="tag">Swing trace</span>
+        <div id="angle" aria-hidden="true"><span>After the hit</span><b>Steps back</b></div>
+      </div>
+      <div id="camera">
+        <video id="footage" aria-label="Court footage of the right shoe stepping back from the service line" muted playsinline preload="auto" src="footwork.mp4"></video>
+        <svg id="footGuide" viewBox="0 0 540 248" aria-hidden="true" hidden>
+          <ellipse cx="292" cy="103" rx="47" ry="27" fill="#ffdc8018" stroke="#ffdc80" stroke-width="4"/>
+          <path d="M279 130L249 201" fill="none" stroke="#ffdc80" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 10" pathLength="80"/>
+        </svg>
+        <span id="cameraLabel">Court camera</span>
+      </div>
+      <span id="cameraMessage" hidden>Camera clip unavailable. You can still review the swing trace.</span>
     </div>
     <div id="transport">
       <button id="toggle" aria-label="Play example"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 1L16 9 3 17Z"/></svg></button>
@@ -394,6 +474,18 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 'use strict';
 /* core:start */
 const clamp=(n,min,max)=>Math.max(min, Math.min(n,max));
+// This silent crop stores 43 real frames sampled at 60 Hz, encoded at 15 fps.
+// Use the middle of a stored frame when seeking to avoid boundary rounding.
+const courtFrame=ms=>clamp(Math.round(ms*.06)+21,0,42);
+const courtTime=ms=>(courtFrame(ms)+.5)/15;
+const courtMs=seconds=>Math.round((clamp(Math.floor(seconds*15+.0001),0,42)-21)*1000/60);
+// The contact phase includes the approach and release. The ring appears at zero.
+const lessonPhase=ms=>ms < -150 ? -350 : ms > 150 ? 350 : 0;
+function lobTip(step){
+  if(step==='back')return "That step can delay your return to the net. Turn as the lob goes up. If you're still retreating at the service line, try letting it bounce and playing the rebound.";
+  if(step==='in')return "Check the next hit. If you're still running when your opponents swing, give yourself time with a slower, deeper overhead. Split-step as they strike.";
+  return "A step alone can't tell you where your weight went. Compare your hips and both shoes against a fixed court line, then check whether you were ready for the reply.";
+}
 const full=()=>[0,0,1,1];
 function nextFrameTime(now, elapsedMs, rate, end) {
   // Limit jumps when decoding takes longer than a frame.
@@ -1090,10 +1182,10 @@ function drawDemo(ms,thumbnail=false){
   ctx.globalAlpha=1;
   player(j,ms);
   const hitPose=sampleTrace(0);
-  const setup=ms<-150,finish=ms>150;
-  if(setup){
+  const phase=lessonPhase(ms);
+  if(phase<0){
     markJoint(j.rh,j.rk,j.ra);
-  }else if(!finish){
+  }else if(phase===0){
     markJoint(j.rs,j.re,j.rw);
     if(ms===0){
       ctx.setLineDash([4,3]);line(ctx,[j.rs[0]-48,j.rs[1]],[j.rw[0]+21,j.rs[1]],white,1.6);ctx.setLineDash([]);
@@ -1106,13 +1198,20 @@ function drawDemo(ms,thumbnail=false){
   }
   ctx.restore();
   if(thumbnail)return;
-  const labels=setup?['Right knee','≈'+jointAngle(j.rh,j.rk,j.ra)+'°']:
-    finish?['Right foot','Steps back']:['Wrist at contact','Near shoulder'];
+  const labels=phase<0?['Before the hit','Watch the shoe']:
+    phase===0?['Contact','Past the line']:['After the hit','Steps back'];
   if($('#angle b').textContent!==labels[1]||$('#angle span').textContent!==labels[0]){
     $('#angle span').textContent=labels[0];$('#angle b').textContent=labels[1];
   }
 }
 
+const camera=$('#camera'),footage=$('#footage'),footGuide=$('#footGuide');
+const choices=[...document.querySelectorAll('[data-step-choice]')];
+for(const button of choices)button.onclick=()=>{
+  pause();
+  choices.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  $('#recoveryTip').textContent=lobTip(button.dataset.stepChoice);
+};
 const edit=$('#edit'),readout=$('#readout'),viewer=$('#viewer'),frame=$('#frame'),picker=$('#pickVideo');
 const scrub=$('#scrub'),toggle=$('#toggle'),stamp=$('#stamp'),slider=$('#seek');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1140,12 +1239,13 @@ function fillFrames(demo){
   }
 }
 function explainExample(t){
-  const setup=sampleTrace(-350),hit=sampleTrace(0);
-  const explanation=t===-350?
-    ['How much does the knee bend?',kneeChange(setup,hit,'r')]:
-    t===0?['How high is the hitting hand?','The dotted line marks shoulder height. The wrist is just above it. Where is yours when you hit?']:
-    t===350?['Which way does the player step?', 'The ring marks the right ankle at contact. The foot lands farther from the net. Do you step back or forward?']:
-    ['What changed in 0.7 seconds?', 'The right knee bends more as the ball arrives. Then the player steps back. Pick a frame to see each detail.'];
+  const phase=lessonPhase(t);
+  const explanation=t===null?
+    ['Your goal is to hold the net.', 'The ring marks your shoe at contact. You take another step back before you can push forward.']:
+    phase<0?['Setup · Read the depth', 'Watch your feet relative to the white line. Can you get behind the ball in time to move forward after the hit?']:
+    phase===0?['Contact · Check the line', 'Your right shoe is already behind the service line. You can reach the ball, but you’re still moving away from the net.']:
+    ['Finish · One more step back', 'In the full rally, you get forward again. Are you balanced when your opponents hit back?'];
+  $('#caption').classList.toggle('overview',t===null);
   if($('#caption strong').textContent===explanation[0])return;
   $('#caption strong').textContent=explanation[0];
   $('#caption span').textContent=explanation[1];
@@ -1160,6 +1260,14 @@ function setStage(next){
   $('#trim').hidden=!trim;$('#framing').hidden=trim||busy;$('#download').hidden=trim||busy;
   $('#removeClip').hidden=example;$('#moreTools').hidden=busy;
   $('#angle').hidden=!example;$('#caption').hidden=!example;
+  viewer.classList.toggle('lesson',example);
+  camera.hidden=!example||!!footage.error;
+  $('#cameraMessage').hidden=!example||!footage.error;
+  if(!example)footage.pause();
+  $('#recovery').hidden=!review||!samples.some(s=>s.t===350);
+  $('#recovery').open=false;
+  $('#recoveryTip').textContent='';
+  choices.forEach(b=>b.setAttribute('aria-pressed','false'));
   $('#prompt').textContent=trim?'Find the hit':busy?'Reading your shot':'Tap your player';
   $('#directions').textContent=trim?'Drag to the moment your racket touches the ball. Use − and + to get closer.':
     busy?'Keep this tab open while the frames are checked.':'Center the box on yourself. Include your hands and feet, and keep other players outside.';
@@ -1177,6 +1285,7 @@ function pressed(playing){
 }
 function pause(){
   const wasPlaying=!!replayFrame;
+  footage.pause();
   cancelAnimationFrame(replayFrame);replayFrame=0;pressed(false);
   // The current sample may already be painted. Restore its paused cue even
   // when no seek occurs (a tap on the active thumbnail or the scrubber).
@@ -1194,7 +1303,12 @@ function changeTime(value,force=false){
     if(i===active&&!force){scrub.value=ms;return}
     active=i;t=samples[i].t;
     showResult(i);
-  }else if(stage==='example')drawDemo(t);
+  }else if(stage==='example'){
+    if(!camera.hidden&&!replayFrame)footage.currentTime=courtTime(t);
+    footGuide.toggleAttribute('hidden',t<0);
+    footGuide.querySelector('path').style.opacity=clamp((t-155)/135,0,1);
+    drawDemo(t);
+  }
   else return;
   ms=t;scrub.value=t;
   const label=(t>0?'+':'')+t+' ms';
@@ -1206,14 +1320,52 @@ function updatePhases(t){
   for(const b of phases){
     const playing=stage==='example'&&!!replayFrame;
     const selected=!b.disabled&&!playing&&+b.dataset.phase===t;
-    const nearby=playing&&+b.dataset.phase===(t<-150?-350:t>150?350:0);
+    const nearby=playing&&+b.dataset.phase===lessonPhase(t);
     b.classList.toggle('playingPhase',nearby);
     if(b.getAttribute('aria-pressed')!==String(selected))b.setAttribute('aria-pressed',String(selected));
   }
 }
+// Use the decoded camera clock, including buffering, as the trace clock.
+function playCamera(){
+  if(ms>=350)changeTime(-350);
+  let holdUntil=0;
+  function start(){
+    footage.playbackRate=4*Number($('#tempo').value);
+    footage.play().catch(error=>{
+      if(error.name==='AbortError'||stage!=='example'||!replayFrame)return;
+      pause();
+      // A browser can require a tap even for a muted, silent video.
+      // Leave the marked landing visible with the same cue as reduced motion.
+      if(error.name==='NotAllowedError'){changeTime(350);explainExample(null)}
+    });
+  }
+  function tick(now){
+    if(footage.ended){
+      if(!holdUntil){changeTime(350);holdUntil=now+1300}
+      if(now>=holdUntil){
+        holdUntil=0;footage.currentTime=0;changeTime(-350);start();
+      }
+    }else if(!footage.seeking){
+      const t=courtMs(footage.currentTime);
+      if(ms!==t)changeTime(t);
+    }
+    replayFrame=requestAnimationFrame(tick);
+  }
+  pressed(true);replayFrame=requestAnimationFrame(tick);start();
+}
+$('#tempo').onchange=()=>{
+  if(stage==='example'&&replayFrame&&!camera.hidden)footage.playbackRate=4*Number($('#tempo').value);
+};
+footage.onerror=()=>{
+  if(stage!=='example')return;
+  pause();camera.hidden=true;$('#cameraMessage').hidden=false;
+};
 function replay(){
   if(replayFrame){pause();return}
-  if(stage==='example')explainExample(null);
+  if(stage==='example'){
+    explainExample(null);
+    if(!camera.hidden){playCamera();return}
+  }
   if(ms>=+scrub.max)changeTime(+scrub.min);
   let cursor=ms,then=performance.now();
   function tick(now){
@@ -1233,13 +1385,13 @@ function setupViewer(){
   screen.setAttribute('aria-label',demo?'A padel player bends the right knee, hits with the wrist near shoulder height and steps back.':'Your selected video frame and estimated joints');
   if(demo)prepareCourt();
   else screen.width=screen.height=samples[0].canvas.width;
-  scrub.min=demo?-500:samples[0].t;scrub.max=demo?500:samples.at(-1).t;
+  scrub.min=demo?-350:samples[0].t;scrub.max=demo?350:samples.at(-1).t;
   scrub.step=demo?1:50;
   fillFrames(demo);
   if(demo)explainExample(null);
   $('#tempo').value=demo?'.125':'.25';
-  $('#tag').textContent=demo?'Traced from a real shot':'Your shot';
-  active=-1;pressed(false);changeTime(0,true);
+  $('#tag').textContent=demo?'Swing trace':'Your shot';
+  active=-1;pressed(false);changeTime(demo?350:0,true);
 }
 toggle.onclick=replay;
 for(const button of phases)button.onclick=()=>{
@@ -1539,7 +1691,7 @@ demo.onclose=()=>{
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
 setStage('example');setupViewer();
-if(!reduced.matches&&!document.hidden){changeTime(-500);replay()}
+if(!reduced.matches&&!document.hidden)replay();
 })();
 </script>
 </body>

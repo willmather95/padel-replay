@@ -1,5 +1,6 @@
 // Run with node --test test.mjs. Only Node built-ins are used.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Script, runInNewContext } from 'node:vm';
@@ -93,7 +94,48 @@ test('the optional demo is local and separate from the traced example', () => {
   assert.ok(readme.includes('https://willmather95.github.io/padel-replay/'+link));
 });
 
-test('the moving example contains no picture or clip and spans the marked hit', () => {
+const { courtFrame, courtTime, courtMs, lessonPhase, lobTip } =
+  runInNewContext(core + '\n;({courtFrame,courtTime,courtMs,lessonPhase,lobTip})');
+
+test('the camera crop uses only the reviewed silent local file', () => {
+  const video = html.match(/<video id="footage"[^>]*>/)[0];
+  assert.match(video, /muted playsinline preload="auto" src="footwork\.mp4"/);
+  const file = readFileSync(new URL('footwork.mp4', import.meta.url));
+  assert.equal(file.toString('ascii',4,8),'ftyp');
+  assert.ok(file.indexOf('moov')>0 && file.indexOf('moov')<file.indexOf('mdat'));
+  assert.ok(file.includes('vide') && !file.includes('soun'));
+  // This is the reviewed crop geometry, timebase and contact frame for the overlay.
+  assert.equal(createHash('sha256').update(file).digest('hex'),
+    '0320133c5454f4d6417c6e8705c77bd1f611a595c7d6c62044a1f35e98e31d07');
+});
+
+test('the camera and trace share contact and every seekable frame', () => {
+  assert.deepEqual([-500,-350,0,350,500].map(courtFrame), [0,0,21,42,42]);
+  assert.equal(courtMs(0),-350);
+  assert.equal(courtMs(43/15),350);
+  for(let i=0;i<43;i++){
+    const ms = Math.round((i-21)*1000/60);
+    assert.equal(courtTime(ms),(i+.5)/15);
+    assert.equal(courtMs(i/15),ms);
+    assert.equal(courtMs(courtTime(ms)),ms);
+  }
+});
+
+test('the contact phase has consistent boundaries while scrubbing or playing', () => {
+  assert.deepEqual([-350,-151,-150,-100,0,150,151,350].map(lessonPhase),
+    [-350,-350,0,0,0,0,350,350]);
+});
+
+test('the optional net recovery cue depends on the player’s own observation', () => {
+  const options = [...html.matchAll(/data-step-choice="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(options,['back','in','unclear']);
+  assert.match(lobTip('back'), /service line.*bounce/);
+  assert.match(lobTip('in'), /Split-step/);
+  assert.match(lobTip('unclear'), /both shoes.*fixed court line/);
+  assert.equal(lobTip(undefined),lobTip('unclear'));
+});
+
+test('the drawn trace stays independent of the camera and spans the marked hit', () => {
   assert.doesNotMatch(html, /<img|['\x22]replay\.png|exampleTime|your hit.*their return/i);
   const source=script.slice(script.indexOf('const trace='),script.indexOf('const screen='));
   const trace=runInNewContext(source+';trace');

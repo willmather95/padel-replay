@@ -2,17 +2,17 @@
 
 ## [Open Padel Replay on your phone or computer](https://willmather95.github.io/padel-replay/)
 
-[Watch the 19-second demo](https://willmather95.github.io/padel-replay/demo.mp4). Watch the gold ring around my right shoe. Where does my foot land after I hit the ball?
+I wanted to hold the net. I reached the lob, but my next step took me farther away. Play the example to see the real footwork and the swing trace together, or [watch the 19-second demo](https://willmather95.github.io/padel-replay/demo.mp4).
 
-See what you miss at full speed. Tap any of the three frames in the example to try it before you choose a video.
-
-| Frame | What to check |
+| Tap a frame | What to look for |
 | --- | --- |
-| **Setup** | Does your knee bend more as the ball arrives? In the example, the angle goes from about 145° to 130°. A smaller angle means a deeper bend in this view. |
-| **Contact** | Is your wrist above, below or near shoulder height? Compare two shots from the same camera angle. |
-| **Follow-through** | Where does your next step take you? The gold ring marks your ankle at contact. |
+| **Setup** | Watch the service line. Am I getting behind the ball in time to turn and move forward? |
+| **Contact** | The gold ring marks my right shoe. It's already behind the service line. |
+| **Follow-through** | Just 0.35 seconds later, my shoe lands even deeper. I get forward again, but first I have to brake. |
 
-The example shows one player's motion. The angles are estimates, not targets.
+**My next-ball cue** is to turn as the lob goes up and decide at the service line. If I'm set, I can play a controlled overhead deep and follow it in. If I'm still retreating, I'd let this lob bounce and play it off the back glass. [The Padel School explains when to let a lob go](https://www.youtube.com/watch?v=ek9okvJqrn4).
+
+A good test is whether you're balanced when your opponents hit back. One backward step on its own doesn't tell you that.
 
 ### Try your own shot
 
@@ -22,11 +22,15 @@ Your video stays on your device.
 2. Drag the slider to the hit. Tap **Mark contact**.
 3. Tap yourself and fit the box around your whole body. Keep other players outside the box. Tap **Analyze my shot**.
 
-Select your hitting arm. Tap a frame to pause there and read the result. If the camera missed a joint, use the video to check it yourself. To see what changed between a winner and a miss, choose **Compare two clips**.
+Select your hitting arm. Tap a frame to pause there and read the result. If the camera missed a joint, use the video to check it yourself.
+
+Reviewing a lob? Open **Trying to hold the net after a lob?** Compare your shoes against a fixed line at contact and at the finish. Choose where you stepped for a tip to try. The tip uses your answer. The app doesn't infer court direction or measure momentum. This option needs a frame 0.35 seconds after the hit.
+
+To see what changed between a winner and a miss, choose **Compare two clips**.
 
 [![The interactive example shows a traced player swinging on a blue court. Open Padel Replay.](replay.png)](https://willmather95.github.io/padel-replay/)
 
-The example uses a one-second trace from a real rally. The player is drawn from estimated positions, corrected by hand and animated between frames. The racket and ball were marked by hand for this example. On your own clip, you see your video with estimated joints. You choose the contact time.
+The example pairs a silent crop of the court camera with a trace of the same 0.7 seconds. The ring stays at the shoe's position at contact. Pause, drag the slider or tap a frame to move both views together. The player is drawn from estimated positions, corrected by hand and animated between frames. The racket and ball were marked by hand for this example. On your own clip, you see your video with estimated joints. You choose the contact time.
 
 <details>
 <summary>What can I learn from the numbers?</summary>
@@ -96,4 +100,4 @@ Open the HTML file directly to work on the viewer. Run the logic checks with `no
 
 </details>
 
-[MIT license for the code](LICENSE). The demo video is excluded from the code license. The external [MediaPipe runtime](https://github.com/google-ai-edge/mediapipe) and model are downloaded separately under their own terms.
+[MIT license for the code](LICENSE). Both videos, `demo.mp4` and `footwork.mp4`, are excluded from the code license. The external [MediaPipe runtime](https://github.com/google-ai-edge/mediapipe) and model are downloaded separately under their own terms.

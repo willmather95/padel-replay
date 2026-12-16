@@ -7,5 +7,6 @@
 !track.swift
 !test.mjs
 !replay.png
-# Only the public, cropped walkthrough belongs in this repository.
+# Only the cropped example and walkthrough belong in this repository.
 !/demo.mp4
+!/footwork.mp4
