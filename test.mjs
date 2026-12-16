@@ -33,6 +33,98 @@ test('standalone script allows four fixed pose downloads and no media hosts', ()
   assert.equal(new Set(ids).size,ids.length);
 });
 
+const { hasPreview, videoIssue, readIssue } = runInNewContext(
+  core+';({hasPreview,videoIssue,readIssue})');
+
+test('long phone videos and MOV files can open without a size or extension requirement',()=>{
+  const video={size:191100000, type:'video/quicktime', name:'Automatic highlights'};
+  assert.equal(videoIssue(video),'');
+  assert.equal(videoIssue({...video,type:'',name:'highlight.MOV'}),'');
+  assert.match(videoIssue({...video,size:0}),/empty/);
+  assert.match(videoIssue({...video,type:'image/png',name:'frame.png'}),/Choose a video/);
+  assert.match(readIssue(2),/access/);
+  assert.match(readIssue(3),/decoding/);
+  const frame={readyState:2,videoWidth:1920,videoHeight:1080,duration:535,seeking:false};
+  assert.ok(hasPreview(frame));
+  for(const changes of [{readyState:1},{videoWidth:0},{videoHeight:0},{duration:Infinity},
+    {duration:0},{duration:NaN},{seeking:true}])assert.equal(hasPreview({...frame,...changes}),false);
+});
+
+// Drive the actual import callbacks with a controllable media clock. Some
+// mobile browsers skip loadeddata or defer decoding until a second tap.
+function pendingPreview(){
+  const state={elapsed:0,accepted:0,failed:0};
+  const video=Object.assign(new EventTarget(),{
+    readyState:1,videoWidth:1920,videoHeight:1080,duration:535,
+    setAttribute(){},load(){},pause(){},removeAttribute(){},remove(){},
+    play(){this.readyState=2;return Promise.resolve()}
+  });
+  const resume={hidden:true},cancel={},note={};
+  const controls={
+    querySelector:sel=>({'.resume':resume,'.cancelLoad':cancel,span:note})[sel],
+    remove(){state.removed=true},scrollIntoView(){}
+  };
+  const code=script.slice(script.indexOf('const opening='),script.indexOf('function discardCandidate'));
+  const {readPreview,dispose}=runInNewContext(code+';({readPreview,dispose})',{
+    $:()=>({content:{firstElementChild:{cloneNode:()=>controls}}}),
+    hasPreview,performance:{now:()=>state.elapsed},document:{body:{append(){}}},
+    URL:{createObjectURL:()=>'blob:test',revokeObjectURL:url=>{state.revoked=url}},
+    setInterval:fn=>{state.tick=fn;return 1},clearInterval:()=>{state.tick=null}
+  });
+  const host={after(){},querySelector:()=>({focus(){}})};
+  readPreview(video,{},host,()=>state.accepted++,reason=>{state.failed++;state.reason=reason},()=>dispose(video));
+  return {video,resume,cancel,state};
+}
+
+test('canplay can deliver the first frame without loadeddata, exactly once',()=>{
+  const {video,state}=pendingPreview();
+  video.dispatchEvent(new Event('loadedmetadata'));
+  assert.equal(state.accepted,0);
+  video.readyState=3;
+  for(const name of ['canplay','loadeddata','seeked'])video.dispatchEvent(new Event(name));
+  assert.equal(state.accepted,1);
+  assert.ok(state.removed && !state.tick);
+});
+
+test('a delayed frame still opens after 15 seconds without any media event',()=>{
+  const {video,state,resume}=pendingPreview();
+  state.elapsed=16500;state.tick();
+  assert.ok(!resume.hidden && !state.accepted && !state.failed);
+  video.readyState=2;state.tick();
+  assert.equal(state.accepted,1);
+  assert.equal(state.tick,null);
+});
+
+test('late metadata can settle, audio alone or an unknown length cannot hang the picker',()=>{
+  const late=pendingPreview();
+  Object.assign(late.video,{readyState:2,duration:Infinity});
+  late.state.tick();
+  late.video.duration=535;late.video.dispatchEvent(new Event('durationchange'));
+  assert.equal(late.state.accepted,1);
+  for(const [values,message] of [[{videoWidth:0},/video track/],[{duration:Infinity},/length/]]){
+    const {video,state}=pendingPreview();
+    Object.assign(video,values,{readyState:2});
+    state.tick();state.elapsed=3100;state.tick();
+    assert.equal(state.failed,1);
+    assert.match(state.reason,message);
+    assert.ok(state.removed && !state.tick);
+  }
+});
+
+test('tap to load recovers a paused preload, cancel detaches stale callbacks',async()=>{
+  const first=pendingPreview();
+  first.cancel.onclick();
+  first.video.readyState=3;
+  first.video.dispatchEvent(new Event('canplay'));
+  assert.equal(first.state.accepted,0);
+  assert.equal(first.state.revoked,'blob:test');
+  assert.equal(first.state.tick,null);
+  const next=pendingPreview();
+  next.state.elapsed=3000;next.state.tick();
+  next.resume.onclick();await Promise.resolve();
+  assert.equal(next.state.accepted,1);
+});
+
 test('sync waits for each hit and uses only shared clip time', () => {
   const a = { hit: 1, duration: 2 };
   const b = { hit: .25, duration: .75 };

@@ -22,6 +22,8 @@ Your video stays on your device.
 2. Drag the slider to the hit. Tap **Mark contact**.
 3. Tap yourself and fit the box around your whole body. Keep other players outside the box. Tap **Analyze my shot**.
 
+If the video takes a while to open, tap **Load preview**. You can cancel and pick another clip. On iPhone, if the video won't open from Photos, tap **Share** and **Save to Files** in Photos. Return to this page in Safari and select that copy. For a long match, you can also save a shorter copy around one shot.
+
 Select your hitting arm. Tap a frame to pause there and read the result. If the camera missed a joint, use the video to check it yourself.
 
 Reviewing a lob? Open **Trying to hold the net after a lob?** Compare your shoes against a fixed line at contact and at the finish. Choose where you stepped for a tip to try. The tip uses your answer. The app doesn't infer court direction or measure momentum. This option needs a frame 0.35 seconds after the hit.
