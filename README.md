@@ -46,7 +46,42 @@ The viewer hides joint estimates when it detects multiple poses or a joint falls
 </details>
 
 <details>
-<summary>Privacy and the first download</summary>
+<summary>Which videos open?</summary>
+
+The browser tries your original first. It can open a file even if the name or file type is wrong. If it needs help, Padel Replay makes a temporary copy on your device. Your original stays intact.
+
+In local tests, Chrome and WebKit on a Mac opened these recordings, either directly or after conversion.
+
+| Recording | Examples tested |
+| --- | --- |
+| Phones and cameras | iPhone and Android videos (MP4, MOV, M4V and 3GP), including HDR, portrait, 4K and slow motion |
+| Screen recordings and web video | OBS recordings (MKV) and web videos (WebM and MP4) |
+| Other cameras and older files | Camcorder files (.ts, .mts, .m2ts and .mpg), Flash video (.flv), AVI, MOV and Windows Media (.wmv) |
+
+Support depends on your device. These tests did not cover Firefox or physical phones.
+
+If your browser needs a video reader, it makes a copy without sound on your device. The long side of the copy fits within 1,920 pixels. Your original stays intact.
+
+- **First video reader.** For videos over 90 seconds, pick a start and length. Start with 60 seconds around your shot. You can choose up to 3 minutes on phones and devices with less memory, or up to 10 minutes on other computers. When available, the preview shows the first frame you picked.
+- **Second video reader.** For videos over 30 seconds or with no known length, choose up to 30 seconds. Later starts take longer because this reader works from the beginning. Times are approximate if the camera changed its frame rate. Some older files can look stretched. Check the original before relying on angles.
+
+The second reader can hold two copies of the whole file in memory, even for a short selection. It skips files over 400 MB on phones and devices with less memory, or 900 MB on other computers. Smaller files can still run out of memory. Save a shorter copy around your shot in Photos or on your computer.
+
+Tap **Cancel** to stop. You can also choose another file. The demo and view switches stay off until the clip opens or you stop.
+
+</details>
+
+<details>
+<summary>Privacy and downloads</summary>
+
+**Your video never leaves your device.** A clip the browser opens directly needs no converter download. If playback fails, the browser gets only the readers it needs from jsDelivr. Sizes below are before network compression.
+
+| When needed | Download | Size | License |
+| --- | --- | --- | --- |
+| Local conversion and encoding | [Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) | 767,577 bytes | [MPL 2.0](https://mozilla.org/MPL/2.0/) |
+| Additional video decoding | [@wasmpeg/cpu 1.0.1](https://www.npmjs.com/package/@wasmpeg/cpu/v/1.0.1), an FFmpeg build | 74,291 bytes of JavaScript and 7,495,968 bytes of WebAssembly | [LGPL 2.1 or later](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) |
+
+The libraries load separately from the app. The [wasmpeg source and build instructions](https://github.com/wasmpeg/wasmpeg/tree/v1.0.1) describe the CPU build. It only reads and decodes frames here. Your browser makes the copy with Mediabunny.
 
 After you choose **Analyze my shot**, the browser downloads [MediaPipe Tasks Vision 1.4.0](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/1.4.0) from jsDelivr and Google's [Pose Landmarker Full model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker). The four files total about 24 MB. Each host receives a normal file request, including your IP address. The requests omit cookies and the referring page.
 
@@ -59,7 +94,7 @@ The browser checks each download against a pinned SHA-256 hash. The page restric
 
 Choose **Compare two clips**. The drawings show how the controls work. They disappear when you pick a video.
 
-1. Pick one or two short, steady clips. A phone recording works. Keep your shoes and racket in view. H.264 MP4 is a good starting point.
+1. Pick one or two short, steady clips. A phone recording works. Keep your shoes and racket in view. An MP4 is a good starting point.
 2. Open clip A. Drag its slider to racket contact and choose **Set hit**. The small minus and plus buttons move by 1/60 second. The actual frame depends on the video and browser.
 3. Repeat for B. Choose **Contact** and drag the shared slider to compare both swings. You can also open the same rally twice and mark two different shots.
 4. Use **Crop** and tap two opposite corners to isolate a player. **Pin foot** takes you to your hit so you can tap a shoe. The gold ring stays at that spot. **Full frame** brings the rest of the court back into view.
@@ -72,7 +107,7 @@ Get permission before sharing footage.
 <details>
 <summary>Use the viewer offline</summary>
 
-[Download the ZIP](https://github.com/willmather95/padel-replay/archive/refs/heads/main.zip), unzip it and open `index.html` in a desktop browser. The example and manual controls work offline. Automatic pose estimates need the model files. If the download fails, you can still review the frames.
+[Download the ZIP](https://github.com/willmather95/padel-replay/archive/refs/heads/main.zip), unzip it and open `index.html` in a desktop browser. The example and manual controls work offline for videos your browser can play directly. Conversion needs the downloads listed above. Automatic pose estimates need the model files. If the download fails, you can still review the frames.
 
 </details>
 
@@ -98,7 +133,13 @@ The helper samples up to 0.6 seconds on either side of the hit. It skips ambiguo
 <details>
 <summary>For developers</summary>
 
-Open the HTML file directly to work on the viewer. Run the logic checks with `node --test test.mjs` on Node 20+ and check the helper with `swiftc -typecheck track.swift` on a Mac. For a manual test, mark a shot, check the overlay against the clip, switch arms, check the two ends of a short clip and block the model request to test video-only replay. In the comparison tool, mark two different reply intervals, verify **Their hit**, switch back to **Contact**, save a still and reset. Check that a broken clip gives an error. Keep recordings and pose files out of commits and issues.
+Open the HTML file directly to work on the viewer. Only on a local file or on `localhost`, add `?convert=2` to force Mediabunny or `?convert=3` to force the WebAssembly reader. These switches skip native playback and disable fallback so failures stay visible. Inspect the local video's `data-tier` attribute to confirm the path. Remove the switch to restore normal playback.
+
+The first reader uses the video track's own timestamps. The second uses wasmpeg 1.0.1, which exposes a frame rate but no per-frame timestamps or pixel aspect ratio. When Mediabunny can read the track, the second reader uses its square-pixel dimensions and rotation. Otherwise the app warns about proportions. Coarse pointers or a reported device memory of 4 GB or less select the smaller limits. Both readers stop if the output crosses 192 MiB on those devices or 512 MiB elsewhere.
+
+Converter downloads stop after 20 seconds without new bytes. The app checks the SHA-256 digest of each streamed file before it creates a worker. For a library update, verify the package and license, update the pinned URL and digest together with the page policy, then rerun the browser matrix and the tamper tests.
+
+Run the logic checks with `node --test test.mjs` on Node 20+ and check the helper with `swiftc -typecheck track.swift` on a Mac. For a manual test, mark a shot, check the overlay against the clip, switch arms, check the two ends of a short clip and block the model request to test video-only replay. In the comparison tool, mark two different reply intervals, verify **Their hit**, switch back to **Contact**, save a still and reset. Check that a broken clip gives an error. Keep recordings and pose files out of commits and issues.
 
 </details>
 

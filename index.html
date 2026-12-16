@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.js https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.js https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.cjs https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.js https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.wasm; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b1119">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
 <title>Padel Replay | Review your own video</title>
@@ -172,6 +172,16 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 .opening,#actions #quickError{flex-basis:100%;scroll-margin:14px}
 .opening{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:15px;line-height:1.45}
 .opening span{flex:1 0 100%}
+.opening .thumbnail{flex-basis:100%}
+.opening .thumbnail:has([hidden]){display:none}
+.opening canvas{width:256px;max-width:100%;height:auto;aspect-ratio:16/9;border-radius:8px}
+#watchDemo[aria-disabled=true]{cursor:default;opacity:.48;text-decoration:none}
+.copyNote{grid-column:1/-1;color:var(--ball);margin-top:8px}
+.copyNote:empty{display:none}
+.readerStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.opening form{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+.opening label{font-size:14px;color:var(--soft)}
+.opening input{display:block;width:7em;font:16px system-ui;min-height:44px;padding:6px 10px;margin-top:4px;border:1px solid var(--soft);border-radius:8px;background:var(--surface);color:var(--text)}
 #quick #actions #quickError{margin:4px 0;font-size:15px}
 #pickHelp{order:1;margin-top:3px}
 #pickHelp summary{color:var(--soft)}
@@ -321,6 +331,8 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
     <small>Choose a clip to check your own footwork. No account needed.</small>
     <details id="pickHelp">
       <summary>Video won't open?</summary>
+      <p>If your browser can't play a clip, Padel Replay downloads a free video reader from jsDelivr (up to 8.4 MB). Your video stays on this device.</p>
+      <p>Video readers include <a href="https://www.npmjs.com/package/mediabunny/v/1.66.8" rel="noreferrer">Mediabunny (MPL-2.0)</a> and <a href="https://github.com/wasmpeg/wasmpeg/tree/v1.0.1" rel="noreferrer">wasmpeg with FFmpeg (LGPL-2.1-or-later)</a>.</p>
       <p>On iPhone, open the video in Photos. Tap Share, then Save to Files. Come back to this page in Safari, tap Choose my video and pick the saved file.</p>
       <p>For a long match, try saving a new clip with a few seconds on either side of the shot. Keep your original.</p>
     </details>
@@ -413,6 +425,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
     </div>
     <figcaption id="caption" aria-live="polite" aria-atomic="true"><strong></strong><span></span></figcaption>
   </figure>
+  <p id="copyNote" class="copyNote"></p>
   <p id="quickError" role="alert"></p>
   <div id="extras">
     <div id="compareLink">
@@ -469,10 +482,17 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   <video id="demoFilm" aria-label="Padel Replay demo" controls playsinline preload="none"></video>
   <p id="demoError" role="alert" hidden>Can't play the demo here. <a href="demo.mp4">Open the video</a> or close this window to try the example.</p>
 </dialog>
+<div id="readerStatus" class="readerStatus" role="status"></div>
 <template id="opening">
 <div class="opening">
-  <span role="status">Opening your video on this device…</span>
+  <span>Opening your video on this device…</span>
   <button type="button" class="resume" hidden>Load preview</button>
+  <form hidden>
+    <div class="thumbnail"><canvas hidden role="img" aria-label="Frame at your chosen start"></canvas></div>
+    <label>Start (seconds)<input name="start" type="number" inputmode="numeric" min="0" value="0" required></label>
+    <label>Length (seconds)<input name="length" type="number" inputmode="numeric" min="2" value="30" required></label>
+    <button class="primary">Prepare clip</button>
+  </form>
   <button type="button" class="cancelLoad">Cancel</button>
 </div>
 </template>
@@ -486,6 +506,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 <div class="actions"><button class="hit">Set hit</button><button class="answer">Set reply</button></div>
 <div class="actions"><button class="crop">Crop</button><button class="pin">Pin foot</button><button class="clear">Clear marks</button></div>
 </div>
+<p class="copyNote"></p>
 <p class="notice" role="status"></p>
 </section>
 </template>
@@ -509,16 +530,56 @@ function hasPreview(v){
   return v.readyState>=2&&!v.seeking&&v.videoWidth>0&&v.videoHeight>0&&
     Number.isFinite(v.duration)&&v.duration>0;
 }
-function videoIssue(file){
+const noPicture="Couldn't find a video track. Choose a clip with a picture.";
+function videoIssue(file,bytes){
   if(!file.size)return 'This file is empty. Save the video to your device and choose it again.';
-  if(!file.type.startsWith('video/')&&!/\.(mp4|webm|mov|m4v)$/i.test(file.name))
-    return 'Choose a video file, such as an MP4 or MOV.';
+  const type=file.type||'',wrong='Choose a video file, such as an MP4 or MOV.';
+  if(/^audio\//i.test(type))return noPicture;
+  if(/^(image\/|application\/(pdf|json|zip|xml)\b)/i.test(type))return wrong;
+  // Some systems associate camera transport streams with text files.
+  if(/^text\//i.test(type)&&(!/\.(ts|mts|m2ts)$/i.test(file.name)||bytes&&videoFormat(bytes)!=='MPEG transport stream'))return wrong;
+  if(!bytes)return '';
+  const head=String.fromCharCode(...bytes),brand=head.slice(8,12);
+  if(head.slice(4,8)==='ftyp'){
+    if(/^(heic|heix|hevc|hevx|mif1|msf1|avif|avis)$/i.test(brand))return wrong;
+    if(/^M4[ABP] /i.test(brand))return noPicture;
+  }
+  if(/^(ID3|fLaC|RIFF....WAVE|FORM....AIFF|\xff[\xe0-\xfe])/s.test(head))return noPicture;
+  if(/^(\x89PNG|\xff\xd8\xff|GIF8|RIFF....WEBP|%PDF|BM|II\x2a\x00|MM\x00\x2a|PK\x03\x04)/s.test(head))return wrong;
+  if(videoFormat(bytes)==='video'&&head&&!/[\x00-\x08\x0e-\x1f]/.test(head))return wrong;
   return '';
+}
+function videoFormat(bytes){
+  const tag=i=>String.fromCharCode(...bytes.subarray(i,i+4));
+  const starts=(...signature)=>signature.every((b,i)=>bytes[i]===b);
+  if(tag(4)==='ftyp'){
+    const brand=tag(8);
+    return brand==='qt  '?'QuickTime MOV':/^3g[p2]/i.test(brand)?'3GP':'MP4';
+  }
+  if(starts(0x1a,0x45,0xdf,0xa3))return 'WebM or MKV';
+  if([0,1,2].every(i=>bytes[i*188]===71)||[0,1,2].every(i=>bytes[4+i*192]===71))
+    return 'MPEG transport stream';
+  if(tag(0)==='RIFF'&&tag(8)==='AVI ')return 'AVI';
+  if(starts(0x30,0x26,0xb2,0x75,0x8e,0x66,0xcf,0x11,0xa6,0xd9,0,0xaa,0,0x62,0xce,0x6c))return 'Windows Media';
+  if(starts(70,76,86))return 'Flash video';
+  if(starts(0,0,1,0xba))return 'MPEG';
+  return 'video';
+}
+function previewRoute(format,force){
+  if(force==='2'||force==='3')return [+force];
+  // Mediabunny has no reader for these formats. Give native playback first try.
+  return ['AVI','Windows Media','Flash video','MPEG'].includes(format)?[1,3]:[1,2,3];
+}
+function outputSize(w,h){
+  if(!(w>0&&h>0&&Number.isFinite(w+h)))throw Error('Invalid dimensions');
+  const scale=Math.min(1,1920/Math.max(w,h));
+  const even=x=>Math.max(2,2*Math.floor(x*scale/2));
+  return {width:even(w),height:even(h)};
 }
 function readIssue(code){
   if(code===2)return 'The browser lost access to the file. Save it to your device and try again.';
-  if(code===3)return 'The browser stopped decoding the video. Try saving a short copy around the shot.';
-  return 'Cannot read this video. Try a copy saved in Files or export a short H.264 MP4.';
+  if(code===3)return 'The browser stopped reading the video. Try saving a short copy around the shot.';
+  return 'Cannot read this video. Save a short MP4 and choose it again.';
 }
 const full=()=>[0,0,1,1];
 function nextFrameTime(now, elapsedMs, rate, end) {
@@ -629,8 +690,16 @@ function projectedHeight(j,side){
   if(reference<12)return null;
   return Math.abs(s[1]-w[1])<reference*.25?'about level with':w[1]<s[1]?'above':'below';
 }
+function readerLimits(coarse,memory){
+  const small=coarse||memory<=4;
+  return {maxBytes:small?400000000:900000000,maxSeconds:small?180:600,maxOutput:(small?192:512)*1024*1024};
+}
 /* core:end */
 const $=s=>document.querySelector(s), clock=$('#clock'), statusLine=$('#status');
+if(matchMedia('(pointer: fine)').matches&&!navigator.maxTouchPoints&&!matchMedia('(any-pointer: coarse)').matches){
+  const accept='video/*,.mov,.mp4,.m4v,.webm,.ts,.mts,.m2ts,.mkv,.avi,.wmv,.flv,.3gp,.mpg,.mpeg';
+  $('#pickVideo').accept=$('#panel').content.querySelector('.pick input').accept=accept;
+}
 const pairs=[['nose','neck'],['neck','rs'],['rs','re'],['re','rw'],['neck','ls'],['ls','le'],['le','lw'],
   ['rs','rh'],['ls','lh'],['rh','lh'],['rh','rk'],['rk','ra'],['lh','lk'],['lk','la']];
 const panels=[];
@@ -722,7 +791,7 @@ function draw(p){
     c.restore();
   }else{
     c.fillStyle='#aabacd';c.font='500 32px system-ui';c.textAlign='center';
-    c.fillText('Open a second clip',w/2,h/2);
+    c.fillText(p.pending?'Preparing clip':'Open a second clip',w/2,h/2);
   }
   p.el('.time').textContent=p.video||p.demo?sec(p.time):'';
   p.el('.badge').textContent=p.demo?'Illustration':p.video?(p.samples&&show?(Object.keys(estimate(p.samples,p.time)).length?'Pose estimate':'No pose here'):'Local clip'):'';
@@ -750,7 +819,7 @@ function refresh(){
     list.some(p=>p.reply===null)?'Use the shared slider to compare the shots at the same instant. Set reply is optional.':'Compare at equal times, or choose Their hit to freeze each return.';
   for(const p of panels){
     p.el('.manual').hidden=!p.video;
-    p.el('.name').textContent=p.demo?(p.i?'Wide lob':'Deep lob'):p.video?'Your clip':list.length?'Optional':'Choose clip';
+    p.el('.name').textContent=p.pending?'Preparing clip':p.demo?(p.i?'Wide lob':'Deep lob'):p.video?'Your clip':list.length?'Optional':'Choose clip';
     p.el('.metrics').replaceChildren();
     if(p.demo||p.video)for(const [label,value] of [['Hit',p.hit],['To reply',p.reply===null?null:p.reply-p.hit]]){
       const item=document.createElement('span'),num=document.createElement('b');
@@ -812,24 +881,483 @@ function clear(p){
   cancelTool(p);
   Object.assign(p,{pin:null,hit:null,reply:null,ghost:null,samples:null,box:full()});
 }
+// Conversion owns a dedicated worker. Stopping it also stops synchronous WASM
+// decoding and releases the decoder heap, encoded output and WebCodecs queues.
+async function convertRecording({fileSize,tier,loader,wasm,limits}){
+  async function load(bytes){
+    const url=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+    try{return await import(url)}finally{URL.revokeObjectURL(url)}
+  }
+  // A file opened from disk is not directly readable in a WebKit blob worker.
+  // Request just the bytes needed from the page that owns the file.
+  function read(start,end){
+    return new Promise(resolve=>{
+      const {port1,port2}=new MessageChannel();
+      port1.onmessage=e=>{port1.close();resolve(new Uint8Array(e.data))};
+      postMessage({start,end},[port2]);
+    });
+  }
+  const mb=Mediabunny;
+  // Local formats only. Never follow a playlist or open remote media.
+  function mediaInput(){
+    const source=new mb.CustomSource({getSize:()=>fileSize,read,prefetchProfile:'fileSystem'});
+    return new mb.Input({source,formats:[mb.MP4,mb.QTFF,mb.MATROSKA,mb.WEBM,mb.MPEG_TS,mb.OGG]});
+  }
+  let last=-1;
+  function progress(fraction){
+    const percent=Math.min(99,Math.floor(fraction*100));
+    if(percent>last){last=percent;postMessage({percent})}
+  }
+  async function destination(size){
+    for(const codec of ['avc','vp9','vp8']){
+      if(!await mb.canEncodeVideo(codec,size))continue;
+      const mp4=codec==='avc';
+      const format=mp4?new mb.Mp4OutputFormat():new mb.WebMOutputFormat();
+      const target=new mb.BufferTarget();
+      // The write event catches listener errors. onwrite propagates the stop.
+      target.onwrite=(_,end)=>{if(end>limits.maxOutput)throw Error('Output too large')};
+      const output=new mb.Output({format,target});
+      return {output,codec,type:mp4?'video/mp4':'video/webm'};
+    }
+    throw Error('No encoder');
+  }
+  let proportionsKnown=false;
+  function finish({output,type}){
+    const buffer=output.target.buffer;
+    if(!buffer?.byteLength)throw Error('No video');
+    postMessage({buffer,type,proportionsKnown},[buffer]);
+  }
+  // Only one thumbnail can be in flight. Coalesce edits and never queue a
+  // second decoder for the conversion while the last thumbnail is pending.
+  function selection(seconds,maxSeconds,track,origin){
+    return new Promise(resolve=>{
+      let pending,busy=false,selected;
+      async function update(){
+        if(busy)return;
+        busy=true;
+        while(!selected&&pending!==undefined){
+          const at=pending;
+          pending=undefined;
+          try{
+            const sink=new mb.CanvasSink(track,{width:256,height:144,fit:'contain'});
+            const result=await sink.getCanvas(origin+at);
+            if(result&&!selected&&pending===undefined){
+              const image=result.canvas.transferToImageBitmap();
+              postMessage({image,at},[image]);
+            }
+          }catch(error){console.warn('Clip preview unavailable',error)}
+        }
+        busy=false;
+        if(selected){self.onmessage=null;resolve(selected)}
+      }
+      self.onmessage=({data})=>{
+        if(data.preview!==undefined)pending=data.preview;
+        else selected=data;
+        update();
+      };
+      postMessage({choose:true,seconds,maxSeconds,preview:!!track&&typeof OffscreenCanvas!=='undefined'});
+    });
+  }
+  if(tier===2){
+    const input=mediaInput();
+    try{
+      const track=await input.getPrimaryVideoTrack();
+      if(!track)throw Error('No video track');
+      if(!await track.canDecode())throw Error('No readable picture');
+      const size=outputSize(await track.getDisplayWidth(),await track.getDisplayHeight());
+      const dest=await destination(size);
+      // Transport streams often start above zero. Trim in track time.
+      const origin=await track.getFirstTimestamp();
+      const seconds=await track.computeDuration()-origin;
+      if(!(seconds>0&&Number.isFinite(seconds)))throw Error('Unknown timing');
+      const {start,length}=seconds>90?await selection(seconds,limits.maxSeconds,track,origin):{start:0,length:seconds};
+      const trim={start:origin+start,end:origin+Math.min(seconds,start+Math.min(length,limits.maxSeconds))};
+      const job=await mb.Conversion.init({input,output:dest.output,tracks:'primary',trim,audio:{discard:true},
+        video:{...size,fit:'fill',codec:dest.codec,forceTranscode:true,allowTransformationMetadata:false}});
+      if(!job.isValid||!job.utilizedTracks.includes(track))throw Error('Missing video');
+      job.onProgress=progress;
+      await job.execute();
+      finish(dest);
+    }finally{input.dispose()}
+    return;
+  }
+
+  // wasmpeg copies the compressed input again when opening its decoder.
+  if(fileSize>limits.maxBytes)throw Error('Too large for WASM');
+  const init=loader?(await load(loader)).default:FFmpegCPU;
+  const binary=await WebAssembly.compile(wasm);
+  const av=await init({instantiateWasm(imports,receive){
+    receive(new WebAssembly.Instance(binary,imports));
+  }});
+  const ptr=av._malloc(fileSize);
+  if(!ptr)throw Error('No space');
+  // Read straight into WASM in slices instead of another full ArrayBuffer.
+  for(let i=0;i<fileSize;i+=4194304){
+    av.HEAPU8.set(await read(i,Math.min(fileSize,i+4194304)),ptr+i);
+  }
+  const probe=av._probe_open(ptr,fileSize);
+  if(probe<0)throw Error(probe===-12?'No space':'Unreadable');
+  if(av._probe_width(probe)<0)throw Error('No video track');
+  const seconds=av._probe_duration_ms(probe)/1000;
+  av._probe_close(probe);
+  const decoder=av._decoder_open(ptr,fileSize);
+  if(decoder<0)throw Error(decoder===-12?'No space':'No decoder');
+  // The pinned decoder has no pixel aspect or per-frame timestamp API.
+  // Use the other reader's display geometry for formats it can inspect.
+  let size=outputSize(av._decoder_width(decoder),av._decoder_height(decoder)),rotation=0;
+  const metadata=mediaInput();
+  try{
+    const track=await metadata.getPrimaryVideoTrack();
+    if(track){
+      size=outputSize(await track.getSquarePixelWidth(),await track.getSquarePixelHeight());
+      rotation=await track.getRotation();
+      proportionsKnown=true;
+    }
+  }catch{/* Legacy formats may only be readable by the second reader. */}
+  finally{metadata.dispose()}
+  const fps=av._decoder_fps_num(decoder)/av._decoder_fps_den(decoder);
+  if(!(fps>0&&Number.isFinite(fps)))throw Error('Unknown timing');
+  const {width,height}=size,bytes=width*height*4;
+  const frame=av._malloc(bytes);
+  if(!frame)throw Error('No frame buffer');
+  function next(){
+    const code=av._decoder_next_frame(decoder,frame,width,height);
+    if(code<0)throw Error('Decode failed');
+    return code===0;
+  }
+  av._free(ptr);
+  const {start,length}=seconds>0&&seconds<=30?{start:0,length:30}:await selection(seconds>0?seconds:null,30);
+  const dest=await destination(size);
+  const source=new mb.VideoSampleSource({codec:dest.codec,bitrate:mb.QUALITY_HIGH});
+  if(rotation&&dest.codec!=='avc')throw Error('Cannot rotate');
+  dest.output.addVideoTrack(source,{frameRate:fps,rotation});
+  await dest.output.start();
+  const first=Math.round(start*fps),limit=first+Math.round(length*fps);
+  const total=seconds>0?Math.min(limit,seconds*fps):limit;
+  let written=0;
+  for(let i=0;i<limit&&next();i++){
+    progress((i+1)/total);
+    if(i<first)continue;
+    const sample=new mb.VideoSample(av.HEAPU8.slice(frame,frame+bytes),{
+      format:'RGBA',codedWidth:width,codedHeight:height,timestamp:written/fps,duration:1/fps});
+    try{await source.add(sample)}finally{sample.close()}
+    written++;
+  }
+  av._decoder_close(decoder);
+  av._free(frame);
+  if(!written)throw Error('No frames in range');
+  source.close();
+  await dest.output.finalize();
+  finish(dest);
+}
+const converters=[
+  ['https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.cjs','RE2Ll6rlG5xwKz66VQasRbKu6WvEHZ52Ul5/uVe8tl0='],
+  ['https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.js','nzGk7VVfdO83RHadYx5flhuhBhHiRQm702nqNdohCHg='],
+  ['https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.wasm','x1Lxotf5nPuW+Gskrt4BU+W0pBeTgyRyO76I52PJG7o=']
+];
+async function verifiedAsset([path,hash],signal,onBytes){
+  // Fetch integrity buffers the entire response before exposing any bytes.
+  // For streamed readers check the pinned digest here before creating a worker.
+  const response=await fetch(path,{signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+    ...(onBytes?{}:{integrity:'sha256-'+hash})});
+  if(!response.ok)throw Error('Download failed');
+  let bytes;
+  if(onBytes){
+    const reader=response.body.getReader(),chunks=[];
+    let length=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(value.byteLength){
+        length+=value.byteLength;
+        if(length>8000000)throw Error('Download changed');
+        chunks.push(value);onBytes();
+      }
+    }
+    bytes=await new Blob(chunks).arrayBuffer();
+  }else bytes=await response.arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  if(btoa(String.fromCharCode(...new Uint8Array(digest)))!==hash)throw Error('Download changed');
+  return bytes;
+}
+function waitLabel(seconds){
+  return seconds<60?Math.max(1,Math.round(seconds))+' sec':Math.round(seconds/30)/2+' min';
+}
+function progressEstimate(){
+  let first,rate;
+  return (p,now)=>{
+    first??={p,now};
+    const elapsed=(now-first.now)/1000;
+    if(p<5||p<=first.p||elapsed<2)return '';
+    const sample=elapsed/(p-first.p);
+    rate=rate===undefined?sample:.8*rate+.2*sample;
+    return ' About '+waitLabel(rate*(100-p))+' left.';
+  };
+}
+let rangeId=0;
+function chooseRange(controls,worker,{seconds,maxSeconds,preview},begin){
+  const form=controls.querySelector('form'),start=form.elements.start,length=form.elements.namedItem('length');
+  const note=controls.querySelector('span'),canvas=form.querySelector('canvas');
+  const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const total=seconds?'This video is '+time(Math.round(seconds))+' long. ':'';
+  const limit=maxSeconds===30?'30 seconds':maxSeconds/60+' minutes';
+  const help=seconds&&seconds<=maxSeconds?'Pick the part around your shot. ':'Pick up to '+limit+' around your shot. ';
+  note.id='range-note-'+(++rangeId);
+  for(const field of [start,length])field.setAttribute('aria-describedby',note.id);
+  if(seconds)start.max=Math.max(0,Math.floor(seconds-2));
+  let timer,chosen=Math.min(60,maxSeconds);
+  function update(event){
+    const from=start.valueAsNumber;
+    const available=seconds?Math.min(maxSeconds,Math.max(2,Math.floor(seconds-(from||0)))):maxSeconds;
+    length.max=available;
+    if(event?.target===length){
+      if(length.valueAsNumber>=2)chosen=Math.min(length.valueAsNumber,maxSeconds);
+      if(length.valueAsNumber>available)length.valueAsNumber=available;
+    }else length.valueAsNumber=Math.min(chosen,available);
+    note.textContent=total+(form.checkValidity()
+      ?help+'Starts at '+time(from)+', ends at '+time(from+length.valueAsNumber)+'.'
+      :seconds?'Start between 0 and '+start.max+' seconds. Pick at least 2 seconds.':'Pick a start time and at least 2 seconds.');
+    if(preview&&(!event||event.target===start)){
+      clearTimeout(timer);
+      // Keep the fields still as a replacement thumbnail loads.
+      canvas.style.visibility='hidden';
+      if(start.validity.valid)timer=setTimeout(()=>{
+        if(controls.isConnected&&!form.hidden)worker.postMessage({preview:from});
+      },180);
+    }
+  }
+  form.oninput=update;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    clearTimeout(timer);
+    form.hidden=true;
+    begin();
+    controls.querySelector('.cancelLoad').focus();
+    worker.postMessage({start:start.valueAsNumber,length:length.valueAsNumber});
+  };
+  form.hidden=false;update();start.focus();controls.scrollIntoView({block:'nearest'});
+}
+function readerIssue(reason){
+  switch(reason){
+    case 'No video track':return noPicture;
+    case 'No decoder':case 'No readable picture':case 'Missing video':
+      return "Padel Replay can't read the picture in this file. On a computer, save it as an MP4 with the free HandBrake app.";
+    case 'No encoder':return "This browser can't make a playable copy. Open this page in the latest Chrome or Safari.";
+    case 'Too large for WASM':return 'This file is too big to convert here. Save a shorter copy around your shot in Photos or on your computer.';
+    case 'Output too large':return 'The copy is too big for this device. Save a shorter copy around your shot in Photos or on your computer, then choose it again.';
+    case 'No space':case 'No frame buffer':return 'There is not enough memory for this video. Save a shorter copy around your shot.';
+    case 'Unreadable':case 'Decode failed':case 'No video':return "Couldn't read this video. The file may be damaged. Try another copy.";
+    case 'No frames in range':return 'There are no frames at that time. Choose your video again and pick an earlier start.';
+    case 'Unknown timing':return "Couldn't read the clip length. Save a short copy around your shot.";
+    case 'Cannot rotate':return "This browser can't turn the video upright. Save an upright copy in Photos.";
+    case 'Worker':return "This browser couldn't start the video reader. Open the page in the latest Chrome or Safari.";
+    case 'No verification':return 'This page needs a secure link. Open it from an address that starts with https.';
+    case 'Download changed':return "The video reader failed a safety check. Try again later.";
+    case 'Stalled':return 'The download stopped. Choose your video again on a stronger connection.';
+    case 'Download failed':return "Couldn't download the video reader. Check your connection, then choose your video again.";
+    default:return "This browser can't open this video. On a computer, use the free HandBrake app to save it as an MP4.";
+  }
+}
+function updateNavigation(){
+  const busy=!!document.querySelector('.opening');
+  $('#moreTools').disabled=$('#home').disabled=$('#reset').disabled=busy;
+  $('#watchDemo').setAttribute('aria-disabled',String(busy));
+}
+function openRecording(video,file,host,ready,reportFailure,cancel){
+  const local=location.protocol==='file:'||location.hostname==='localhost';
+  const force=local&&new URLSearchParams(location.search).get('convert');
+  const limits=readerLimits(matchMedia('(pointer: coarse)').matches,navigator.deviceMemory);
+  const announce=text=>{
+    const status=$('#readerStatus');
+    if(status.textContent!==text)status.textContent=text;
+  };
+  let moduleBytes,remaining;
+  function failed(reason){
+    announce('');
+    if(document.activeElement===document.body)host.querySelector('input').focus();
+    reportFailure(reason);
+  }
+  function nextTier(reason){
+    if(remaining.length)convert(remaining.shift());
+    else failed(readerIssue(reason));
+  }
+  function preview(blob,tier){
+    video.dataset.tier=tier;
+    readPreview(video,blob,host,()=>{
+      file=moduleBytes=null;
+      video.onerror=()=>failed();
+      const accepted=ready();
+      if(tier!==1)announce(accepted?'Your clip is ready.':'');
+    },reason=>{
+      const code=video.error?.code;
+      dispose(video);
+      if(reason||code===2){failed(reason||readIssue(2));return}
+      nextTier('Unreadable');
+    },cancel,tier===1&&remaining[0]===3&&file.size>limits.maxBytes);
+  }
+  async function start(){
+    const cleanup=()=>opening.delete(video);
+    opening.set(video,cleanup);
+    let bytes;
+    try{
+      bytes=new Uint8Array(await file.slice(0,512).arrayBuffer());
+    }catch(error){
+      if(opening.get(video)===cleanup){console.warn('File read failed',error);failed(readIssue(2))}
+      return;
+    }
+    if(opening.get(video)!==cleanup)return;
+    const issue=videoIssue(file,bytes);
+    if(issue){failed(issue);return}
+    let format=videoFormat(bytes);
+    if(format==='video'){
+      const ext=file.name?.split('.').pop().toLowerCase();
+      format=({avi:'AVI',wmv:'Windows Media',flv:'Flash video',mpg:'MPEG',mpeg:'MPEG'})[ext]||format;
+    }
+    remaining=previewRoute(format,force);
+    if(remaining[0]===1){remaining.shift();preview(file,1)}
+    else nextTier();
+  }
+  async function convert(tier){
+    if(tier===3&&file.size>limits.maxBytes){
+      console.warn('Second reader skipped. Input exceeds',limits.maxBytes,'bytes');
+      failed(readerIssue('Too large for WASM'));return;
+    }
+    if(typeof VideoEncoder==='undefined'){
+      console.warn('VideoEncoder unavailable');failed(readerIssue('No encoder'));return;
+    }
+    if(!globalThis.crypto?.subtle){
+      console.warn('SHA-256 unavailable');failed(readerIssue('No verification'));return;
+    }
+    const controls=$('#opening').content.firstElementChild.cloneNode(true);
+    const note=controls.querySelector('span');
+    const controller=new AbortController(),urls=[];
+    let worker,estimate,milestone=0;
+    const active=()=>opening.get(video)===cleanup;
+    function cleanup(){
+      controller.abort();worker?.terminate();
+      urls.forEach(u=>URL.revokeObjectURL(u));
+      controls.remove();opening.delete(video);updateNavigation();
+    }
+    function stop(reason,detail=reason,retry=false){
+      if(!active())return;
+      console.warn('Video reader '+tier,detail);
+      cleanup();
+      if(retry)nextTier(reason);
+      else failed(readerIssue(reason));
+    }
+    function scriptURL(...parts){
+      const url=URL.createObjectURL(new Blob(parts,{type:'text/javascript'}));
+      urls.push(url);return url;
+    }
+    function begin(){
+      estimate=progressEstimate();
+      note.textContent='Making a copy of your video that this browser can play…';
+      announce(note.textContent);
+    }
+    opening.set(video,cleanup);
+    controls.querySelector('.cancelLoad').onclick=()=>{
+      cancel();host.querySelector('input').focus();announce('Stopped. Your video was not changed.');
+    };
+    host.after(controls);updateNavigation();
+    note.textContent=tier===2?'Downloading a video reader (0.8 MB). Your video stays on this device.':
+      'Downloading '+(moduleBytes?'one more video reader (7.6 MB)':'a video reader (8.4 MB)')+'. This can take a minute on mobile data.';
+    controls.scrollIntoView({block:'nearest'});
+    async function get(i){
+      let timer;
+      function reset(){
+        clearTimeout(timer);
+        timer=setTimeout(()=>stop('Stalled'),20000);
+      }
+      reset();
+      try{return await verifiedAsset(converters[i],controller.signal,reset)}
+      finally{clearTimeout(timer)}
+    }
+    let js,wasm;
+    try{
+      moduleBytes??=await get(0);
+      if(!active())return;
+      if(tier===3)[js,wasm]=await Promise.all([get(1),get(2)]);
+      if(!active())return;
+    }catch(error){
+      stop(error.message==='Download changed'?error.message:'Download failed',error);
+      return;
+    }
+    // Keep each verified bundle intact. WebKit blocks nested blob imports
+    // from a file: page, while Chrome blocks module workers there.
+    const code=outputSize.toString()+'\n'+convertRecording.toString()+
+      '\nself.onmessage=e=>convertRecording(e.data).catch(error=>postMessage({error:error.message||String(error)}));';
+    function launch(module){
+      try{
+        const url=scriptURL(moduleBytes,';\n',module?js:'',';\n',code);
+        worker=new Worker(url,{type:module?'module':'classic'});
+        worker.onerror=e=>{
+          if(!active())return;
+          if(module&&location.protocol==='file:'){
+            e.preventDefault();worker.terminate();launch(false);
+          }else stop('Worker',e.message);
+        };
+        worker.onmessage=receive;
+        worker.postMessage({fileSize:file.size,tier,loader:module?null:js,wasm,limits});
+      }catch(error){stop('Worker',error)}
+    }
+    function receive({data,ports}){
+      if(!active())return;
+      if(ports.length){
+        file.slice(data.start,data.end).arrayBuffer().then(bytes=>{
+          if(active())ports[0].postMessage(bytes,[bytes]);
+        }).catch(error=>{if(active()){console.warn('File read failed',error);cleanup();failed(readIssue(2))}});
+        return;
+      }
+      if(data.error){
+        const terminal=['No video track','No encoder','No space','Output too large'];
+        stop(data.error,data.error,tier===2&&!terminal.includes(data.error));return;
+      }
+      if(data.choose){chooseRange(controls,worker,data,begin);return}
+      if(data.image){
+        const form=controls.querySelector('form'),canvas=form.querySelector('canvas');
+        if(!form.hidden&&form.elements.start.valueAsNumber===data.at){
+          canvas.width=data.image.width;canvas.height=data.image.height;
+          canvas.getContext('2d').drawImage(data.image,0,0);
+          canvas.dataset.start=data.at;canvas.hidden=false;canvas.style.visibility='visible';
+        }
+        data.image.close();return;
+      }
+      if(data.buffer){
+        cleanup();
+        if(tier===3)video.dataset.copyNote='Timing can be slightly off with this file type'+
+          (data.proportionsKnown?'.':', and the picture may look stretched. Check the original before you trust the angles.');
+        preview(new Blob([data.buffer],{type:data.type}),tier);
+        return;
+      }
+      const p=data.percent,step=Math.floor(p/10)*10;
+      note.textContent='Making a playable copy. '+p+'%.'+estimate(p,performance.now());
+      if(step>milestone){milestone=step;announce('Making a playable copy. '+step+'%.')}
+    }
+    begin();
+    launch(!!js);
+  }
+  start();
+}
+
 // Some phone browsers can decode a frame without firing loadeddata.
 // Only attach a clip once a usable frame, dimensions and timeline agree.
 const opening=new WeakMap();
-function readPreview(video,file,host,ready,failed,cancel){
+function readPreview(video,file,host,ready,failed,cancel,oversizedLegacy=false){
   const controls=$('#opening').content.firstElementChild.cloneNode(true);
   const note=controls.querySelector('span'),resume=controls.querySelector('.resume');
+  note.setAttribute('role','status');
   const events=['loadedmetadata','durationchange','loadeddata','canplay','seeked','playing','resize'];
   const started=performance.now();
   let prompted=false,invalidSince=null;
   video.playsInline=true;video.muted=true;video.preload='auto';
   video.setAttribute('aria-hidden','true');
   document.body.append(video);
-  host.after(controls);
+  host.after(controls);updateNavigation();
   function cleanup(){
     clearInterval(timer);
     for(const event of events)video.removeEventListener(event,check);
     opening.delete(video);
-    controls.remove();
+    controls.remove();updateNavigation();
   }
   function check(){
     if(!opening.has(video))return;
@@ -840,6 +1368,11 @@ function readPreview(video,file,host,ready,failed,cancel){
       return;
     }
     const now=performance.now();
+    // WebKit can keep probing a large unsupported AVI without an error.
+    // Keep waiting for ordinary recordings, including large phone videos.
+    if(oversizedLegacy&&video.readyState===0&&now-started>=10000){
+      cleanup();failed();return;
+    }
     if(video.readyState>=2&&!video.seeking){
       // A decoded audio track alone is not a preview. Allow late metadata
       // to settle without playing an invisible stream in the meantime.
@@ -864,16 +1397,17 @@ function readPreview(video,file,host,ready,failed,cancel){
   resume.onclick=()=>{
     // Keep play() inside this tap for browsers that require user activation.
     note.textContent='Waiting for the first frame. If it stalls, try a copy saved in Files.';
-    video.play().then(check,()=>{
-      if(opening.has(video))note.textContent='Playback was blocked. Try opening this page in Safari or Chrome, then choose a copy saved in Files.';
+    video.play().then(check,error=>{
+      if(!opening.has(video))return;
+      if(error.name==='NotSupportedError'){cleanup();failed();return}
+      note.textContent='Playback was blocked. Tap Load preview again, or choose a copy saved in Files.';
     });
   };
   controls.querySelector('.cancelLoad').onclick=()=>{
     cancel();
     host.querySelector('input').focus();
   };
-  // Also sample readyState if media notifications were suppressed. Never
-  // reject a readable video just because the phone took time to prepare it.
+  // Also sample readyState when the browser suppresses media events.
   const timer=setInterval(check,400);
   opening.set(video,cleanup);
   for(const event of events)video.addEventListener(event,check);
@@ -896,6 +1430,7 @@ function discardCandidate(p){
 }
 function release(p){
   p.generation++;clear(p);
+  p.el('.copyNote').textContent='';
   if(p.video){dispose(p.video);p.video=null}
   Object.assign(p,{time:0,demo:false,aspect:4/3,duration:0});
   resize(p);
@@ -933,14 +1468,15 @@ function openClip(p,file){
     if(mode==='demo'){for(const item of panels)release(item);mode='local'}
     else release(p);
     p.video=video;
+    p.el('.copyNote').textContent=video.dataset.copyNote||'';
     p.duration=video.duration;p.aspect=video.videoWidth/video.videoHeight;
     p.slider.max=p.duration;p.slider.value=p.time=0;
     video.onseeked=video.oncanplay=()=>{if(p.video===video)present()};
     if(video.currentTime>0)video.currentTime=0;
-    resize(p);present();
+    resize(p);present();return true;
   }
-  readPreview(video,file,p.el('.line'),ready,failed,()=>{discardCandidate(p);refresh()});
-  refresh();
+  openRecording(video,file,p.el('.line'),ready,failed,()=>{discardCandidate(p);present()});
+  present();
 }
 
 function choose(p,tool){
@@ -1074,7 +1610,7 @@ $('#save').onclick=()=>{
 reset();
 
 ;(()=>{
-// Only these four fixed, integrity-pinned downloads are allowed. No frame data
+// These four downloads are for pose analysis only. No frame data
 // or user-provided strings go into a request. The example never calls this.
 const source='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/';
 const assets=[
@@ -1096,15 +1632,7 @@ async function loadPose(signal){
     return result;
   }
   try{
-    const [module,loader,wasm,model]=await Promise.all(assets.map(async ([path,hash])=>{
-      const response=await fetch(path,{signal:controller.signal,credentials:'omit',
-        referrerPolicy:'no-referrer',redirect:'error',integrity:'sha256-'+hash});
-      if(!response.ok)throw Error('Download failed');
-      const bytes=await response.arrayBuffer();
-      const digest=await crypto.subtle.digest('SHA-256',bytes);
-      if(btoa(String.fromCharCode(...new Uint8Array(digest)))!==hash)throw Error('Model files changed');
-      return bytes;
-    }));
+    const [module,loader,wasm,model]=await Promise.all(assets.map(asset=>verifiedAsset(asset,controller.signal)));
     if(controller.signal.aborted)throw Error('Download cancelled');
     const {PoseLandmarker}=await import(url(module));
     return await PoseLandmarker.createFromOptions({
@@ -1536,6 +2064,7 @@ function closeVideo(){
   cancel();pause();endLoad();warn('');
   $('#measures tbody').replaceChildren();$('#finding').textContent=$('#footnote').textContent='';
   if(clip){dispose(clip);clip=null}
+  $('#copyNote').textContent='';
   samples=[];frame.width=1;frame.height=1;screen.width=1;
   setStage('example');setupViewer();picker.focus();window.scrollTo(0,0);
 }
@@ -1553,16 +2082,17 @@ function showClip(file){
   }
   function ready(){
     if(v!==candidate)return;
-    if(v.duration<.15){endLoad();warn('This clip is too short. Choose a few seconds of play.');return}
+    if(v.duration<.15){failed('This clip is too short. Choose a few seconds of play.');return}
+    $('#copyNote').textContent=v.dataset.copyNote||'';
     candidate=null;clip=v;hit=0;center=[.5,.5];
     $('#size').value=v.videoHeight>v.videoWidth?100:78;slider.max=Math.max(0,v.duration-.001);
     const scale=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
     frame.width=Math.max(1,Math.round(scale*v.videoWidth));frame.height=Math.max(1,Math.round(scale*v.videoHeight));
     v.onseeked=v.oncanplay=paint;
     if(v.currentTime>0)v.currentTime=0;
-    warn('');setStage('trim');paint();window.scrollTo(0,0);
+    warn('');setStage('trim');paint();window.scrollTo(0,0);return true;
   }
-  readPreview(v,file,picker.closest('label'),ready,failed,endLoad);
+  openRecording(v,file,picker.closest('label'),ready,failed,endLoad);
 }
 function box(){return playerBox(clip.videoWidth,clip.videoHeight,center,+$('#size').value/100)}
 function paint(){
@@ -1779,6 +2309,7 @@ function switchView(advanced){
 }
 const demo=$('#demo'),film=$('#demoFilm'),watchDemo=$('#watchDemo');
 watchDemo.onclick=event=>{
+  if(watchDemo.getAttribute('aria-disabled')==='true'){event.preventDefault();return}
   if(!demo.showModal||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
   pause();endLoad();

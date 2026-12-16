@@ -14,16 +14,20 @@ const { aligned, cropFrom, fit, checkedTrack, estimate, nextFrameTime } =
 const { jointAngle, racketBreadth, readableAngle, kneeChange, posePoints, projectedHeight, playerBox, frameRect, windowTimes, closestIndex } =
   runInNewContext(core + '\n;({jointAngle,racketBreadth,readableAngle,kneeChange,posePoints,projectedHeight,playerBox,frameRect,windowTimes,closestIndex})');
 
-test('standalone script allows four fixed pose downloads and no media hosts', () => {
+test('standalone script allows four pose and three converter downloads with no media hosts', () => {
   new Script(script);
-  const assets=runInNewContext(script.slice(script.indexOf('const source='),script.indexOf('let cachedPose'))+';assets');
+  const assets=runInNewContext(script.slice(script.indexOf("const source='https://"),script.indexOf('let cachedPose'))+';assets');
   const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/';
   const allowed=[base+'vision_bundle.mjs',base+'wasm/vision_wasm_internal.js',
     base+'wasm/vision_wasm_internal.wasm',
     'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'];
   assert.deepEqual(Array.from(assets,([path])=>path),allowed);
   assert.ok(assets.every(([,hash])=>Buffer.from(hash,'base64').length===32));
-  assert.ok(html.includes('connect-src blob: '+allowed.join(' ')+';'));
+  const converters=runInNewContext(script.slice(script.indexOf('const converters='),script.indexOf('async function verifiedAsset'))+';converters');
+  const extra=['https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.cjs', 'https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.js', 'https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.wasm'];
+  assert.deepEqual(Array.from(converters,([path])=>path),extra);
+  assert.ok(converters.every(([,hash])=>Buffer.from(hash,'base64').length===32));
+  assert.ok(html.includes('connect-src blob: '+[...allowed,...extra].join(' ')+';'));
   assert.match(html, /media-src 'self' blob:;/);
   assert.match(html, /integrity:'sha256-'\+hash/);
   assert.match(script, /credentials:'omit'/);
@@ -41,9 +45,9 @@ test('long phone videos and MOV files can open without a size or extension requi
   assert.equal(videoIssue(video),'');
   assert.equal(videoIssue({...video,type:'',name:'highlight.MOV'}),'');
   assert.match(videoIssue({...video,size:0}),/empty/);
-  assert.match(videoIssue({...video,type:'image/png',name:'frame.png'}),/Choose a video/);
+  assert.match(videoIssue({...video,type:'image/png',name:'frame.png'}),/video file/);
   assert.match(readIssue(2),/access/);
-  assert.match(readIssue(3),/decoding/);
+  assert.match(readIssue(3),/reading/);
   const frame={readyState:2,videoWidth:1920,videoHeight:1080,duration:535,seeking:false};
   assert.ok(hasPreview(frame));
   for(const changes of [{readyState:1},{videoWidth:0},{videoHeight:0},{duration:Infinity},
@@ -59,7 +63,7 @@ function pendingPreview(){
     setAttribute(){},load(){},pause(){},removeAttribute(){},remove(){},
     play(){this.readyState=2;return Promise.resolve()}
   });
-  const resume={hidden:true},cancel={},note={};
+  const resume={hidden:true},cancel={},note={setAttribute(){}};
   const controls={
     querySelector:sel=>({'.resume':resume,'.cancelLoad':cancel,span:note})[sel],
     remove(){state.removed=true},scrollIntoView(){}
@@ -67,7 +71,7 @@ function pendingPreview(){
   const code=script.slice(script.indexOf('const opening='),script.indexOf('function discardCandidate'));
   const {readPreview,dispose}=runInNewContext(code+';({readPreview,dispose})',{
     $:()=>({content:{firstElementChild:{cloneNode:()=>controls}}}),
-    hasPreview,performance:{now:()=>state.elapsed},document:{body:{append(){}}},
+    updateNavigation(){},hasPreview,performance:{now:()=>state.elapsed},document:{body:{append(){}}},
     URL:{createObjectURL:()=>'blob:test',revokeObjectURL:url=>{state.revoked=url}},
     setInterval:fn=>{state.tick=fn;return 1},clearInterval:()=>{state.tick=null}
   });
@@ -298,7 +302,8 @@ test('short or overlapping projected limbs do not produce misleading angles',()=
 
 test('cancel stops all four model requests and an immediate retry starts afresh',async()=>{
   const seen=[];
-  const loader=script.slice(script.indexOf('const source='),script.indexOf('// One second of an overhead'));
+  const loader=script.slice(script.indexOf('async function verifiedAsset'),script.indexOf('function waitLabel'))+
+    script.slice(script.indexOf("const source='https://"),script.indexOf('// One second of an overhead'));
   const getPose=runInNewContext(loader+';getPose',{
     AbortController,setTimeout,clearTimeout,URL,
     fetch:(_,opts)=>new Promise((resolve,reject)=>{
@@ -339,4 +344,364 @@ test('knee feedback follows the chosen leg and requires two usable frames',()=>{
   assert.equal(kneeChange(undefined,end,'l'),null);
   assert.equal(kneeChange(start,{...end,la:null},'l'),null);
   assert.equal(kneeChange({...start,la:start.lk},end,'l'),null);
+});
+
+test('file signatures identify recordings even with misleading names',()=>{
+  const sniff=runInNewContext(core+';videoFormat');
+  for(const [header,name] of [
+    ['....ftypisom','MP4'],['....ftypqt  ','QuickTime MOV'],['....ftyp3gp5','3GP'],
+    ['1a45dfa3','WebM or MKV'],['RIFF....AVI ','AVI'],['3026b2758e66cf11a6d900aa0062ce6c','Windows Media'],
+    ['FLV','Flash video'],['000001ba','MPEG'],['','video'],['RIFF....WAVE','video']
+  ])assert.equal(sniff(Buffer.from(header,/^[a-f0-9]+$/.test(header)?'hex':'ascii')),name);
+  for(const [offset,stride] of [[0,188],[4,192]]){
+    const bytes=new Uint8Array(512);
+    bytes[offset]=bytes[offset+stride]=71;
+    assert.equal(sniff(bytes),'video');
+    bytes[offset+stride*2]=71;
+    assert.equal(sniff(bytes),'MPEG transport stream');
+    const file={type:'text/plain',name:'camera.ts',size:bytes.length};
+    assert.equal(videoIssue(file),'');
+    assert.equal(videoIssue(file,bytes),'');
+    assert.match(videoIssue(file,Buffer.from('plain text')),/video file/);
+  }
+});
+
+test('touch pickers start video-only and small devices get smaller limits',()=>{
+  assert.equal(html.match(/accept="video\/\*"/g).length,2);
+  const limits=runInNewContext(core+';readerLimits');
+  for(const [coarse,memory,small] of [[true,8,true],[false,4,true],[false,undefined,false],[false,8,false]]){
+    const result=limits(coarse,memory);
+    assert.equal(result.maxSeconds,small?180:600);
+    assert.equal(result.maxBytes,small?400000000:900000000);
+  }
+});
+
+test('non-video MIME and disguised photos, documents and sound never need a reader',()=>{
+  for(const type of ['image/png','text/plain','application/pdf','audio/mpeg'])
+    assert.ok(videoIssue({type,size:100}));
+  for(const hex of ['89504e470d0a1a0a','ffd8ff','474946383961','524946460000000057454250'])
+    assert.match(videoIssue({size:20},Buffer.from(hex,'hex')),/video file/);
+  for(const tag of ['....ftypavif','....ftypmif1','....ftypheic','%PDF-1.7','plain text'])
+    assert.match(videoIssue({size:20},Buffer.from(tag)),/video file/);
+  for(const tag of ['....ftypM4A ','RIFF....WAVE','ID3'])
+    assert.match(videoIssue({size:20},Buffer.from(tag)),/video track/);
+});
+
+test('try playback first, skip unavailable readers, never loop or hide forced tier failures',()=>{
+  const route=runInNewContext(core+';previewRoute');
+  for(const format of ['video','WebM or MKV','MPEG transport stream','QuickTime MOV']){
+    assert.deepEqual(Array.from(route(format)),[1,2,3]);
+    assert.deepEqual(Array.from(route(format,'bad')),[1,2,3]);
+  }
+  for(const format of ['AVI','Windows Media','Flash video','MPEG']){
+    assert.deepEqual(Array.from(route(format)),[1,3]);
+    for(const force of ['2','3'])assert.deepEqual(Array.from(route(format,force)),[+force]);
+  }
+});
+
+test('output stays even, within 1920 and proportional in both orientations',()=>{
+  const size=runInNewContext(core+';outputSize');
+  for(const [w,h,x,y] of [[640,360,640,360],[3840,2160,1920,1080],[2160,3840,1080,1920],[721,481,720,480]])
+    assert.deepEqual({...size(w,h)},{width:x,height:y});
+});
+
+test('reject changed converter bytes even when fetch does not enforce integrity',async()=>{
+  const bytes=Buffer.from('unexpected download');
+  const {verifiedAsset,converters}=runInNewContext(
+    script.slice(script.indexOf('const converters='),script.indexOf('function waitLabel'))+
+    ';({verifiedAsset,converters})',{
+      btoa,crypto:globalThis.crypto,
+      fetch:async(path,options)=>{
+        assert.equal(options.credentials,'omit');
+        assert.equal(options.referrerPolicy,'no-referrer');
+        assert.equal(options.redirect,'error');
+        assert.equal(options.integrity,'sha256-'+converters.find(([url])=>path===url)[1]);
+        return {ok:true,arrayBuffer:async()=>bytes};
+      }
+    });
+  for(const asset of converters)await assert.rejects(verifiedAsset(asset),/Download changed/);
+});
+
+test('range selection clamps the end, respects each limit and moves focus to Cancel',()=>{
+  const choose=runInNewContext(script.slice(script.indexOf('function waitLabel'),script.indexOf('function openRecording'))+';chooseRange',{clearTimeout});
+  for(const [maxSeconds,initial] of [[30,30],[180,60],[600,60]]){
+    const start={valueAsNumber:0,focus(){},setAttribute(){}},length={setAttribute(){}},note={};
+    let sent,started=false,focused=false;
+    const form={elements:{start,namedItem:()=>length},querySelector:()=>null,checkValidity:()=>true};
+    const controls={querySelector:name=>name==='form'?form:name==='.cancelLoad'?{focus(){focused=true}}:note,scrollIntoView(){}};
+    choose(controls,{postMessage:data=>sent=data},{seconds:701,maxSeconds},()=>started=true);
+    assert.equal(length.valueAsNumber,initial);
+    assert.equal(length.max,maxSeconds);
+    assert.match(note.textContent,/11:41/);
+    start.valueAsNumber=699;form.oninput();
+    assert.equal(length.valueAsNumber,2);
+    start.valueAsNumber=10;form.oninput({target:start});
+    assert.equal(length.valueAsNumber,initial);
+    assert.equal(start.max,699);
+    assert.match(note.textContent,/Starts at 0:10, ends at /);
+    length.valueAsNumber=15;form.oninput({target:length});
+    start.valueAsNumber=699;form.oninput({target:start});
+    start.valueAsNumber=10;form.oninput({target:start});
+    assert.equal(length.valueAsNumber,15);
+    start.valueAsNumber=699;form.oninput({target:start});
+    form.onsubmit({preventDefault(){}});
+    assert.deepEqual({...sent},{start:699,length:2});
+    assert.ok(form.hidden&&started&&focused);
+  }
+});
+
+test('verifiedAsset accepts genuine bytes and rejects a changed streaming download',async()=>{
+  const bytes=Buffer.from('verified bytes'),hash=createHash('sha256').update(bytes).digest('base64');
+  const get=runInNewContext(script.slice(script.indexOf('const converters='),script.indexOf('function waitLabel'))+
+    ';verifiedAsset',{btoa,Blob,crypto:globalThis.crypto,fetch:async()=>new Response(bytes)});
+  assert.deepEqual(Buffer.from(await get(['asset',hash])),bytes);
+  await assert.rejects(get(['asset','bad'],undefined,()=>{}),/Download changed/);
+});
+
+test('an estimate needs both 5 percent and two seconds of actual progress',()=>{
+  const estimate=runInNewContext(script.slice(script.indexOf('function waitLabel'),script.indexOf('function openRecording'))+';progressEstimate')();
+  assert.equal(estimate(1,3000),'');
+  assert.equal(estimate(4,5100),'');
+  assert.match(estimate(5,5400),/left/);
+  const fast=runInNewContext(script.slice(script.indexOf('function waitLabel'),script.indexOf('function openRecording'))+';progressEstimate')();
+  assert.equal(fast(1,0),'');
+  assert.equal(fast(70,1999),'');
+});
+
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+// Exercise the page's real routing, response handling and cleanup. Simulate
+// downloads that can complete even after the user has replaced the clip.
+function importer({hostname='localhost',search='',clock={},download=async()=>new ArrayBuffer(8)}={}){
+  const state={workers:[],requests:[],errors:[],urls:new Set(),warnings:[],ready:0};
+  const controls={querySelector:sel=>sel==='.cancelLoad'?state.cancel:state.note,scrollIntoView(){},remove(){state.open=false}};
+  state.reset={};state.status={};
+  state.cancel={focus(){}};state.note={setAttribute(){}};
+  const code=core+script.slice(script.indexOf('async function convertRecording'),script.indexOf('// Some phone browsers'))+
+    script.slice(script.indexOf('const opening='),script.indexOf('function readPreview'))+
+    script.slice(script.indexOf('function dispose(video)'),script.indexOf('function discardCandidate'));
+  const api=runInNewContext(code+String.raw`
+    verifiedAsset=async ([path],signal,progress)=>{state.requests.push(path);return download(signal,progress)};
+    function readPreview(video,blob,host,ready,failed){
+      state.preview={video,ready,failed};
+    }
+    ;({openRecording,dispose})`,{
+    state,download,location:{hostname,protocol:'https:',search},URLSearchParams,
+    setTimeout,clearTimeout,...clock,crypto:globalThis.crypto,Blob,AbortController,performance,VideoEncoder:class {},
+    navigator:{deviceMemory:8},matchMedia:()=>({matches:false}),
+    console:{warn:(...args)=>state.warnings.push(args)},
+    $:sel=>sel==='#opening'?{content:{firstElementChild:{cloneNode:()=>controls}}}:
+      sel==='#reset'?state.reset:sel==='#readerStatus'?state.status:state.note,
+    document:{querySelector:sel=>sel==='.opening'&&state.open?controls:null},
+    URL:{createObjectURL:()=>{const url='blob:'+state.workers.length;state.urls.add(url);return url},revokeObjectURL:url=>state.urls.delete(url)},
+    Worker:class{
+      constructor(){state.workers.push(this)}
+      postMessage(data){this.tier=data.tier}
+      send(data){this.onmessage({data,ports:[]})}
+      terminate(){this.terminated=true}
+    }
+  });
+  const host={after(){state.open=true},querySelector:()=>state.cancel};
+  state.choose=async(header='....ftypisom',size=100)=>{
+    if(state.current)api.dispose(state.current);
+    const video=state.current={dataset:{},pause(){},removeAttribute(){},load(){},remove(){}};
+    const file={size,type:'',slice:()=>new Blob([header])};
+    api.openRecording(video,file,host,()=>state.ready++,reason=>state.errors.push(reason),()=>api.dispose(video));
+    await tick();
+  };
+  return state;
+}
+
+test('public links cannot force conversion and native playback downloads nothing',async()=>{
+  const s=importer({hostname:'localhost.example.org',search:'?convert=3'});
+  await s.choose();
+  assert.equal(s.preview.video.dataset.tier,1);
+  s.preview.ready();
+  assert.equal(s.ready,1);
+  assert.equal(s.requests.length,0);
+});
+
+test('native failure tries the right reader and only decode failures can fall back',async()=>{
+  const s=importer();
+  await s.choose();
+  s.preview.failed();await tick();
+  assert.equal(s.workers[0].tier,2);
+  s.workers[0].send({error:'No readable picture'});await tick();
+  assert.ok(s.workers[0].terminated);
+  assert.equal(s.workers[1].tier,3);
+  assert.equal(s.requests.length,3);
+  s.workers[1].send({buffer:new ArrayBuffer(10),type:'video/mp4'});
+  assert.equal(s.preview.video.dataset.tier,3);
+  s.preview.ready();assert.equal(s.ready,1);
+  assert.equal(s.urls.size,0);
+});
+
+test('verification failure ends the attempt before any worker or fallback',async()=>{
+  const s=importer({download:async()=>{throw Error('Download changed')}});
+  await s.choose();s.preview.failed();await tick();
+  assert.equal(s.requests.length,1);
+  assert.equal(s.workers.length,0);
+  assert.match(s.errors[0],/safety check/);
+  assert.match(s.warnings.flat().join(' '),/Download changed/);
+});
+
+test('cancel terminates the worker and revokes its script, ignoring stale replies',async()=>{
+  const s=importer({search:'?convert=2'});
+  await s.choose();
+  assert.equal(s.reset.disabled,true);
+  s.cancel.onclick();
+  assert.equal(s.reset.disabled,false);
+  assert.ok(s.workers[0].terminated);
+  assert.equal(s.urls.size,0);
+  s.workers[0].send({error:'No readable picture'});await tick();
+  s.workers[0].send({buffer:new ArrayBuffer(10),type:'video/mp4'});
+  assert.equal(s.preview,undefined);
+  assert.equal(s.errors.length,0);
+  assert.equal(s.requests.length,1);
+});
+
+test('an oversized output explains how to shorten a clip without a range picker',async()=>{
+  const s=importer({search:'?convert=2'});
+  await s.choose();
+  s.workers[0].send({error:'Output too large'});
+  assert.match(s.errors[0],/Save a shorter copy around your shot in Photos or on your computer, then choose it/);
+  assert.equal(s.reset.disabled,false);
+  assert.equal(s.status.textContent,'');
+});
+
+test('download wording distinguishes a direct reader download from a fallback',async()=>{
+  const clock={setTimeout(){},clearTimeout(){}};
+  const s=importer({clock,search:'?convert=3',download:()=>new Promise(()=>{})});
+  await s.choose();
+  const direct=s.note.textContent;
+  s.cancel.onclick();
+  assert.match(direct,/Downloading a video reader \(8\.4 MB\)/);
+  const t=importer({clock,download:()=>t.requests.length===1?new ArrayBuffer(8):new Promise(()=>{})});
+  await t.choose();t.preview.failed();await tick();
+  t.workers[0].send({error:'No readable picture'});
+  const fallback=t.note.textContent;
+  t.cancel.onclick();
+  assert.match(fallback,/Downloading one more video reader \(7\.6 MB\)/);
+});
+
+test('a second file wins during download and during conversion',async()=>{
+  let release;
+  const s=importer({download:()=>new Promise(resolve=>release=resolve)});
+  await s.choose();s.preview.failed();await tick();
+  await s.choose();s.preview.ready();
+  release(new ArrayBuffer(8));await tick();
+  assert.equal(s.workers.length,0);
+  assert.equal(s.ready,1);
+  const t=importer();
+  await t.choose();t.preview.failed();await tick();
+  await t.choose();t.preview.ready();
+  assert.ok(t.workers[0].terminated);
+  t.workers[0].send({error:'No readable picture'});await tick();
+  assert.equal(t.requests.length,1);
+  assert.equal(t.errors.length,0);
+});
+
+test('an oversized AVI gets no downloads and an oversized fallback gets no decoder',async()=>{
+  for(const header of ['RIFF....AVI ','....ftypisom']){
+    const s=importer();
+    await s.choose(header,900000001);s.preview.failed();await tick();
+    if(header.includes('ftyp'))s.workers[0].send({error:'No readable picture'});
+    assert.equal(s.requests.length,header.includes('ftyp')?1:0);
+    assert.match(s.errors[0],/too big/);
+  }
+});
+
+test('missing track and encoder errors keep their reason and stop before the second reader',async()=>{
+  for(const [error,copy] of [['No video track',/video track/],['No encoder',/browser/],['No space',/memory/]]){
+    const s=importer();
+    await s.choose();s.preview.failed();await tick();
+    s.workers[0].send({error});await tick();
+    assert.match(s.errors[0],copy);
+    assert.equal(s.requests.length,1);
+    assert.ok(s.warnings.length);
+  }
+});
+
+test('each new chunk resets the 20 second stall timer even after a minute',async()=>{
+  const timers=new Map();
+  let now=0,progress,finish;
+  const clock={setTimeout(fn,ms){timers.set(fn,now+ms);return fn},clearTimeout(fn){timers.delete(fn)}};
+  const advance=ms=>{
+    now+=ms;
+    for(const [fn,due] of timers)if(now>=due){timers.delete(fn);fn()}
+  };
+  const download=(signal,reset)=>new Promise((resolve,reject)=>{
+    progress=reset;
+    finish=()=>resolve(new ArrayBuffer(8));
+    signal.onabort=()=>reject(Error('aborted'));
+  });
+  const slow=importer({clock,download,search:'?convert=2'});
+  await slow.choose();
+  for(let i=0;i<5;i++){advance(15000);progress()}
+  finish();await tick();
+  assert.equal(slow.workers.length,1);
+  assert.equal(timers.size,0);
+  slow.cancel.onclick();
+  const stalled=importer({clock,download,search:'?convert=2'});
+  await stalled.choose();
+  advance(19999);assert.equal(stalled.errors.length,0);
+  advance(1);await tick();
+  assert.match(stalled.errors[0],/download stopped/);
+  assert.equal(stalled.workers.length,0);
+});
+
+test('the worker also refuses an oversized file before loading the decoder',async()=>{
+  const convert=runInNewContext(script.slice(script.indexOf('async function convertRecording'),script.indexOf('const converters='))+
+    ';convertRecording',{Mediabunny:{}});
+  await assert.rejects(convert({tier:3,fileSize:400000001,limits:{maxBytes:400000000}}),/Too large/);
+});
+
+test('reader licenses link to the pinned releases in the help panel and README',()=>{
+  const help=html.slice(html.indexOf('<details id="pickHelp">'),html.indexOf('<div id="edit"'));
+  assert.match(help,/Mediabunny \(MPL-2\.0\)/);
+  assert.match(help,/wasmpeg with FFmpeg \(LGPL-2\.1-or-later\)/);
+  const readme=readFileSync(new URL('README.md',import.meta.url),'utf8');
+  for(const text of [help,readme])assert.ok(text.includes('https://github.com/wasmpeg/wasmpeg/tree/v1.0.1'));
+});
+
+test('superseding a second-reader download prevents a late worker launch',async()=>{
+  const pending=[];
+  const s=importer({download:()=>new Promise(resolve=>pending.push(resolve))});
+  await s.choose('RIFF....AVI ');s.preview.failed();await tick();
+  pending.shift()(new ArrayBuffer(8));await tick();
+  assert.equal(pending.length,2);
+  await s.choose();s.preview.ready();
+  for(const resolve of pending)resolve(new ArrayBuffer(8));
+  await tick();
+  assert.equal(s.workers.length,0);
+  assert.equal(s.requests.length,3);
+  assert.equal(s.ready,1);
+});
+
+test('tier 2 trims in track time, caps long selections and discards sound',async()=>{
+  for(const seconds of [90,300]){
+    const origin=1.4;
+    const track={canDecode:()=>true,getDisplayWidth:()=>1920,getDisplayHeight:()=>1080,
+      getFirstTimestamp:()=>origin,computeDuration:()=>origin+seconds};
+    let options,choice;
+    const self={};
+    const Mediabunny={
+      CustomSource:class{},Input:class{getPrimaryVideoTrack(){return track}dispose(){}},
+      canEncodeVideo:()=>true,Mp4OutputFormat:class{},BufferTarget:class{buffer=new ArrayBuffer(8)},
+      Output:class{constructor({target}){this.target=target}},
+      Conversion:{init(plan){options=plan;return {isValid:true,utilizedTracks:[track],execute(){}}}}
+    };
+    const convert=runInNewContext(core+script.slice(script.indexOf('async function convertRecording'),script.indexOf('const converters='))+
+      ';convertRecording',{Mediabunny,self,postMessage:data=>{if(data.choose)choice=data}});
+    const job=convert({tier:2,limits:{maxSeconds:180}});
+    await tick();
+    if(seconds>90){
+      assert.equal(choice.maxSeconds,180);
+      assert.equal(options,undefined);
+      self.onmessage({data:{start:20,length:240}});
+    }else assert.equal(choice,undefined);
+    await job;
+    assert.ok(options.audio.discard);
+    assert.equal(options.trim.start,origin+(seconds>90?20:0));
+    assert.equal(options.trim.end,origin+(seconds>90?200:90));
+  }
 });
