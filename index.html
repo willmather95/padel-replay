@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.js https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.cjs https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.js https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.wasm; worker-src blob:; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#0b1119">
+<meta name="theme-color" content="#113d82">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
 <title>Padel Replay | Review your own video</title>
 <meta name="description" content="Watch a real lob in slow motion. See how one step affects the return to the net, then review your own padel video on your device.">
@@ -93,12 +93,6 @@ header{padding-block:5px 22px}
 #cameraMessage{display:block;padding:12px 15px;color:var(--soft);font-size:14px}
 #viewer.lesson #screen{aspect-ratio:2.12}
 #viewer.lesson #phases canvas{display:none}
-#viewer.lesson #phases button{padding:6px 0 9px}
-#viewer.lesson #caption{min-height:4.6em}
-@media(min-width:801px){
-  #viewer.lesson #caption.overview{display:none}
-  #viewer.lesson #caption:not(.overview){min-height:0}
-}
 #viewer.lesson #angle{top:39%;left:4%}
 #viewer.lesson #angle b{font-size:clamp(17px,4.75vw,29px)}
 #viewer.lesson #angle span{font-size:13px}
@@ -145,7 +139,6 @@ body:has(#demo[open]){overflow:hidden}
 #phases button.playingPhase,#phases button[aria-pressed=true]{color:var(--ball);border-color:var(--ball)}
 #phases button.playingPhase canvas,#phases button[aria-pressed=true] canvas{outline:2px solid var(--ball);outline-offset:-2px}
 #caption{font-size:15px;line-height:1.45;color:#bfcbda;margin-top:15px;min-height:4.8em;text-wrap:pretty}
-#caption strong{display:block;color:var(--text);font-size:17px;line-height:1.3;letter-spacing:-.015em;margin-bottom:4px}
 #quick #compareLink small{display:none}
 #extras{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(18px,3vh,46px)}
 button.text,#extras a{border:0;background:none;color:#c0cede;text-underline-offset:4px;font-size:14px;font-weight:550;padding:0;min-height:44px;text-decoration:none}
@@ -227,7 +220,6 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   header{padding:0 0 13px}header h1{gap:6px;font-size:18px}header small{gap:5px;font-size:12px}
   #quick{display:flex;flex-direction:column;align-items:stretch;padding-top:22px}
   #viewer.lesson #screen{aspect-ratio:1.94}
-  #viewer.lesson #caption{min-height:0}
   #viewer.lesson #tag,#cameraLabel{font-size:11px;left:9px;padding:4px 7px}
   #viewer.lesson #tag{top:9px}
   #cameraLabel{bottom:9px}
@@ -243,7 +235,6 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   #phases button{font-size:13px}
   #phases span{font-size:11px}
   #caption{font-size:14px;margin-top:12px;min-height:6.25em}
-  #caption strong{font-size:16px}
   #extras{margin-top:14px;padding-top:5px}
   #extras a,#extras button{font-size:13px}
   #edit{display:flex;flex-direction:column;align-items:stretch;gap:0}
@@ -302,8 +293,9 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 }
 /* The replay occupies one screen. Loading, help and the practice controls
    stay in normal flow, even with larger type or an open file error. */
+body:has(#quick:not([hidden]) #welcome:not([hidden])){background:#0a2c63}
 main:has(#quick:not([hidden]) #welcome:not([hidden])){
-  max-width:none;padding:0;position:relative;background:#f1f3f6;color:#10223a;
+  max-width:none;padding:0;position:relative;background:#0a2c63;color:white;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
   --gutter:clamp(20px,5.5vw,120px);--gold:#ffda62;
 }
@@ -322,7 +314,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #courtFilm{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #courtFilm::after{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,#062d6d8c,transparent 50%),linear-gradient(#05255e45,transparent 26%,transparent 65%,#062458c9);
+  background:linear-gradient(#113d82,transparent 18%,transparent 80%,#0a2c63),linear-gradient(90deg,#062d6d8c,transparent 48%);
 }
 #courtFilm canvas{position:absolute;max-width:none;aspect-ratio:auto;object-fit:fill}
 #loopControl{
@@ -335,10 +327,10 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #loopControl:hover{text-decoration:underline;text-underline-offset:4px}
 #openingShot :focus-visible,#openingShot .pick:focus-within{outline:3px solid white;outline-offset:5px}
 #quick #welcome h2{
-  max-width:5.2em;font-size:clamp(50px,min(6.2vw,9.75svh),144px);line-height:.96;
+  max-width:35vw;font-size:clamp(30px,4.02vw,112px);line-height:1.02;
   font-weight:550;letter-spacing:-.028em;text-wrap:balance;
 }
-#quick #cost{font-size:clamp(16px,1.38vw,24px);color:white;letter-spacing:-.008em;max-width:11.9em;text-wrap:balance;line-height:1.36;margin:clamp(16px,3.4svh,40px) 0 0}
+#quick #cost{font-size:clamp(16px,1.38vw,24px);color:white;letter-spacing:-.008em;max-width:min(29vw,21em);text-wrap:balance;line-height:1.36;margin:clamp(16px,3.4svh,40px) 0 0}
 #actions{margin-top:clamp(20px,3.8svh,50px);max-width:min(39vw,530px);display:flex;flex-wrap:wrap;gap:12px}
 #quick #actions .big{
   color:#0f2951;background:white;border:0;border-radius:3px;min-height:58px;padding:14px 34px;
@@ -348,6 +340,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #actions .opening,#quick #actions #quickError{font-size:16px;color:white;background:#102b54;padding:14px;margin:0}
 #actions .opening label{color:white}
 #soundLine{position:absolute;bottom:9%;left:var(--gutter);right:var(--gutter);height:0;pointer-events:none}
+#soundLine::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:#b8d5ff99}
 #soundLine canvas{position:absolute;width:100%;height:clamp(46px,7svh,90px);translate:0 -50%;aspect-ratio:auto;object-fit:fill}
 #needle{position:absolute;width:100%;height:clamp(56px,9svh,110px);top:0;translate:0 -50%;border-left:2px solid white}
 #soundLine i{position:absolute;top:calc(-1 * clamp(32px,5svh,60px));width:9px;height:9px;background:var(--gold);border-radius:50%;translate:-50% -50%}
@@ -357,60 +350,73 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #contactRing b{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
 #contactRing b+b{rotate:180deg}
 #contactRing b i{content:"";display:block;position:absolute;inset:0;border:2px solid;border-radius:50%;clip-path:inset(0 0 0 50%)}
-#contactRing span{position:absolute;bottom:95%;left:150%;font-size:14px;font-weight:600;white-space:nowrap;line-height:1.3;color:#fff2af;text-shadow:0 1px 3px #0f367a}
+#contactRing span{position:absolute;bottom:65%;left:calc(100% + 10px);font-size:clamp(14px,1.15vw,20px);font-weight:600;white-space:nowrap;line-height:1.3;color:#fff2af;text-shadow:0 1px 3px #0f367a}
 #contactRing strong{display:block;color:white;letter-spacing:-.04em;font-size:clamp(19px,1.8vw,30px);font-weight:520;font-variant-numeric:tabular-nums}
-#practice,#quick:has(#welcome:not([hidden])) #extras,#quick:has(#welcome:not([hidden])) #viewer{
-  width:min(660px,100% - 2 * var(--gutter));margin-inline:auto;
+#practice,#quick:has(#welcome:not([hidden])) :is(#extras,#viewer){
+  width:min(1260px,100% - 2 * var(--gutter));margin-inline:auto;
 }
-#practice{padding-top:clamp(22px,5vh,58px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#practice{padding-block:clamp(26px,6svh,72px) 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#watchDemo{display:flex;align-items:center;margin:0;gap:.45em;color:white;font-size:clamp(28px,4vw,64px);letter-spacing:-.04em;text-decoration:none;min-height:44px;line-height:1.1}
+#watchDemo::before{content:"";width:.39em;height:.49em;background:var(--gold);clip-path:polygon(0 0,100% 50%,0 100%)}
+#watchDemo span{color:#bed7ff;font-size:.5em;letter-spacing:0}
+#watchDemo:hover,#quick:has(#welcome:not([hidden])) #extras a:hover{text-decoration:underline;text-underline-offset:.15em}
 #pickHelp{margin:0;max-width:100%}
 #pickHelp[open]{width:100%}
-#quick #pickHelp p{color:#293e5b;margin:8px 0;max-width:55ch}
-#practice a,#practice summary,#quick:has(#welcome:not([hidden])) #extras :is(button,a){color:#143667;margin:0;font-size:15px}
+#quick #pickHelp p{color:#d6e5ff;margin:8px 0;max-width:55ch}
+#pickHelp a,#pickHelp summary,#quick:has(#welcome:not([hidden])) #extras :is(button,a){color:white;margin:0;font-size:clamp(14px,1.25vw,21px)}
 #pickHelp a{display:inline-flex;min-height:44px;align-items:center}
-#quick:has(#welcome:not([hidden])) #viewer{margin-top:16px;--text:#10223a;--soft:#40536c;--line:#bbc7d8;--ball:#154a9d;--bg:#f1f3f6;color-scheme:light}
-#viewer.lesson #shotCourt,#demo{border-radius:2px}
-#viewer.lesson :is(#cameraLabel,#tag){display:none}
-#viewer.lesson #angle{color:white;--ball:#ffda62}
-#viewer.lesson #caption{color:#314764;min-height:0}
-#viewer.lesson #toggle:hover{color:white}
-#quick:has(#welcome:not([hidden])) #extras{padding-bottom:32px;border-color:#bdcad9}
+#quick:has(#welcome:not([hidden])) #viewer{margin-top:0;--text:white;--soft:#c6dbfa;--ball:var(--gold)}
+#viewer.lesson #shotCourt,#demo{border-radius:0}
+#viewer.lesson :is(#cameraLabel,#tag,#phases span),#quick:has(#welcome:not([hidden])) #extras span{display:none}
+#viewer.lesson #angle{color:white}
+#viewer.lesson #transport{gap:clamp(6px,1.6vw,30px);padding-block:18px}
+#viewer.lesson #delta{font:500 clamp(14px,1.5vw,24px) system-ui;font-variant-numeric:tabular-nums}
+#viewer.lesson #tempo{font-size:clamp(14px,1.35vw,22px);border:0}
+#viewer.lesson #phases button{font-size:clamp(14px,2vw,32px);font-weight:550;letter-spacing:-.025em;min-height:54px;border:0;padding:0;overflow-wrap:anywhere}
+#viewer.lesson #phases button[aria-pressed=true]{color:var(--gold)}
+#viewer.lesson #caption{display:block;min-height:0;margin:12px 0 0;color:#dceaff;font-size:clamp(17px,1.6vw,26px);text-align:center}
+#viewer.lesson #toggle:hover{background:#d6e5ff}
+#quick:has(#welcome:not([hidden])) #extras{padding-block:18px 36px;border-color:#ffffff50}
 #quick:has(#welcome:not([hidden])) #compareLink{width:auto}
-#quick:has(#welcome:not([hidden])) :is(#practice,#extras,#viewer) :focus-visible{outline-color:#14489a}
+#quick:has(#welcome:not([hidden])) :is(#practice,#extras,#viewer) :focus-visible{outline-color:white}
+@media(min-width:801px){
+  #viewer.lesson #shotCourt{display:grid;grid-template-columns:1fr 1fr}
+  #viewer.lesson #camera{border:0}
+  #viewer.lesson #screen{aspect-ratio:540/248}
+  #viewer.lesson #shotCourt:has(#camera[hidden]){display:block}
+}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   #openingShot{
     min-height:max(660px,100svh);align-items:stretch;padding:clamp(75px,10.8svh,130px) var(--gutter) max(24px,4svh);
   }
   #lesson{display:flex;flex-direction:column}
-  #quick #welcome h2{max-width:8em;font-size:clamp(31px,min(10.35vw,5.6svh),86px);line-height:1.01}
-  #quick #cost{margin-top:auto;padding-top:max(345px,47svh);font-size:clamp(16px,2.2svh,24px)}
+  #quick #welcome h2{max-width:100%;font-size:clamp(26px,min(10.4vw,5.6svh),86px);line-height:1.01}
+  #quick #cost{margin-top:auto;max-width:31em;padding-top:max(20em,44svh);font-size:clamp(16px,2.2svh,24px)}
   #actions{margin-top:clamp(16px,2.65svh,30px);max-width:none}
   #quick #actions .big{width:100%;min-height:54px}
-  #soundLine{bottom:calc(4svh + 54px + clamp(16px,2.65svh,30px) + clamp(44px,6svh,66px) + max(48px,6.5svh))}
+  #viewer.lesson #phases{grid-template-columns:.78fr 1fr 1.32fr}
+  #watchDemo{font-size:clamp(18px,5.9vw,32px)}
+  #watchDemo span{font-size:14px}
+  #practice{gap:6px}
   #soundLine canvas{height:clamp(36px,5.8svh,72px)}
   #needle{height:clamp(46px,7.5svh,86px)}
   #soundLine i{top:calc(-1 * clamp(24px,3.8svh,50px));width:8px;height:8px}
-  #courtFilm::after{background:linear-gradient(#0526619e,transparent 35%,transparent 57%,#07265ab3 88%)}
-  #contactRing span{left:auto;right:102%;bottom:86%;font-size:13px;text-align:right}
+  #courtFilm::after{background:linear-gradient(#113d82,transparent 35%,transparent 56%,#0a2c63 98%)}
+  #contactRing span{left:auto;right:94%;bottom:84%;font-size:13px;text-align:right}
   #quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:14px}
 }
 @media(max-width:370px){
-  #quick:has(#welcome:not([hidden])) #extras :is(button,a),#practice a,#practice summary{font-size:13px}
+  #watchDemo span{display:none}
+  #pickHelp summary,#quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:13px}
 }
 #contactRing,#spike,#needle{opacity:0}
 #openingShot:has(.opening,#quickError) #soundLine,#openingShot:has(.opening,#quickError) #contactRing{visibility:hidden}
 #openingShot:has(.opening,#quickError) #courtFilm{opacity:.22}
 
-#courtFilm::before{content:"";position:absolute;inset:0;background-image:url(data:image/jpeg;base64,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);opacity:.20;mix-blend-mode:soft-light}
-#courtFilm .lines{position:absolute;top:-12.5%;left:-12.5%;width:125%;height:125%;opacity:.74}
-#viewer.lesson #phases button{min-height:54px;padding-inline:0}
-#quick:has(#welcome:not([hidden])) #viewer.lesson #phases button{white-space:nowrap}
-@media(max-width:370px){#viewer.lesson #phases button{font-size:11px}}
-
-#courtFilm .swing{transform-origin:85.5% 23.75%}
-#courtFilm .lines{mask-image:linear-gradient(90deg,transparent 2%,#000 48%)}
+#courtFilm::before{content:"";position:absolute;z-index:1;inset:0;background-image:url(data:image/jpeg;base64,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);opacity:.33;mix-blend-mode:soft-light}
+#courtFilm .lines{position:absolute;inset:0;width:100%;height:100%;opacity:.72;mask-image:linear-gradient(90deg,transparent 42%,#000 63%)}
 @media(max-width:760px),(max-aspect-ratio:1/1){
-  #courtFilm .lines{mask-image:linear-gradient(transparent 25%,#000 42%)}
+  #courtFilm .lines{mask-image:linear-gradient(transparent var(--start),#000 calc(var(--start) + 85px),#000 calc(var(--end) - 55px),transparent var(--end))}
 }
 
 #quick #actions:has(.opening,#quickError){max-width:100%}
@@ -421,7 +427,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 }
 #viewer.lesson #tempo{
   appearance:none;height:44px;min-width:62px;padding:0 21px 0 8px;border-radius:3px;
-  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23143667' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") right 7px center/11px auto no-repeat;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ffffff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") right 7px center/11px auto no-repeat;
 }
 </style>
 </head>
@@ -446,13 +452,13 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   <div id="welcome">
     <div id="openingShot">
       <div id="courtFilm" role="img" aria-label="The traced swing stops where the ball meets the racket.">
-        <canvas class="lines"></canvas>
+        <svg class="lines" aria-hidden="true" fill="none" stroke="#e5f1ff"><path/></svg>
         <canvas class="swing"></canvas>
       </div>
       <button id="loopControl" type="button" aria-label="Pause replay" hidden>Pause</button>
       <div id="lesson">
-        <h2>Freeze your swing at contact.</h2>
-        <p id="cost">Pick a clip of your game. It stays private to you.</p>
+        <h2>Study your game. Play better padel.</h2>
+        <p id="cost">Pick a clip and see your hits frozen at contact. It stays private to you.</p>
         <div id="actions">
           <label class="pick big">
             Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
@@ -470,7 +476,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
       </div>
     </div>
     <div id="practice">
-      <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">Watch demo · 19s</a>
+      <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">Watch demo <span>19 s</span></a>
       <details id="pickHelp">
         <summary>Video won't open?</summary>
         <p>On iPhone, tap Share in Photos, then Save to Files. Open this page in Safari and choose the saved file.</p>
@@ -545,14 +551,14 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
         <div id="angle" aria-hidden="true"><span>After the hit</span><b>Steps back</b></div>
       </div>
       <div id="camera">
-        <video id="footage" aria-label="Court footage of the right shoe stepping back from the service line" muted playsinline preload="auto" src="footwork.mp4"></video>
+        <video id="footage" aria-label="Court footage of the right shoe stepping back from the service line" muted playsinline preload="none" src="footwork.mp4"></video>
         <svg id="footGuide" viewBox="0 0 540 248" aria-hidden="true" hidden>
           <ellipse cx="292" cy="103" rx="47" ry="27" fill="#ffdc8018" stroke="#ffdc80" stroke-width="4"/>
           <path d="M279 130L249 201" fill="none" stroke="#ffdc80" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 10" pathLength="80"/>
         </svg>
         <span id="cameraLabel">Court camera</span>
       </div>
-      <span id="cameraMessage" hidden>Camera clip unavailable. You can still review the swing trace.</span>
+      <span id="cameraMessage" hidden>Camera clip unavailable.</span>
     </div>
     <div id="transport">
       <button id="toggle" aria-label="Play example"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 1L16 9 3 17Z"/></svg></button>
@@ -565,7 +571,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
       <button data-phase="0"><canvas width="340" height="240" aria-hidden="true"></canvas>Contact<span>0.00 s</span></button>
       <button data-phase="350"><canvas width="340" height="240" aria-hidden="true"></canvas>Follow-through<span>+0.35 s</span></button>
     </div>
-    <figcaption id="caption" aria-live="polite" aria-atomic="true"><strong></strong><span></span></figcaption>
+    <figcaption id="caption" aria-live="polite" aria-atomic="true"></figcaption>
   </figure>
   <p id="copyNote" class="copyNote"></p>
   <p id="quickError" role="alert"></p>
@@ -2646,6 +2652,18 @@ function drawDemo(ms,thumbnail=false){
 }
 
 const camera=$('#camera'),footage=$('#footage'),footGuide=$('#footGuide');
+// Delay the initial seek too. It can override preload="none" on mobile.
+let cameraLoaded=false;
+function loadCamera(){
+  if(cameraLoaded||stage!=='example')return;
+  cameraLoaded=true;
+  // WebKit can discard a seek made before the metadata arrives.
+  footage.addEventListener('loadedmetadata',()=>{
+    if(stage==='example'&&!replayFrame)footage.currentTime=courtTime(ms);
+  },{once:true});
+  footage.preload='auto';
+  footage.load();
+}
 const choices=[...document.querySelectorAll('[data-step-choice]')];
 for(const button of choices)button.onclick=()=>{
   pause();
@@ -2682,15 +2700,9 @@ function fillFrames(demo){
 }
 function explainExample(t){
   const phase=lessonPhase(t);
-  const explanation=t===null?
-    ['Your goal is to hold the net.', 'The ring marks your shoe at contact. You take another step back before you can push forward.']:
-    phase<0?['Setup · Read the depth', 'Watch your feet relative to the white line. Can you get behind the ball in time to move forward after the hit?']:
-    phase===0?['Contact · Check the line', 'Your right shoe is already behind the service line. You can reach the ball, but you’re still moving away from the net.']:
-    ['Finish · One more step back', 'In the full rally, you get forward again. Are you balanced when your opponents hit back?'];
-  $('#caption').classList.toggle('overview',t===null);
-  if($('#caption strong').textContent===explanation[0])return;
-  $('#caption strong').textContent=explanation[0];
-  $('#caption span').textContent=explanation[1];
+  const cue=t===null?'Watch the right foot.':
+    phase<0?'Find the service line.':phase===0?'Check the right heel.':'Follow the next step.';
+  if($('#caption').textContent!==cue)$('#caption').textContent=cue;
 }
 function warn(text){
   const error=$('#quickError');
@@ -2752,7 +2764,7 @@ function changeTime(value,force=false){
     active=i;t=samples[i].t;
     showResult(i);
   }else if(stage==='example'){
-    if(!camera.hidden&&!replayFrame)footage.currentTime=courtTime(t);
+    if(cameraLoaded&&!camera.hidden&&!replayFrame)footage.currentTime=courtTime(t);
     footGuide.toggleAttribute('hidden',t<0);
     footGuide.querySelector('path').style.opacity=clamp((t-155)/135,0,1);
     drawDemo(t);
@@ -2775,6 +2787,7 @@ function updatePhases(t){
 }
 // Use the decoded camera clock, including buffering, as the trace clock.
 function playCamera(){
+  loadCamera();
   if(ms>=350)changeTime(-350);
   let holdUntil=0;
   function start(){
@@ -3169,18 +3182,20 @@ demo.onclose=()=>{
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
 setStage('example');setupViewer();
+new IntersectionObserver(([entry],observer)=>{
+  if(!entry.isIntersecting||entry.intersectionRatio<.01)return;
+  loadCamera();
+  if(cameraLoaded)observer.disconnect();
+},{threshold:.01}).observe(camera);
 // The home reel is independent of the editor and its camera clock.
 function homeReel(){
-  // Source of the opening replay. Use the original hand-corrected trace
-  // at native display resolution, including the setup and contact posters.
+  // Use the hand-corrected trace and the measured soundtrack from the example.
   // Excerpt timing comes from the timecode burnt into demo.mp4.
   // Stereo mean, 48 kHz PCM, 10 ms RMS bins, square-root display scale.
   // Each [time, check] pair comes from hitDetector().finish().
   const shot={
-    clip:'demo.mp4',contact:4.7,cut:2.6,
-    // The source supplies frames for setup, motion and the frozen poster.
-    // A camera source can draw its poster or film into the same canvas.
-    poster:0,setup:-500,draw:drawTrace,
+    contact:4.7,cut:2.6,
+    setup:-500,
     pose(t){
       if(t<1.5)return Math.min(0,this.setup*(1-t/this.marks[0][0]));
       if(t<this.cut)return (t-1.5)*409;
@@ -3198,161 +3213,237 @@ function homeReel(){
     dot.classList.toggle('check',check);dot.style.left=100*t/duration+'%';
     strip.append(dot);return {t,dot};
   });
-  const paintPlayer=tracedPlayer(c);
-  const courtLines=$('#courtFilm .lines');
-  let scale=1;
-  function drawTrace(ms,blend=0,next=shot.setup){
-    c.clearRect(0,0,court.width,court.height);
-    poseLayer(ms,1-blend);
-    if(blend)poseLayer(next,blend);
+  // Draw just the opening illustration. The analysis and example keep
+  // their original renderer. Coordinates use the same traced joints.
+  const ink='#092752',ice='#e9f6ff',gold='#ffda62';
+  const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+  const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x,0,1));
+  function shape(fill,...points){
+    c.beginPath();
+    for(const point of points)c.lineTo(...point);
+    c.closePath();c.fillStyle=fill;c.fill();
   }
-  function poseLayer(ms,alpha){
-    c.save();c.scale(scale,scale);c.translate(154,-91);
-    c.globalAlpha=alpha;
-    paintPlayer(sampleTrace(ms),ms);
-    // Keep the trail on the hand, including through the slow second pass.
-    const end=Math.min(ms,150),start=Math.max(-500,ms-350);
-    for(let t=start;t<end;t+=8){
-      c.globalAlpha=alpha*(.16+.84*(t-start)/350)*(1-ease((ms-100)/85));
-      line(c,sampleTrace(t).rw,sampleTrace(Math.min(t+8,end)).rw,'#ffce51',1.25);
-    }
+  function local(a,b,draw){
+    c.save();c.translate(...a);
+    c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+    draw(Math.hypot(b[0]-a[0],b[1]-a[1]));
     c.restore();
   }
-  // WebKit stalls if playbackRate is changed on every frame. Change it
-  // only at the cut, then ease the trace and playhead together to rest.
-  function reelTime(){
-    const t=Math.min(film.currentTime,shot.contact);
-    return t<shot.cut?t:shot.contact-(shot.contact-t)**2/(shot.contact-shot.cut);
+  function wash(r,...colors){
+    const g=c.createLinearGradient(0,-r,0,r);
+    colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));
+    return g;
   }
+  // The racket sometimes leaves the source crop. Never bridge that gap.
+  function trail(ms){
+    const stop=Math.min(ms,150),length=132;
+    let prev;
+    for(let t=stop-length;t<=stop;t+=6){
+      if(t<shot.setup)continue;
+      const point=sampleTrace(t).racket;
+      if(point&&prev){
+        const k=(t-stop+length)/length;
+        c.globalAlpha=k*(1-ease((ms-150)/90));
+        line(c,prev,point,gold,1.35*k);
+        if((stop-t)%36===0)circle(c,...point,.95,ice);
+      }
+      prev=point;
+    }
+    c.globalAlpha=1;
+  }
+  function segment(a,b,r,s,far){
+    local(a,b,d=>{
+      const light=far?'#93cffa':ice,dark=far?'#164883':'#306bb3';
+      shape(wash(r,light,far?'#5292d4':'#9ad3ff',dark),
+        [-r*.45,-r*.62],[d*.23,-r],[d*.63,-r*.72],[d,-s],[d+s*.6,0],
+        [d,s],[d*.35,r],[-r*.55,r*.66]);
+      shape('#16428655',[0,0],[d*.43,r*.45],[d,s],[d*.35,r],[-r*.55,r*.66]);
+    });
+  }
+  function leg(hip,knee,ankle,far,reverse){
+    segment(knee,ankle,6,3,far);
+    segment(hip,knee,9,5.8,far);
+    local(hip,knee,d=>{
+      shape(wash(13,'#235891',ink,'#051a3d'),[-8,-12],[d*.66,-11],[d*.74,9],[5,13],[-9,10]);
+      line(c,[3,-10],[d*.55,-9],'#88bcf7',.8);
+    });
+    const [x,y]=ankle;
+    c.save();c.translate(x,y);if(reverse)c.scale(-1,1);
+    c.fillStyle='#051e4b80';c.beginPath();c.ellipse(5,9,19,4,0,0,Math.PI*2);c.fill();
+    shape(ice,[-5,-1],[2,-3],[9,2],[17,4],[18,7],[14,9],[-6,7]);
+    shape(ink,[-6,5],[18,6],[17,9],[11,10],[-6,8]);
+    shape('#4b8ccc',[-4,0],[0,1],[7,1],[3,4],[-3,3]);
+    c.restore();
+  }
+  function arm(a,b,d,far){
+    segment(a,b,6.6,4.8,far);segment(b,d,5.5,3.1,far);
+    local(a,b,len=>{
+      shape(wash(9,ice,'#bcdcf9','#5180bf'),[-6,-6],[3,-9],[len*.47,-8],[len*.4,8],[-5,8]);
+    });
+    local(b,d,len=>{
+      shape(ice,[len-8,-4],[len-4,-4],[len-4,4],[len-8,4]);
+      shape(far?'#90bdea':'#c2e3ff',[len-3,-3],[len+2,-5],[len+5,-2],[len+4,3],[len,4],[len-3,2]);
+    });
+  }
+  function bat(hand,racket,ms){
+    if(!racket)return;
+    line(c,hand,racket,ink,4.4);line(c,hand,lerp(hand,racket,.32),ice,3);
+    local(racket,hand,()=>{
+      const r=racketBreadth(ms);
+      for(const [x,w,h,col] of [[.6,15.6,r+1.4,ink],[0,15,r+1,ice],[0,14.4,r,ink]]){
+        c.fillStyle=col;c.beginPath();c.ellipse(x,0,w,h,0,0,Math.PI*2);c.fill();
+      }
+      shape('#194176',[-13,0],[-3,-r*.92],[11,-r*.36],[4,0],[10,r*.38],[-4,r*.88]);
+      for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){
+        if(i*i+j*j>10)continue;
+        circle(c,i*3.45,j*r*.32,Math.min(.86,r*.135),'#82b9e9');
+      }
+      line(c,[5,-r*.8],[11,-r*.5],ice,.7);
+    });
+  }
+  function drawTrace(ms){
+    const {ls,le,lw,rs,re,rw,lh,lk,la,rh,rk,ra,head,racket,ball}=sampleTrace(ms);
+    c.clearRect(0,0,250,380);
+    const shoulder=lerp(ls,rs,.5),hip=lerp(lh,rh,.5);
+    trail(ms);
+    leg(lh,lk,la,true,ms>=250);leg(rh,rk,ra,false,false);
+    arm(ls,le,lw,true);
+    const swing=()=>{bat(rw,racket,ms);arm(rs,re,rw,false)};
+    if(ms>190)swing();
+    local(shoulder,hip,d=>{
+      const hem=d*.88;
+      shape(wash(18,'#91bfea','#effaff','#c6e5ff','#467cbb'),
+        [-8,-11],[0,-19],[d*.53,-14],[hem,-16],[hem+3,14],[d*.64,13],[6,18],[-6,12]);
+      shape('#5685c180',[2,-15],[d*.53,-14],[hem,-16],[hem,-8],[d*.6,-11],[d*.33,0]);
+      c.save();c.clip();
+      for(let i=-22;i<hem;i+=1.35)line(c,[i,-18],[i+21,15],'#10468842',.3);
+      c.restore();
+      shape('#f9fdff',[1,9],[d*.32,-8],[d*.62,5],[d*.48,3],[hem,10]);
+      line(c,[hem-3,-11],[hem,10],'#669ad1',.85);
+    });
+    line(c,shoulder,head,'#4278af',12);
+    c.save();c.translate(...head);c.rotate(-.35);
+    shape('#83b6e9',[-9,-6],[7,-6],[10,0],[12,4],[10,5],[9,11],[3,12],[-8,6]);
+    shape(ink,[-10,3],[-11,-6],[-5,-11],[4,-12],[10,-6],[8,-1],[2,-1],[-3,6],[-7,8]);
+    shape('#153d76',[-10,-5],[-5,-11],[4,-12],[10,-6],[1,-7]);
+    shape(ice,[-11,-5],[-3,-6],[8,-5],[12,-3],[7,-2],[-11,-2]);
+    shape('#1a487d',[4,0],[9,0],[8,1.6],[6,1.3]);
+    shape('#9fc9ec',[-2,0],[1,1],[0,5],[-2,4]);
+    shape('#477bad',[0,5],[5,9],[9,8],[9,11],[3,12]);
+    c.restore();
+    if(ms<=190)swing();
+    // Registration marks stay attached to the measured shoulder, elbow and wrist.
+    for(const [a,b] of [[rs,re],[re,rw]]){
+      line(c,a,b,ink,1.45);line(c,a,b,ice,.62);
+    }
+    for(const joint of [rs,re,rw]){
+      circle(c,...joint,2.1,ink);circle(c,...joint,1.12,ice);
+    }
+    if(ball){
+      const [x,y]=ball;
+      c.globalAlpha=ease((y-ballFloor)/15);
+      const light=c.createRadialGradient(x-2,y-2,0,x,y,4.5);
+      light.addColorStop(0,'#ffffe6');light.addColorStop(.46,'#f3ff62');light.addColorStop(1,'#b1cd22');
+      circle(c,x,y,4.5,light);
+      c.beginPath();c.arc(x+4,y-2,4.6,1.8,3.58);c.strokeStyle=ice;c.lineWidth=.5;c.stroke();c.globalAlpha=1;
+    }
+  }
+
+  const cut=shot.cut/.5,contact=cut+(shot.contact-shot.cut)/.25,cycle=contact+6.1;
+  function reelTime(seconds){
+    if(seconds<cut)return seconds*.5;
+    const remaining=clamp((contact-seconds)/(contact-cut),0,1);
+    return shot.contact-(shot.contact-shot.cut)*remaining**2;
+  }
+  let visible=false,paused=false,raf=0,last=null,elapsed=0,frame=null;
+  let ballFloor=0,travel=0,previousPush=null;
+  const heading=$('#lesson h2'),copy=$('#cost'),lines=$('#courtFilm .lines');
+  const portrait=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
   function layout(){
-    const box=hero.getBoundingClientRect(),track=strip.getBoundingClientRect();
+    const box=hero.getBoundingClientRect();
     if(!box.width)return;
+    const tall=portrait.matches;
+    const start=tall?heading.getBoundingClientRect().bottom-box.top:0;
+    const textTop=copy.getBoundingClientRect().top-box.top+parseFloat(getComputedStyle(copy).paddingTop);
+    strip.style.top=tall?textTop-Math.max(46,needle.offsetHeight*.85)+'px':'';
+    const track=strip.getBoundingClientRect();
     const x=track.left-box.left+track.width*at,base=track.top-box.top;
-    const tall=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches;
-    const unit=tall?Math.min(box.width/224,base/383):Math.min(box.width/461,base/290);
-    const y=base*(tall ? .483 : .326),radius=23.5*unit;
-    // The same coordinate transform anchors the court, racket and ring.
-    // Keep the animation layer tight around the player on high-DPI phones.
-    const dpi=Math.min(devicePixelRatio,2);
-    scale=unit*dpi;
-    court.width=Math.round(400*scale);court.height=Math.round(320*scale);
-    Object.assign(court.style,{width:400*unit+'px',height:320*unit+'px',left:x-342*unit+'px',top:y-76*unit+'px'});
-    const ox=x+box.width/8,oy=y+box.height/8;
-    courtLines.width=Math.round(1.25*box.width*dpi);courtLines.height=Math.round(1.25*box.height*dpi);
-    courtLines.style.transformOrigin=ox+'px '+oy+'px';
-    const lines=courtLines.getContext('2d');
-    lines.scale(dpi,dpi);lines.translate(ox,oy);lines.scale(unit,unit);
-    line(lines,[-1800,134],[1800,99],'#e5f1ff',3.6);
-    line(lines,[32,-1600],[40,133],'#e5f1ff',3.6);
-    if(reduced.matches||blocked)shot.draw(shot.poster);
-    else if(hold)shot.draw(shot.poster,ease((hold-5)/1.1));
-    else drawFrame(reelTime());
+    const gap=base-start;
+    const unit=tall?Math.min(box.width/188,gap/185):Math.min(box.width/377,base/212);
+    const y=start+gap*(tall ? .24 : .29),radius=(tall?26:31)*unit;
+    ballFloor=167-(y-start-12)/unit;
+    travel=gap*(tall ? .1 : .05);
+    // Source frame zero places the racket at (188,175) and ball at (187,160).
+    // Finish the push between them, directly above the measured peak.
+    const width=Math.min(2048,Math.round(380*unit*devicePixelRatio));
+    court.width=Math.round(width*250/380);court.height=width;
+    c.setTransform(court.width/250,0,0,width/380,0,0);
+    Object.assign(court.style,{width:250*unit+'px',height:380*unit+'px',left:x-188*unit+'px',top:y-167*unit+'px',transformOrigin:188*unit+'px '+167*unit+'px'});
+    const sx=x+unit*(tall?47:82),sy=y+116*unit;
+    lines.firstElementChild.setAttribute('d',`M0 ${sy+18} L${box.width} ${sy-6} M${sx-12} 0 L${sx} ${sy+14*unit}`);
+    lines.setAttribute('stroke-width',3.2*unit);
+    lines.style.setProperty('--start',start+'px');
+    lines.style.setProperty('--end',base+'px');
     Object.assign(ring.style,{width:2*radius+'px',height:2*radius+'px',left:x+'px',top:y+'px'});
     Object.assign(spike.style,{left:at*100+'%',height:base-y-radius+'px'});
     const n=Math.round(track.width/2.4);
     wave.width=n*5;wave.height=144;
     const pen=wave.getContext('2d');
-    pen.fillStyle='#fff';pen.fillRect(0,71,wave.width,2);
+    pen.fillStyle='#fff';
     for(let i=0;i<n;i++){
       const a=Math.floor(i*shot.wave.length/n),b=Math.ceil((i+1)*shot.wave.length/n);
       const height=Math.max(...shot.wave.slice(a,b))*72/255;
       pen.fillRect(5*i,72-height,3,2*height);
     }
+    frame=null;previousPush=null;render();
   }
-  const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x,0,1));
-  function position(t,hold){
-    const fade=1-ease((hold-5)/1.1);
-    // Keep the first follow-through above the waveform. The measured
-    // replay then pushes in to meet the stationary contact marker.
-    const push=ease((t-shot.cut)/(shot.contact-shot.cut))*fade;
-    courtLines.style.transform=court.style.transform='scale('+(.82+.18*push)+')';
+  function render(){
+    const seconds=reduced.matches?contact+3:elapsed;
+    const t=reelTime(seconds),hold=Math.max(0,seconds-contact);
+    const ms=shot.pose(t);
+    if(hold>3&&frame===ms&&label.style.opacity==='1')return;
+    if(frame!==ms){drawTrace(ms);frame=ms}
+    // A single pose per frame, with hard cuts at the replay and loop seams.
+    const push=ease((seconds-cut)/(contact-cut));
+    if(previousPush!==push){
+      court.style.transform=`translateY(${travel*(1-push)}px) scale(${.61+.39*push})`;
+      previousPush=push;
+    }
     needle.style.transform='translateX('+100*t/duration+'%)';
-    needle.style.opacity=fade;
+    needle.style.opacity=1;
     for(const {t:hit,dot} of dots){
       const lit=ease((t-hit+.01)*6+hold*2);
-      dot.style.opacity=(.35+.65*lit)*fade;
+      dot.style.opacity=.35+.65*lit;
       dot.style.transform='scale('+(.67+.33*lit)+')';
     }
-    spike.style.opacity=ring.style.opacity=fade;
+    spike.style.opacity=ring.style.opacity=hold?1:0;
     spike.style.transform='scaleY('+ease(hold/1.25)+')';
     const arc=ease((hold-1.12)/1.48)*360;
     halves[0].style.transform='rotate('+Math.min(arc,180)+'deg)';
     halves[1].style.transform='rotate('+Math.max(0,arc-180)+'deg)';
     label.style.opacity=ease((hold-2)/.9);
   }
-  const film=document.createElement('video');
-  film.muted=true;film.playsInline=true;
-  let visible=false,paused=false,blocked=false,raf=0,last=0,hold=0,frame=null;
-  const running=()=>visible&&!document.hidden&&!reduced.matches&&!paused&&!demo.open&&!blocked;
-  function still(){
-    shot.draw(shot.poster);
-    position(shot.contact,3);
-  }
-  function start(){
-    if(film.currentTime<shot.cut)film.playbackRate=.5;
-    film.play().catch(error=>{
-      if(error.name==='AbortError'||!running())return;
-      paused=true;sync();
-    });
-  }
-  // Dissolve into the next setup without clearing the player off the court.
-  function drawFrame(t){
-    const ms=shot.pose(t);
-    const blend=t<shot.cut?ease((t-shot.cut+.22)/.22):0;
-    shot.draw(ms,blend,shot.pose(shot.cut));frame=t;
-  }
   function tick(now){
-    const dt=last?Math.min(100,now-last)/1000:0;last=now;
-    if(hold){
-      hold+=dt;
-      position(shot.contact,hold);
-      if(hold>=5)shot.draw(shot.poster,ease((hold-5)/1.1));
-      if(hold>=6.1){
-        frame=null;hold=0;film.currentTime=0;start();
-      }
-    }else if(!film.seeking&&film.readyState>=2){
-      const t=reelTime();
-      if(t>=shot.contact){
-        film.pause();hold=.001;
-        shot.draw(shot.poster);
-      }else{
-        if(t!==frame)drawFrame(t);
-        if(t>=shot.cut&&film.playbackRate!==.25)film.playbackRate=.25;
-      }
-      position(t,hold);
-    }
+    if(last!==null)elapsed=(elapsed+(now-last)/1000)%cycle;
+    last=now;render();
     raf=requestAnimationFrame(tick);
   }
   function sync(){
-    cancelAnimationFrame(raf);last=0;
-    control.hidden=reduced.matches||blocked;
+    cancelAnimationFrame(raf);last=null;
+    control.hidden=reduced.matches;
     control.toggleAttribute('data-paused',paused);
     control.textContent=paused?'Play':'Pause';
     control.setAttribute('aria-label',paused?'Play replay':'Pause replay');
-    if(!running()){
-      film.pause();
-      if(reduced.matches||blocked)still();
-      return;
-    }
-    if(!film.src)film.src=shot.clip;
-    if(!hold)start();
-    raf=requestAnimationFrame(tick);
+    if(visible&&!document.hidden&&!reduced.matches&&!paused&&!demo.open)raf=requestAnimationFrame(tick);
   }
-  film.onerror=()=>{blocked=true;sync()};
   control.onclick=()=>{paused=!paused;sync()};
-  reduced.addEventListener('change',()=>{
-    if(!reduced.matches){hold=0;frame=null;film.currentTime=0;paused=false;position(0,0);shot.draw(shot.setup)}
-    sync();
-  });
+  reduced.addEventListener('change',()=>{elapsed=0;paused=false;render();sync()});
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(demo,{attributes:true,attributeFilter:['open']});
   const size=new ResizeObserver(layout);
-  size.observe(hero);size.observe(strip);
+  for(const element of [hero,strip,copy,heading])size.observe(element);
   const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
-  layout();
-  position(0,0);
-  if(reduced.matches)still();
-  requestAnimationFrame(()=>view.observe(hero));
+  layout();sync();view.observe(hero);
 }
 homeReel();
 

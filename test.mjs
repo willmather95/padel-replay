@@ -195,7 +195,7 @@ const { courtFrame, courtTime, courtMs, lessonPhase, lobTip } =
 
 test('the camera crop uses only the reviewed silent local file', () => {
   const video = html.match(/<video id="footage"[^>]*>/)[0];
-  assert.match(video, /muted playsinline preload="auto" src="footwork\.mp4"/);
+  assert.match(video, /muted playsinline preload="none" src="footwork\.mp4"/);
   const file = readFileSync(new URL('footwork.mp4', import.meta.url));
   assert.equal(file.toString('ascii',4,8),'ftyp');
   assert.ok(file.indexOf('moov')>0 && file.indexOf('moov')<file.indexOf('mdat'));
