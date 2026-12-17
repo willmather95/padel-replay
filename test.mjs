@@ -193,28 +193,38 @@ test('the optional demo is local and separate from the traced example', () => {
 const { courtFrame, courtTime, courtMs, lessonPhase, lobTip } =
   runInNewContext(core + '\n;({courtFrame,courtTime,courtMs,lessonPhase,lobTip})');
 
-test('the camera crop uses only the reviewed silent local file', () => {
+test('the body map uses the reviewed local walkthrough without autoplay', () => {
   const video = html.match(/<video id="footage"[^>]*>/)[0];
-  assert.match(video, /muted playsinline preload="none" src="footwork\.mp4"/);
-  const file = readFileSync(new URL('footwork.mp4', import.meta.url));
-  assert.equal(file.toString('ascii',4,8),'ftyp');
-  assert.ok(file.indexOf('moov')>0 && file.indexOf('moov')<file.indexOf('mdat'));
-  assert.ok(file.includes('vide') && !file.includes('soun'));
-  // This is the reviewed crop geometry, timebase and contact frame for the overlay.
+  assert.match(video, /muted playsinline preload="none" src="demo\.mp4"/);
+  assert.doesNotMatch(video,/autoplay/);
+  const file = readFileSync(new URL('demo.mp4', import.meta.url));
+  // The crop and frame clock depend on this particular 720 by 1280 edit.
   assert.equal(createHash('sha256').update(file).digest('hex'),
-    '0320133c5454f4d6417c6e8705c77bd1f611a595c7d6c62044a1f35e98e31d07');
+    'c078fa41fd187852816f18b21b28b4be535ae427f8cd30a95fa5fabfe3e069a8');
 });
 
-test('the camera and trace share contact and every seekable frame', () => {
-  assert.deepEqual([-500,-350,0,350,500].map(courtFrame), [0,0,21,42,42]);
+test('the opening cut and trace agree through the contact hold and follow-through', () => {
+  assert.deepEqual([-500,-350,0,350,500].map(courtFrame), [10,10,32,71,71]);
   assert.equal(courtMs(0),-350);
-  assert.equal(courtMs(43/15),350);
-  for(let i=0;i<43;i++){
-    const ms = Math.round((i-21)*1000/60);
-    assert.equal(courtTime(ms),(i+.5)/15);
-    assert.equal(courtMs(i/15),ms);
+  assert.equal(courtMs(2.5),350);
+  for(let i=10;i<=71;i++){
+    const ms=courtMs(i/30);
+    assert.equal(courtFrame(ms),i>=32&&i<=45?32:i);
     assert.equal(courtMs(courtTime(ms)),ms);
   }
+  for(let t=-350;t<=350;t++)assert.ok(Math.abs(courtMs(courtTime(t))-t)<=8);
+});
+
+test('the four body cues match the hand-corrected contact and finish',()=>{
+  const trace=script.slice(script.indexOf('const trace='),script.indexOf('const screen='));
+  const sample=script.slice(script.indexOf("const names=['head'"),script.indexOf('function prepareCourt()'));
+  const at=runInNewContext(core+trace+sample+';sampleTrace');
+  assert.deepEqual([...html.matchAll(/<button data-cue="(\w+)"/g)].map(m=>m[1]),['arm','shoulders','legs','feet']);
+  assert.equal(readableAngle(at(0),'r','sew'),130);
+  assert.equal(projectedHeight(at(0),'r'),'about level with');
+  assert.equal(readableAngle(at(0),'r','hka'),130);
+  assert.deepEqual(Array.from(at(350).ra,(n,i)=>n-at(0).ra[i]),[-25,61]);
+  assert.doesNotMatch(html,/watch (?:my|the) right foot/i);
 });
 
 test('the contact phase has consistent boundaries while scrubbing or playing', () => {

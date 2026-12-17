@@ -95,17 +95,9 @@ header{padding-block:5px 22px}
 #quick h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:680;line-height:1.06;letter-spacing:-.04em;text-wrap:balance}
 #quick p{font-size:clamp(1rem,1.45vw,1.17rem);line-height:1.5;text-wrap:pretty;color:#bfcbda;margin-top:16px}
 #traceStage,#camera{position:relative}
-#camera{background:#0f2039;border-top:2px solid #deedff;isolation:isolate}
-#footage{display:block;width:100%;height:auto;aspect-ratio:540/248}
-#footGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#cameraLabel,#tag{position:absolute;top:12px;left:12px;background:#071525cc;padding:5px 9px;color:white;border-radius:5px;font:650 12px/1.25 system-ui,sans-serif;pointer-events:none}
-#cameraLabel{top:auto;bottom:12px}
+#tag{background:#071525cc;padding:5px 9px;border-radius:5px;font:650 12px/1.25 system-ui,sans-serif}
 #cameraMessage{display:block;padding:12px 15px;color:var(--soft);font-size:14px}
-#viewer.lesson #screen{aspect-ratio:2.12}
 #viewer.lesson #phases canvas{display:none}
-#viewer.lesson #angle{top:39%;left:4%}
-#viewer.lesson #angle b{font-size:clamp(17px,4.75vw,29px)}
-#viewer.lesson #angle span{font-size:13px}
 #recovery{margin-top:16px;border-top:1px solid var(--line);color:var(--text)}
 #recovery summary{color:var(--ball);line-height:1.5}
 #quick #recovery p{font-size:15px;margin:3px 0 10px}
@@ -130,11 +122,8 @@ body:has(#demo[open]){overflow:hidden}
 #viewer{grid-column:2;grid-row:1}
 #shotCourt{position:relative;border-radius:16px;overflow:hidden;background:#0f2039}
 #screen{width:100%;height:auto;aspect-ratio:1.72;object-fit:fill}
-#tag,#angle{position:absolute;pointer-events:none;color:white;font-weight:600;line-height:1.2;text-shadow:0 1px 4px #05153188}
+#tag{position:absolute;pointer-events:none;color:white;font-weight:600;line-height:1.2;text-shadow:0 1px 4px #05153188}
 #tag{left:5%;top:6%;font-size:.84rem}
-#angle{left:5%;top:48%;display:grid;gap:2px;font-variant-numeric:tabular-nums}
-#angle span{color:#e2efff;font-size:13px}
-#angle b{color:var(--ball);font-size:clamp(1.25rem,2.2vw,2.1rem);line-height:1.1;font-weight:600;letter-spacing:-.035em}
 #quick input[type=range]{width:100%;height:44px;min-width:0;cursor:ew-resize;margin:0;accent-color:var(--ball)}
 #transport,.buttons,#extras,.settings,#phases{display:flex;gap:10px;align-items:center}
 #transport{padding-block:9px 6px}
@@ -148,7 +137,6 @@ body:has(#demo[open]){overflow:hidden}
 #phases button:enabled:hover:not([aria-pressed=true]){color:var(--text);border-color:var(--soft)}
 #phases button.playingPhase,#phases button[aria-pressed=true]{color:var(--ball);border-color:var(--ball)}
 #phases button.playingPhase canvas,#phases button[aria-pressed=true] canvas{outline:2px solid var(--ball);outline-offset:-2px}
-#caption{font-size:15px;line-height:1.45;color:#bfcbda;margin-top:15px;min-height:4.8em;text-wrap:pretty}
 #quick #compareLink small{display:none}
 #extras{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(18px,3vh,46px)}
 button.text,#extras a{border:0;background:none;color:#c0cede;text-underline-offset:4px;font-size:14px;font-weight:550;padding:0;min-height:44px;text-decoration:none}
@@ -264,22 +252,16 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   main:has(#quick:not([hidden])){max-width:590px;padding:16px 18px 24px}
   header{padding:0 0 13px}header h1{gap:6px;font-size:18px}header small{gap:5px;font-size:12px}
   #quick{display:flex;flex-direction:column;align-items:stretch;padding-top:22px}
-  #viewer.lesson #screen{aspect-ratio:1.94}
-  #viewer.lesson #tag,#cameraLabel{font-size:11px;left:9px;padding:4px 7px}
-  #viewer.lesson #tag{top:9px}
-  #cameraLabel{bottom:9px}
   #quick p{margin-top:10px;font-size:16px}
   #quick .big{margin-top:16px;width:100%;min-height:52px;font-size:17px}
   #viewer{margin-top:20px}
   #screen{aspect-ratio:1.48}
-  #angle span,#tag{font-size:12px}#angle span{max-width:9.2em}
-  #angle b{font-size:clamp(18px,5.4vw,25px)}
+  #tag{font-size:12px}
   #transport{gap:7px;padding-block:9px 3px}
   #transport output{font-size:12px}
   #phases{gap:6px}
   #phases button{font-size:13px}
   #phases span{font-size:11px}
-  #caption{font-size:14px;margin-top:12px;min-height:6.25em}
   #extras{margin-top:14px;padding-top:5px}
   #extras a,#extras button{font-size:13px}
   #edit{display:flex;flex-direction:column;align-items:stretch;gap:0}
@@ -302,7 +284,6 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   #measures th,#measures td{padding:6px 0;font-size:13px}
 }
 @media(max-width:370px){
-  #angle span{font-size:11px}
   #phases button{font-size:12px}
   main:has(#quick:not([hidden])){padding-inline:12px}
   header small{font-size:11px}header h1{font-size:16px}
@@ -371,7 +352,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #loopControl[data-paused]::after{border:0;background:currentColor;width:11px;height:14px;clip-path:polygon(0 0,100% 50%,0 100%)}
 #loopControl:hover{text-decoration:underline;text-underline-offset:4px}
 #openingShot :focus-visible,#openingShot .pick:focus-within{outline:3px solid white;outline-offset:5px}
-#quick #welcome h2{
+#quick #lesson h2{
   max-width:35vw;font-size:clamp(30px,4.02vw,112px);line-height:1.02;
   font-weight:550;letter-spacing:-.028em;text-wrap:balance;
 }
@@ -414,10 +395,12 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #practice,#quick:has(#welcome:not([hidden])) :is(#extras,#viewer){
   width:min(1260px,100% - 2 * var(--gutter));margin-inline:auto;
 }
-#practice{padding-block:clamp(26px,6svh,72px) 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-#watchDemo{display:flex;align-items:center;margin:0;gap:.45em;color:white;font-size:clamp(28px,4vw,64px);letter-spacing:-.04em;text-decoration:none;min-height:44px;line-height:1.1}
+#practice{padding-block:clamp(26px,6svh,72px) 20px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#quick #practice h2{flex:1 1 auto;font-size:clamp(25px,7.9vw,52px)}
+#practice h2 span{color:var(--gold)}
+#watchDemo{display:flex;align-items:center;margin:0;gap:.45em;color:white;font-size:clamp(15px,1.4vw,22px);text-decoration:none;min-height:44px;line-height:1.1}
 #watchDemo::before{content:"";width:.39em;height:.49em;background:var(--gold);clip-path:polygon(0 0,100% 50%,0 100%)}
-#watchDemo span{color:#bed7ff;font-size:.5em;letter-spacing:0}
+#watchDemo span{color:#bed7ff;font-size:.85em;letter-spacing:0}
 #watchDemo:hover,#quick:has(#welcome:not([hidden])) #extras a:hover{text-decoration:underline;text-underline-offset:.15em}
 #pickHelp{margin:0;max-width:100%}
 #pickHelp[open]{width:100%}
@@ -426,37 +409,74 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #pickHelp a{display:inline-flex;min-height:44px;align-items:center}
 #quick:has(#welcome:not([hidden])) #viewer{margin-top:0;--text:white;--soft:#c6dbfa;--ball:var(--gold)}
 #viewer.lesson #shotCourt,#demo{border-radius:0}
-#viewer.lesson :is(#cameraLabel,#tag,#phases span),#quick:has(#welcome:not([hidden])) #extras span{display:none}
-#viewer.lesson #angle{color:white}
+#viewer.lesson #phases span,#quick:has(#welcome:not([hidden])) #extras span{display:none}
 #viewer.lesson #transport{gap:clamp(6px,1.6vw,30px);padding-block:18px}
 #viewer.lesson #delta{font:500 clamp(14px,1.5vw,24px) system-ui;font-variant-numeric:tabular-nums}
 #viewer.lesson #tempo{font-size:clamp(14px,1.35vw,22px);border:0}
 #viewer.lesson #phases button{font-size:clamp(14px,2vw,32px);font-weight:550;letter-spacing:-.025em;min-height:54px;border:0;padding:0;overflow-wrap:anywhere}
 #viewer.lesson #phases button[aria-pressed=true]{color:var(--gold)}
-#viewer.lesson #caption{display:block;min-height:0;margin:12px 0 0;color:#dceaff;font-size:clamp(17px,1.6vw,26px);text-align:center}
 #viewer.lesson #toggle:hover{background:#d6e5ff}
 #quick:has(#welcome:not([hidden])) #extras{padding-block:18px 36px;border-color:#ffffff50}
 #quick:has(#welcome:not([hidden])) #compareLink{width:auto}
 #quick:has(#welcome:not([hidden])) :is(#practice,#extras,#viewer) :focus-visible{outline-color:white}
-@media(min-width:801px){
-  #viewer.lesson #shotCourt{display:grid;grid-template-columns:1fr 1fr}
-  #viewer.lesson #camera{border:0}
-  #viewer.lesson #screen{aspect-ratio:540/248}
-  #viewer.lesson #shotCourt:has(#camera[hidden]){display:block}
+#viewer.lesson #shotCourt{
+  display:grid;grid-template-columns:37% 63%;height:clamp(218px,66vw,414px);
+  border:1px solid #8fbff76b;border-radius:14px 14px 0 0;background:#123e80;
+}
+#viewer.lesson #shotCourt:has(#camera[hidden]){grid-template-columns:100%;grid-template-rows:1fr auto}
+#viewer.lesson #traceStage{min-width:0;min-height:0}
+#viewer.lesson #screen{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+#camera{overflow:hidden;container-type:size;border-right:1px solid #a7cdff80;background:#194885}
+/* Only the court in the opening shot of the 720 × 1280 walkthrough. */
+#footage{
+  width:min(177cqw,94cqh);height:auto;position:absolute;top:53%;left:50%;
+  transform:translate(var(--pan,-50%),-48%);clip-path:inset(24% 0 23%);
+  mask-image:linear-gradient(transparent 24%,black 27% 75%,transparent 77%),linear-gradient(90deg,transparent,black 6% 94%,transparent);
+  mask-composite:intersect;
+}
+#viewer.lesson #tag,#cameraLabel{
+  position:absolute;inset:0 0 auto;padding:clamp(10px,2vw,23px);background:linear-gradient(#082658bb,transparent);
+  color:white;font:650 clamp(14px,1.5vw,22px)/1.2 system-ui;pointer-events:none;
+}
+#viewer.lesson #tag{color:var(--gold)}
+#bodyCues{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1vw,14px);
+  padding:clamp(8px,1.3vw,18px);border:1px solid #8fbff76b;border-top:0;border-radius:0 0 14px 14px;background:#092752;
+}
+#bodyCues button{
+  display:flex;align-items:center;gap:clamp(7px,1vw,14px);padding:clamp(10px,1.25vw,18px);
+  text-align:left;background:#12396f;border-color:#98c4ff78;line-height:1.25;
+  font-size:clamp(13px,1.15vw,17px);font-weight:500;overflow-wrap:anywhere;
+}
+#bodyCues button::before{content:"";width:.52em;height:.52em;border:2px solid var(--glass);border-radius:50%;flex:none}
+#bodyCues b{display:block;font-size:clamp(14px,1.45vw,22px);letter-spacing:-.02em;margin-top:3px}
+#bodyCues button:hover{border-color:white}
+#bodyCues button[aria-pressed=true]{background:var(--gold);color:#092752}
+#bodyCues button[aria-pressed=true]::before{background:currentColor;border-color:var(--gold);outline:1.5px solid}
+@media(max-width:900px){
+  #bodyCues{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #viewer.lesson #transport{padding-block:12px 4px}
+}
+@media(max-width:430px){
+  #bodyCues{grid-template-columns:1fr}
+  #bodyCues button{min-height:48px;padding:8px 10px}
+  #bodyCues span{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:center;flex:1}
+  #bodyCues b{margin:0;text-wrap:balance}
 }
 @media(max-width:760px),(max-aspect-ratio:1/1){
   #openingShot{
     min-height:max(660px,100svh);align-items:stretch;padding:clamp(75px,10.8svh,130px) var(--gutter) max(24px,4svh);
   }
   #lesson{display:flex;flex-direction:column}
-  #quick #welcome h2{max-width:100%;font-size:clamp(26px,min(10.4vw,5.6svh),86px);line-height:1.01}
+  #quick #lesson h2{max-width:100%;font-size:clamp(26px,min(10.4vw,5.6svh),86px);line-height:1.01}
   #quick #cost{margin-top:auto;max-width:31em;padding-top:max(20em,44svh);font-size:clamp(16px,2.2svh,24px)}
   #actions{margin-top:clamp(16px,2.65svh,30px);max-width:none}
   #quick #actions .big{width:100%;min-height:54px}
   #viewer.lesson #phases{grid-template-columns:.78fr 1fr 1.32fr}
-  #watchDemo{font-size:clamp(18px,5.9vw,32px)}
+  #watchDemo{font-size:15px}
   #watchDemo span{font-size:14px}
-  #practice{gap:6px}
+  #practice{gap:6px;padding-bottom:12px}
+  #quick #practice h2{flex-basis:100%}
   #soundLine canvas{height:clamp(36px,5.8svh,72px)}
   #needle{height:clamp(46px,7.5svh,86px)}
   #soundLine i{top:calc(-1 * clamp(24px,3.8svh,50px));width:8px;height:8px}
@@ -569,7 +589,8 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
       <span id="glassLabel" aria-hidden="true">Next time<strong>Take it off the glass.</strong></span>
     </div>
     <div id="practice">
-      <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">Watch demo <span>19 s</span></a>
+      <h2>See your whole swing<span>.</span></h2>
+      <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">Full video <span>19 s</span></a>
       <details id="pickHelp">
         <summary>Video won't open?</summary>
         <p>On iPhone, tap Share in Photos, then Save to Files. Open this page in Safari and choose the saved file.</p>
@@ -638,20 +659,21 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   </div>
   <figure id="viewer">
     <div id="shotCourt">
-      <div id="traceStage">
-        <canvas id="screen" width="1100" height="800" role="img" aria-label="Animated trace of a padel shot. The right foot steps back beyond the service line."></canvas>
-        <span id="tag">Swing trace</span>
-        <div id="angle" aria-hidden="true"><span>After the hit</span><b>Steps back</b></div>
-      </div>
       <div id="camera">
-        <video id="footage" aria-label="Court footage of the right shoe stepping back from the service line" muted playsinline preload="none" src="footwork.mp4"></video>
-        <svg id="footGuide" viewBox="0 0 540 248" aria-hidden="true" hidden>
-          <ellipse cx="292" cy="103" rx="47" ry="27" fill="#ffdc8018" stroke="#ffdc80" stroke-width="4"/>
-          <path d="M279 130L249 201" fill="none" stroke="#ffdc80" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 10" pathLength="80"/>
-        </svg>
-        <span id="cameraLabel">Court camera</span>
+        <video id="footage" aria-label="Demo swing in slow motion" muted playsinline preload="none" src="demo.mp4"></video>
+        <span id="cameraLabel">Demo</span>
       </div>
-      <span id="cameraMessage" hidden>Camera clip unavailable.</span>
+      <div id="traceStage">
+        <canvas id="screen" width="1100" height="800" role="img" aria-label="Full swing with the racket arm, shoulders, hips, knees and feet marked."></canvas>
+        <span id="tag">At contact</span>
+      </div>
+      <span id="cameraMessage" hidden>Video unavailable. Play the swing trace instead.</span>
+    </div>
+    <div id="bodyCues" role="group" aria-label="Jump to a body position">
+      <button data-cue="arm" aria-pressed="true"><span>Racket arm<b></b></span></button>
+      <button data-cue="shoulders" aria-pressed="false"><span>Shoulders<b>Wrist about level</b></span></button>
+      <button data-cue="legs" aria-pressed="false"><span>Hips and knees<b></b></span></button>
+      <button data-cue="feet" aria-pressed="false"><span>Feet<b>Right foot stepped back</b></span></button>
     </div>
     <div id="transport">
       <button id="toggle" aria-label="Play example"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 1L16 9 3 17Z"/></svg></button>
@@ -664,7 +686,6 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
       <button data-phase="0"><canvas width="340" height="240" aria-hidden="true"></canvas>Contact<span>0.00 s</span></button>
       <button data-phase="350"><canvas width="340" height="240" aria-hidden="true"></canvas>Follow-through<span>+0.35 s</span></button>
     </div>
-    <figcaption id="caption" aria-live="polite" aria-atomic="true"></figcaption>
   </figure>
   <p id="copyNote" class="copyNote"></p>
   <p id="quickError" role="alert"></p>
@@ -715,10 +736,10 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 </main>
 <dialog id="demo" aria-labelledby="demoTitle" aria-describedby="demoSummary">
   <div class="line">
-    <h2 id="demoTitle">Watch my right foot</h2>
+    <h2 id="demoTitle">See your whole swing.</h2>
     <button id="closeDemo" type="button" autofocus>Close</button>
   </div>
-  <p id="demoSummary" hidden>The swing trace and court camera show the same shot. A gold ring marks my right shoe at contact. A third of a second later I step back. Tap the three frames in the example to check the movement yourself.</p>
+  <p id="demoSummary" hidden>The right knee bends into the shot. At contact, the wrist sits near shoulder height. The right foot then steps back.</p>
   <video id="demoFilm" aria-label="Padel Replay demo" controls playsinline preload="none"></video>
   <p id="demoError" role="alert" hidden>Can't play the demo here. <a href="demo.mp4">Open the video</a> or close this window to try the example.</p>
 </dialog>
@@ -784,12 +805,15 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 'use strict';
 /* core:start */
 const clamp=(n,min,max)=>Math.max(min, Math.min(n,max));
-// This silent crop stores 43 real frames sampled at 60 Hz, encoded at 15 fps.
-// Use the middle of a stored frame when seeking to avoid boundary rounding.
-const courtFrame=ms=>clamp(Math.round(ms*.06)+21,0,42);
-const courtTime=ms=>(courtFrame(ms)+.5)/15;
-const courtMs=seconds=>Math.round((clamp(Math.floor(seconds*15+.0001),0,42)-21)*1000/60);
-// The contact phase includes the approach and release. The ring appears at zero.
+// Opening cut of demo.mp4, 30 fps. Frame 32 starts the contact hold.
+// The printed clock runs from -500 to 0 in 32 frames, then 0 to +450 in 33.
+const courtFrame=ms=>Math.round(ms<=0?32+clamp(ms,-350,0)*32/500:45+clamp(ms,0,350)*33/450);
+const courtTime=ms=>(courtFrame(ms)+.5)/30;
+function courtMs(seconds){
+  const f=Math.floor(seconds*30+.0001);
+  return clamp(Math.round(f<32?(f-32)*500/32:f<=45?0:(f-45)*450/33),-350,350);
+}
+// The contact phase includes the approach and release.
 const lessonPhase=ms=>ms < -150 ? -350 : ms > 150 ? 350 : 0;
 function lobTip(step){
   if(step==='back')return "That step can delay your return to the net. Turn as the lob goes up. If you're still retreating at the service line, try letting it bounce and playing the rebound.";
@@ -2906,146 +2930,89 @@ function sampleTrace(ms){
 }
 function prepareCourt(){
   const w=Math.round(800*screen.clientWidth/Math.max(1,screen.clientHeight));
-  if(w<300||w>3000||background.width===w&&screen.width===w)return;
+  if(w<300||w>3000||background.width===w&&screen.width===w&&screen.height===800)return;
   background.width=screen.width=w;background.height=screen.height=800;
   const c=background.getContext('2d',{willReadFrequently:true});
-  const light=c.createRadialGradient(w*.6,460,48,w*.45,275,w*.75);
-  light.addColorStop(0,'#2264c0');light.addColorStop(.72,'#164591');light.addColorStop(1,'#102f67');
+  const light=c.createRadialGradient(w*.55,450,50,w*.5,385,Math.max(w*.78,610));
+  light.addColorStop(0,'#276cc8');light.addColorStop(.72,'#134692');light.addColorStop(1,'#0a2c63');
   c.fillStyle=light;c.fillRect(0,0,w,800);
-  c.save();courtSpace(c);
-  const stripe='#ebf3ffca';
-  line(c,[-300,288],[520,280],stripe,4);
-  line(c,[204,-20],[212,299],stripe,4);
-  // Back edge of the net in the reference crop.
-  c.fillStyle='#091a3475';c.fillRect(-300,-20,900,58);
-  for(let x=-300;x<600;x+=4)line(c,[x,-18],[x+3,38],'#0418338a',.6);
-  for(let y=-10;y<=38;y+=4)line(c,[-300,y],[600,y],'#0418338a',.6);
-  line(c,[-300,38],[600,38],'#03162e99',1.7);
-  c.restore();
+  line(c,[0,700],[w,665],'#dcedff70',5);
+  line(c,[w*.87,0],[w*.89,736],'#dcedff55',5);
   const pixels=c.getImageData(0,0,w,800),data=pixels.data;
   let seed=329;
   for(let i=0;i<data.length;i+=4){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-    const n=(seed>>>27)-15;
+    const n=((seed>>>27)-15)*.63;
     data[i]+=n;data[i+1]+=n;data[i+2]+=n;
   }
   c.putImageData(pixels,0,0);
 }
-function courtSpace(c){
-  c.translate(screen.width*.60,0);c.scale(2.25,2.25);c.translate(-118,-18);
-}
-const player=tracedPlayer(ctx);
-function tracedPlayer(ctx){
-function poly(points,fill){
-  ctx.fillStyle=fill;ctx.beginPath();
-  for(const p of points)ctx.lineTo(...p);
-  ctx.closePath();ctx.fill();
-}
-function ellipse(x,y,rx,ry,angle,fill){
-  ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,angle,0,2*Math.PI);ctx.fill();
-}
-function mid(a,b,u=.5){return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
-function limb(a,b,r,s,color){
-  const theta=Math.atan2(b[1]-a[1],b[0]-a[0]);
-  const side=(p,w)=>[p[0]-Math.sin(theta)*w,p[1]+Math.cos(theta)*w];
-  poly([side(a,r),side(b,s),side(b,-s),side(a,-r)],color);
-  circle(ctx,...a,r,color);circle(ctx,...b,s,color);
-}
-function player(p,ms){
-  const {ls,le,lw,rs,re,rw,lh,lk,la,rh,rk,ra,head,racket,ball}=p;
-  const far='#90b5e6',near='#bddaf9',shorts='#11264c';
-  const shoulder=mid(ls,rs),hip=mid(lh,rh);
-  for(const [ankle,knee,h,back] of [[la,lk,lh,true],[ra,rk,rh,false]]){
-    const direction=back&&ms>=250?-1:1;
-    const [x,y]=ankle;
-    ellipse(x+direction*4,y+10,19,5,0,'#041f4e70');
-    limb(h,knee,10,6.5,back?far:near);
-    limb(knee,ankle,6,3.8,back?far:near);
-    limb(mid(knee,ankle,.7),ankle,5,4,white);
-    const toe=[x+direction*14,y+6];
-    line(ctx,[x-2*direction,y+6],[toe[0],toe[1]+2],navy,9);
-    line(ctx,[x-2*direction,y+3],toe,white,9);
-    line(ctx,[x+4*direction,y+2],[x+7*direction,y+5],back?far:'#5498eb',2);
-    limb(h,mid(h,knee,.65),13,10,back?navy:shorts);
-  }
-  function arm(a,b,d,color){
-    limb(a,b,7,5,color);limb(b,d,5.6,3.3,color);
-    limb(a,mid(a,b,.45),9,8,white);
-    ellipse(...d,4.6,4,.2,color);
-  }
-  function bat(){
-    if(!racket)return;
-    const angle=Math.atan2(racket[1]-rw[1],racket[0]-rw[0]);
-    const breadth=racketBreadth(ms);
-    line(ctx,rw,racket,navy,4.5);line(ctx,rw,mid(rw,racket,.29),white,3.4);
-    ctx.save();ctx.translate(...racket);ctx.rotate(angle);
-    ellipse(0,0,15,breadth+1,0,'#d3ecff');ellipse(0,0,14,breadth,0,navy);
-    for(let i=-8;i<=8;i+=4)for(let j=-1;j<=1;j++)circle(ctx,i,j*breadth*.48,1,'#83a9df');
-    ctx.restore();
-  }
-  arm(ls,le,lw,far);
-  if(ms>190){arm(rs,re,rw,near);bat()}
-  limb(hip,mid(hip,shoulder,.2),16,16,shorts);
-  limb(mid(hip,shoulder,.21),shoulder,16,19,white);
-  limb(ls,rs,9,10,white);
-  const seam=mid(hip,shoulder,.2);
-  line(ctx,[seam[0]-10,seam[1]-3],[seam[0]+8,seam[1]-5],'#d2e2f7',2);
-  limb(shoulder,head,7,7,far);
-  ellipse(...head,11,12.7,.32,'#7da7db');
-  ellipse(head[0]-.7,head[1]-2,10.4,11,.32,near);
-  if(ms<=190){bat();arm(rs,re,rw,near)}
-  if(ball){
-    circle(ctx,...ball,5,'#16305855');
-    circle(ctx,...ball,4.3,'#faff65');circle(ctx,ball[0]-.9,ball[1]-1.6,1.4,'#fff');
-  }
-}
-return player;
-}
-function markJoint(a,b,c){
-  for(const [start,end] of [[a,b],[b,c]]){
-    line(ctx,start,end,navy,3.5);line(ctx,start,end,amber,2);
-  }
-  for(const p of [a,b,c]){
-    circle(ctx,...p,4,navy);circle(ctx,...p,2.7,amber);
-  }
-}
-function drawDemo(ms,thumbnail=false){
-  const j=sampleTrace(ms);
-  ctx.drawImage(background,0,0);
-  ctx.save();courtSpace(ctx);
-  // The path ends at the last visible racket hand. It never tracks the ball.
-  const last=Math.min(ms,150),first=Math.max(-500,ms-350);
-  for(let t=first;t<last;t+=10){
-    ctx.globalAlpha=.2+.8*(t-first)/350;
-    line(ctx,sampleTrace(t).rw,sampleTrace(Math.min(t+10,last)).rw,amber,2.5);
-  }
-  ctx.globalAlpha=1;
-  player(j,ms);
-  const hitPose=sampleTrace(0);
-  const phase=lessonPhase(ms);
-  if(phase<0){
-    markJoint(j.rh,j.rk,j.ra);
-  }else if(phase===0){
-    markJoint(j.rs,j.re,j.rw);
-    if(ms===0){
-      ctx.setLineDash([4,3]);line(ctx,[j.rs[0]-48,j.rs[1]],[j.rw[0]+21,j.rs[1]],white,1.6);ctx.setLineDash([]);
-      circle(ctx,...j.ra,6,amber,false);
+const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x,0,1));
+const player=swingArtist(ctx),hitPose=sampleTrace(0);
+const elbow=readableAngle(hitPose,'r','sew'),knee=readableAngle(hitPose,'r','hka');
+const cues=[...document.querySelectorAll('[data-cue]')];
+let focusPart='arm';
+$('[data-cue="arm"] b').textContent='Elbow at '+elbow+'°';
+$('[data-cue="legs"] b').textContent='Knee at '+knee+'°';
+function poseMarks(c,j,part,faint=false){
+  const mint='#9dffef',gold='#ffda62',ink='#092752';
+  const paths={shoulders:['ls','rs'],legs:['rs','rh','rk'],feet:['rk','ra'],arm:['rs','re','rw']};
+  // Keep the near-side chain readable where the other leg crosses behind it.
+  for(const [key,path] of Object.entries(paths)){
+    const color=key===part?gold:mint;
+    for(let i=1;i<path.length;i++){
+      const a=j[path[i-1]],b=j[path[i]];
+      line(c,a,b,ink,faint?1.7:3);line(c,a,b,color,faint ? .75 : 1.5);
     }
-  }else{
-    const origin=hitPose.ra;
-    ctx.setLineDash([3,3]);line(ctx,origin,j.ra,amber,2);ctx.setLineDash([]);
-    circle(ctx,...origin,6,amber,false);circle(ctx,...j.ra,4,amber);
+  }
+  for(const key of ['ls','rs','re','rw','rh','rk','ra']){
+    const active=part&&paths[part].includes(key);
+    circle(c,...j[key],faint?2.1:3.8,ink);
+    circle(c,...j[key],faint?1.1:2.45,active?gold:mint);
+    if(!faint)circle(c,...j[key],1.05,ink);
+  }
+  if(!part)return;
+  const point=j[{arm:'re',shoulders:'rs',legs:'rk',feet:'ra'}[part]];
+  c.beginPath();c.arc(...point,10,0,2*Math.PI);c.strokeStyle=gold;c.lineWidth=1.6;c.stroke();
+  if(part==='shoulders'){
+    c.setLineDash([3,3]);line(c,[j.rs[0]+6,j.rs[1]],[j.rw[0]+8,j.rs[1]],gold,1.3);c.setLineDash([]);
+    circle(c,...j.rw,2.5,gold);
+  }
+  if(part==='feet'){
+    c.setLineDash([3,3]);line(c,hitPose.ra,j.ra,gold,1.6);c.setLineDash([]);
+    circle(c,...hitPose.ra,4,gold,false);
+  }
+}
+function drawDemo(t){
+  const j=sampleTrace(t),w=screen.width;
+  ctx.drawImage(background,0,0);
+  // Center the moving player and leave the right edge for the two readings.
+  const u=Math.min(3.68,w/187),x=132-clamp(t,-350,0)*.012-clamp(t,0,350)*.097;
+  const y=225+clamp(t,-350,0)*.063+clamp(t,0,350)*.14;
+  ctx.save();ctx.translate(w*.46-x*u,442-y*u);ctx.scale(u,u);
+  player(t,true);
+  poseMarks(ctx,j,focusPart);
+  if(t===0){
+    const labelSize=14*800/Math.max(1,screen.clientHeight);
+    for(const [a,joint,b,value,dy,part] of [[j.rs,j.re,j.rw,elbow,17,'arm'],[j.rh,j.rk,j.ra,knee,4,'legs']]){
+      const color=focusPart===part?'#ffda62':white;
+      const [x,y]=joint;
+      const angle=p=>Math.atan2(p[1]-y,p[0]-x);
+      const start=angle(a),end=angle(b);
+      ctx.beginPath();ctx.arc(x,y,7,start,end,Math.sin(end-start)<0);
+      ctx.lineWidth=1.4;ctx.strokeStyle=color;ctx.stroke();
+      line(ctx,[x+5,y+3],[x+16,y+dy],color,1);
+      line(ctx,[x+16,y+dy],[x+23,y+dy],color,1);
+      ctx.font='700 '+Math.max(12,labelSize/u)+'px system-ui';
+      ctx.fillStyle=color;ctx.textBaseline='middle';ctx.fillText(value+'°',x+27,y+dy);
+    }
   }
   ctx.restore();
-  if(thumbnail)return;
-  const labels=phase<0?['Before the hit','Watch the shoe']:
-    phase===0?['Contact','Past the line']:['After the hit','Steps back'];
-  if($('#angle b').textContent!==labels[1]||$('#angle span').textContent!==labels[0]){
-    $('#angle span').textContent=labels[0];$('#angle b').textContent=labels[1];
-  }
+  const label=t===0?'At contact':t<0?'Setup':'Follow-through';
+  if($('#tag').textContent!==label)$('#tag').textContent=label;
 }
-
-const camera=$('#camera'),footage=$('#footage'),footGuide=$('#footGuide');
+const camera=$('#camera'),footage=$('#footage');
 // Delay the initial seek too. It can override preload="none" on mobile.
 let cameraLoaded=false;
 function loadCamera(){
@@ -3053,7 +3020,7 @@ function loadCamera(){
   cameraLoaded=true;
   // WebKit can discard a seek made before the metadata arrives.
   footage.addEventListener('loadedmetadata',()=>{
-    if(stage==='example'&&!replayFrame)footage.currentTime=courtTime(ms);
+    if(stage==='example')footage.currentTime=courtTime(ms);
   },{once:true});
   footage.preload='auto';
   footage.load();
@@ -3082,22 +3049,18 @@ function fillFrames(demo){
     const missing=!demo&&!sample;
     button.disabled=missing;
     button.querySelector('span').textContent=missing?'No frame':(t<0?'−':t>0?'+':'')+(Math.abs(t)/1000).toFixed(2)+' s';
-    if(missing)continue;
-    if(demo){
-      drawDemo(t,true);
-      // Keep the service line fixed, so the step back is visible across frames.
-      c.drawImage(screen,screen.width*.60-425,200,850,600,0,0,thumb.width,thumb.height);
-    }else{
-      c.drawImage(sample.canvas,(thumb.width-thumb.height)/2,0,thumb.height,thumb.height);
-    }
+    if(sample)c.drawImage(sample.canvas,(thumb.width-thumb.height)/2,0,thumb.height,thumb.height);
   }
 }
-function explainExample(t){
-  const phase=lessonPhase(t);
-  const cue=t===null?'Watch the right foot.':
-    phase<0?'Find the service line.':phase===0?'Check the right heel.':'Follow the next step.';
-  if($('#caption').textContent!==cue)$('#caption').textContent=cue;
+function selectCue(part){
+  focusPart=part;
+  for(const button of cues)button.setAttribute('aria-pressed',String(button.dataset.cue===part));
 }
+for(const button of cues)button.onclick=()=>{
+  pause();loadCamera();
+  selectCue(button.dataset.cue);
+  changeTime(focusPart==='feet'?350:0);
+};
 function warn(text){
   const error=$('#quickError');
   if(stage==='example'&&text)picker.closest('label').after(error);
@@ -3114,7 +3077,7 @@ function setStage(next){
   edit.hidden=example||review;viewer.hidden=!edit.hidden;
   $('#trim').hidden=!trim;$('#framing').hidden=trim||busy;$('#download').hidden=trim||busy;
   $('#removeClip').hidden=example;$('#moreTools').hidden=busy;
-  $('#angle').hidden=!example;$('#caption').hidden=!example;
+  $('#bodyCues').hidden=!example;
   viewer.classList.toggle('lesson',example);
   camera.hidden=!example||!!footage.error;
   $('#cameraMessage').hidden=!example||!footage.error;
@@ -3145,10 +3108,7 @@ function pause(){
   // The current sample may already be painted. Restore its paused cue even
   // when no seek occurs (a tap on the active thumbnail or the scrubber).
   if(wasPlaying&&stage==='review'&&samples[active])showResult(active);
-  if(wasPlaying&&stage==='example'){
-    updatePhases(ms);
-    explainExample(ms);
-  }
+  if(wasPlaying&&stage==='example')updatePhases(ms);
   cancelAnimationFrame(editFrame);editFrame=0;$('#watch').textContent='Play';
 }
 function changeTime(value,force=false){
@@ -3159,9 +3119,9 @@ function changeTime(value,force=false){
     active=i;t=samples[i].t;
     showResult(i);
   }else if(stage==='example'){
-    if(cameraLoaded&&!camera.hidden&&!replayFrame)footage.currentTime=courtTime(t);
-    footGuide.toggleAttribute('hidden',t<0);
-    footGuide.querySelector('path').style.opacity=clamp((t-155)/135,0,1);
+    if(cameraLoaded&&footage.readyState>=1&&!camera.hidden&&!replayFrame)footage.currentTime=courtTime(t);
+    // Follow the player's step so both shoes and the racket stay inside the phone crop.
+    footage.style.setProperty('--pan',(-50+clamp(t/350,0,1)*17)+'%');
     drawDemo(t);
   }
   else return;
@@ -3180,37 +3140,36 @@ function updatePhases(t){
     if(b.getAttribute('aria-pressed')!==String(selected))b.setAttribute('aria-pressed',String(selected));
   }
 }
-// Use the decoded camera clock, including buffering, as the trace clock.
+// Follow the decoded frames, including the real freeze in the opening cut.
+function cameraRate(){
+  const frames=ms<=0?32/.5:33/.45;
+  footage.playbackRate=frames/30*Number($('#tempo').value);
+}
 function playCamera(){
   loadCamera();
-  if(ms>=350)changeTime(-350);
-  let holdUntil=0;
-  function start(){
-    footage.playbackRate=4*Number($('#tempo').value);
-    footage.play().catch(error=>{
-      if(error.name==='AbortError'||stage!=='example'||!replayFrame)return;
-      pause();
-      // A browser can require a tap even for a muted, silent video.
-      // Leave the marked landing visible with the same cue as reduced motion.
-      if(error.name==='NotAllowedError'){changeTime(350);explainExample(null)}
-    });
-  }
-  function tick(now){
-    if(footage.ended){
-      if(!holdUntil){changeTime(350);holdUntil=now+1300}
-      if(now>=holdUntil){
-        holdUntil=0;footage.currentTime=0;changeTime(-350);start();
+  cameraRate();
+  function tick(){
+    if(!footage.seeking&&footage.readyState>=2){
+      if(footage.currentTime>=courtTime(350)){
+        pause();selectCue('feet');changeTime(350);return;
       }
-    }else if(!footage.seeking){
       const t=courtMs(footage.currentTime);
-      if(ms!==t)changeTime(t);
+      if(t!==ms){
+        const crossed=ms<=0&&t>0;
+        changeTime(t);
+        if(crossed)cameraRate();
+      }
     }
     replayFrame=requestAnimationFrame(tick);
   }
-  pressed(true);replayFrame=requestAnimationFrame(tick);start();
+  pressed(true);replayFrame=requestAnimationFrame(tick);
+  footage.play().catch(error=>{
+    if(error.name==='AbortError'||stage!=='example'||!replayFrame)return;
+    pause();selectCue('arm');changeTime(0);
+  });
 }
 $('#tempo').onchange=()=>{
-  if(stage==='example'&&replayFrame&&!camera.hidden)footage.playbackRate=4*Number($('#tempo').value);
+  if(stage==='example'&&replayFrame&&!camera.hidden)cameraRate();
 };
 footage.onerror=()=>{
   if(stage!=='example')return;
@@ -3219,7 +3178,11 @@ footage.onerror=()=>{
 function replay(){
   if(replayFrame){pause();return}
   if(stage==='example'){
-    explainExample(null);
+    // Start a full swing from a cue. Resume a paused contact hold in place.
+    const restart=ms===0&&focusPart!==null;
+    selectCue(null);
+    if(restart||ms>=350)changeTime(-350);
+    else drawDemo(ms);
     if(!camera.hidden){playCamera();return}
   }
   if(ms>=+scrub.max)changeTime(+scrub.min);
@@ -3229,8 +3192,9 @@ function replay(){
     cursor+=Math.min(100,now-then)*speed;then=now;
     if(cursor>+scrub.max){
       if(ms!==+scrub.max)changeTime(+scrub.max);
-      if(stage!=='example'){pause();return}
-      if(cursor>=+scrub.max+speed*700)cursor=+scrub.min;
+      pause();
+      if(stage==='example'){selectCue('feet');drawDemo(ms)}
+      return;
     }else changeTime(cursor);
     replayFrame=requestAnimationFrame(tick);
   }
@@ -3244,22 +3208,25 @@ function setupViewer(){
   scrub.min=demo?-350:samples[0].t;scrub.max=demo?350:samples.at(-1).t;
   scrub.step=demo?1:50;
   fillFrames(demo);
-  if(demo)explainExample(null);
+  if(demo)selectCue('arm');
   $('#tempo').value=demo?'.125':'.25';
   $('#tag').textContent=demo?'Swing trace':'Your shot';
-  active=-1;pressed(false);changeTime(demo?350:0,true);
+  active=-1;pressed(false);changeTime(0,true);
 }
 toggle.onclick=replay;
 for(const button of phases)button.onclick=()=>{
-  pause();changeTime(+button.dataset.phase);
-  if(stage==='example')explainExample(ms);
+  pause();
+  const t=+button.dataset.phase;
+  if(stage==='example')selectCue(t===0?'arm':t>0?'feet':null);
+  changeTime(t);
 };
 scrub.oninput=()=>{
-  pause();changeTime(+scrub.value);
-  if(stage==='example')explainExample(ms);
+  pause();
+  if(stage==='example')selectCue(null);
+  changeTime(+scrub.value);
 };
 scrub.onpointerdown=pause;
-reduced.onchange=()=>{if(reduced.matches&&stage==='example'){pause();changeTime(0);explainExample(0)}};
+reduced.onchange=()=>{if(reduced.matches&&stage==='example'){pause();selectCue('arm');changeTime(0)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 new ResizeObserver(()=>{
   if(stage==='example'&&!$('#quick').hidden){prepareCourt();drawDemo(ms)}
@@ -3582,41 +3549,9 @@ new IntersectionObserver(([entry],observer)=>{
   loadCamera();
   if(cameraLoaded)observer.disconnect();
 },{threshold:.01}).observe(camera);
-// The home reel is independent of the editor and its camera clock.
-function homeReel(){
-  // Polling matches in a Chromium animation frame can swallow the change event.
-  let reduceMotion=reduced.matches;
-  // Use the hand-corrected trace and the measured soundtrack from the example.
-  // Excerpt timing comes from the timecode burnt into demo.mp4.
-  // Stereo mean, 48 kHz PCM, 10 ms RMS bins, square-root display scale.
-  // Each [time, check] pair comes from hitDetector().finish().
-  const shot={
-    contact:4.7,cut:2.6,
-    setup:-500,
-    pose(t){
-      if(t<1.5)return Math.min(0,this.setup*(1-t/this.marks[0][0]));
-      if(t<this.cut)return (t-1.5)*409;
-      return (t-this.contact)*1000/6;
-    },
-    marks:[[1.068,true],[4.7,false]],
-    wave:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,10,16,23,28,36,36,46,52,53,58,58,62,59,66,69,64,71,70,74,68,71,63,58,56,60,85,106,108,209,241,192,213,143,142,171,160,139,116,149,150,143,105,95,95,80,78,71,65,55,52,49,39,36,32,22,18,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,8,14,23,31,38,47,51,59,59,69,71,76,84,86,93,95,81,88,91,91,91,90,91,83,76,72,70,58,58,47,39,32,33,153,135,111,96,81,69,58,49,41,34,29,24,20,17,15,12,10,9,7,6,5,4,4,3,3,2,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,12,18,24,36,41,51,50,57,66,68,70,84,83,82,86,89,76,85,90,96,85,80,79,68,72,94,112,125,144,255,221,246,169,148,186,187,152,133,143,179,151,141,106,105,96,80,85,76,62,60,56,44,41,37,26,22,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,139,144,120,102,86,71,60,52,43,36,30,26,22,18,15,13,11,9,8,6,5,5,4,3,3,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,11,18,25,31,40,47,51,55,57,66,61,74,69,68,73,77,79,79,73,80,78,74,71,67,62,53,54,56,41]
-  };
-  const hero=$('#openingShot'),control=$('#loopControl'),court=$('#courtFilm .swing'),c=court.getContext('2d');
-  const strip=$('#soundLine'),wave=$('#soundLine canvas'),needle=$('#needle'),spike=$('#spike');
-  const ring=$('#contactRing'),halves=ring.querySelectorAll('i'),label=ring.querySelector('span');
-  const glass=$('#backGlass'),route=$('#glassRoute'),flight=$('#flight'),ghost=$('#ghostBall');
-  const floorMark=$('#floorMark'),glassMark=$('#glassMark'),second=$('#secondContact'),glassLabel=$('#glassLabel');
-  const duration=shot.wave.length/100,at=shot.contact/duration;
-  const dots=shot.marks.map(([t,check])=>{
-    const dot=document.createElement('i');
-    dot.classList.toggle('check',check);dot.style.left=100*t/duration+'%';
-    strip.append(dot);return {t,dot};
-  });
-  // Draw just the opening illustration. The analysis and example keep
-  // their original renderer. Coordinates use the same traced joints.
+// Both illustrations share the same player. Never draw demo marks on a user's frame.
+function swingArtist(c){
   const ink='#092752',ice='#e9f6ff',gold='#ffda62';
-  const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
-  const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x,0,1));
   function shape(fill,...points){
     c.beginPath();
     for(const point of points)c.lineTo(...point);
@@ -3638,7 +3573,7 @@ function homeReel(){
     const stop=Math.min(ms,150),length=54;
     let prev;
     for(let t=stop-length;t<=stop;t+=6){
-      if(t<shot.setup)continue;
+      if(t<trace[0][0]/.06)continue;
       const point=sampleTrace(t).racket;
       if(point&&prev){
         const k=(t-stop+length)/length;
@@ -3700,9 +3635,9 @@ function homeReel(){
       line(c,[5,-r*.8],[11,-r*.5],ice,.7);
     });
   }
-  function drawTrace(ms,freeze){
+  return function drawTrace(ms,freeze,ballFloor=0,hero=false){
     const {ls,le,lw,rs,re,rw,lh,lk,la,rh,rk,ra,head,racket,ball}=sampleTrace(ms);
-    c.clearRect(0,0,250,380);
+
     const shoulder=lerp(ls,rs,.5),hip=lerp(lh,rh,.5);
     if(!freeze)trail(ms);
     leg(lh,lk,la,true,ms>=250);leg(rh,rk,ra,false,false);
@@ -3742,6 +3677,11 @@ function homeReel(){
         circle(c,...joint,2.1,ink);circle(c,...joint,1.12,ice);
       }
     }
+    if(freeze&&hero){
+      c.save();c.globalAlpha=.56;
+      poseMarks(c,{ls,rs,re,rw,rh,rk,ra},null,true);
+      c.restore();
+    }
     if(ball){
       const [x,y]=ball;
       c.globalAlpha=ease((y-ballFloor)/15);
@@ -3750,8 +3690,39 @@ function homeReel(){
       circle(c,x,y,4.5,light);
       c.beginPath();c.arc(x+4,y-2,4.6,1.8,3.58);c.strokeStyle=ice;c.lineWidth=.5;c.stroke();c.globalAlpha=1;
     }
-  }
-
+  };
+}
+// The home reel is independent of the editor and its camera clock.
+function homeReel(){
+  // Polling matches in a Chromium animation frame can swallow the change event.
+  let reduceMotion=reduced.matches;
+  // Use the hand-corrected trace and the measured soundtrack from the example.
+  // Excerpt timing comes from the timecode burnt into demo.mp4.
+  // Stereo mean, 48 kHz PCM, 10 ms RMS bins, square-root display scale.
+  // Each [time, check] pair comes from hitDetector().finish().
+  const shot={
+    contact:4.7,cut:2.6,
+    setup:-500,
+    pose(t){
+      if(t<1.5)return Math.min(0,this.setup*(1-t/this.marks[0][0]));
+      if(t<this.cut)return (t-1.5)*409;
+      return (t-this.contact)*1000/6;
+    },
+    marks:[[1.068,true],[4.7,false]],
+    wave:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,10,16,23,28,36,36,46,52,53,58,58,62,59,66,69,64,71,70,74,68,71,63,58,56,60,85,106,108,209,241,192,213,143,142,171,160,139,116,149,150,143,105,95,95,80,78,71,65,55,52,49,39,36,32,22,18,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,8,14,23,31,38,47,51,59,59,69,71,76,84,86,93,95,81,88,91,91,91,90,91,83,76,72,70,58,58,47,39,32,33,153,135,111,96,81,69,58,49,41,34,29,24,20,17,15,12,10,9,7,6,5,4,4,3,3,2,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,12,18,24,36,41,51,50,57,66,68,70,84,83,82,86,89,76,85,90,96,85,80,79,68,72,94,112,125,144,255,221,246,169,148,186,187,152,133,143,179,151,141,106,105,96,80,85,76,62,60,56,44,41,37,26,22,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,139,144,120,102,86,71,60,52,43,36,30,26,22,18,15,13,11,9,8,6,5,5,4,3,3,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,11,18,25,31,40,47,51,55,57,66,61,74,69,68,73,77,79,79,73,80,78,74,71,67,62,53,54,56,41]
+  };
+  const hero=$('#openingShot'),control=$('#loopControl'),court=$('#courtFilm .swing'),c=court.getContext('2d');
+  const strip=$('#soundLine'),wave=$('#soundLine canvas'),needle=$('#needle'),spike=$('#spike');
+  const ring=$('#contactRing'),halves=ring.querySelectorAll('i'),label=ring.querySelector('span');
+  const glass=$('#backGlass'),route=$('#glassRoute'),flight=$('#flight'),ghost=$('#ghostBall');
+  const floorMark=$('#floorMark'),glassMark=$('#glassMark'),second=$('#secondContact'),glassLabel=$('#glassLabel');
+  const duration=shot.wave.length/100,at=shot.contact/duration;
+  const dots=shot.marks.map(([t,check])=>{
+    const dot=document.createElement('i');
+    dot.classList.toggle('check',check);dot.style.left=100*t/duration+'%';
+    strip.append(dot);return {t,dot};
+  });
+  const drawTrace=swingArtist(c);
   const cut=shot.cut/.5,contact=cut+(shot.contact-shot.cut)/.25,cycle=contact+12.8;
   // Illustrated alternative in trace units relative to the ring. Follow the lob
   // to the floor, up to the rear pane and back out to a lower strike.
@@ -3839,7 +3810,10 @@ function homeReel(){
     const ms=shot.pose(t);
     if(hold>8.5&&frame===ms&&glassLabel.style.opacity==='1')return;
     glassOption(hold);
-    if(frame!==ms){drawTrace(ms,seconds>=contact);frame=ms}
+    if(frame!==ms){
+      c.clearRect(0,0,250,380);
+      drawTrace(ms,seconds>=contact,ballFloor,true);frame=ms;
+    }
     // A single pose per frame, with hard cuts at the replay and loop seams.
     const push=ease((seconds-cut)/(contact-cut));
     if(previousPush!==push){
