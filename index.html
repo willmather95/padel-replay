@@ -179,17 +179,34 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 .hitRail{position:relative;flex:1;min-width:0}
 .hitRail input{display:block}
 .hitRail canvas{position:absolute;bottom:2px;left:8px;width:calc(100% - 16px);height:9px;aspect-ratio:auto;object-fit:fill;pointer-events:none}
-.match{order:1;margin:8px 0;font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.match{
+  container-type:inline-size;order:1;margin:8px 0;padding:10px;background:#0a2c63;color:#c6dbfa;
+  --text:white;--surface:#113d82;--line:#5c89ca;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.match strong{letter-spacing:-.025em;font-size:16px;font-weight:600}
+.hitControls .match button{font-size:14px;border-radius:4px}
+.match .zoomMatch{color:#0f2951;background:white;border:0}
+.match button:focus-visible,.match canvas:focus-visible{outline-color:white}
 .matchTop,.matchScale{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .match strong,.rallyDetail{color:var(--text)}
 .playTime{display:block}
 .matchTop button{min-width:84px}
 .matchLanes{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 8px;margin:6px 0}
-.matchLanes canvas{height:44px;aspect-ratio:auto;object-fit:fill;background:var(--surface);cursor:crosshair;touch-action:manipulation}
-.matchLanes>span:first-child{color:#84e4d5}
-.matchLanes .matchScale{grid-column:2}
+.matchLanes canvas{height:44px;aspect-ratio:auto;object-fit:fill;background:#062960;cursor:ew-resize;touch-action:pan-y;user-select:none}
+.matchLanes>span:first-child{color:white}
+.matchLanes>span:nth-child(3){color:#ffda62}
+.matchLanes .matchScale{grid-column:2;position:relative;font-size:12px;padding-top:5px}
+.matchScale i{position:absolute;top:0;border-left:1px solid #b8d5ff;height:4px;font-style:normal}
+.matchScale b{position:absolute;top:5px;translate:-50%;font-weight:400}
 .rallyDetail{min-height:1.5em}
 .rallyActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+@container (max-width:245px){
+  .matchTop{flex-direction:column;align-items:stretch}
+  .match .rallyActions,.match .matchLanes{grid-template-columns:minmax(0,1fr)}
+  .match .matchScale{grid-column:1}
+}
 #trim .hitControls .hitInfo.scanningMatch{order:1}
 /* WebKit's native popup can ignore min-height. Keep the match speed target 44px. */
 #trim:has(.match:not([hidden]),.scanningMatch) #rate{
@@ -445,8 +462,9 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   #soundLine i{top:calc(-1 * clamp(24px,3.8svh,50px));width:8px;height:8px}
   #courtFilm::after{background:linear-gradient(#113d82,transparent 35%,transparent 56%,#0a2c63 98%)}
   #contactRing span{left:auto;right:94%;bottom:84%;font-size:13px;text-align:right}
-  #glassLabel{translate:-50% 0;width:33%;font-size:13px;white-space:normal;text-align:center;text-wrap:balance}
+  #glassLabel{translate:0 0;right:5%;font-size:13px;white-space:normal;text-align:center;text-wrap:balance}
   #glassLabel strong,#contactRing strong{font-size:clamp(14px,4.3vw,24px)}
+  #glassLabel strong{font-size:clamp(14px,4vw,22px)}
   #quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:14px}
 }
 @media(max-width:370px){
@@ -501,6 +519,8 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
           <g id="backGlass" opacity="0" stroke-width=".65">
             <path d="M-135 96V-220H220V50Z" fill="#abe7ff" fill-opacity=".13" stroke="none"/>
             <path d="M-135 96L220 50M-38 83V-220M104 65V-220" opacity=".65"/>
+            <path d="M-38 83V-15L-14 -18V80Z" fill="#b8efff" fill-opacity=".29" stroke="#def7ff" opacity=".87"/>
+            <path d="M-36 33l19 -26m-13 24 13 -18M-36 74l13 -18" stroke-width="1.3" opacity=".7"/>
             <path d="M-38 80V-220M104 65V-220" stroke-width="2" opacity=".15"/>
             <path d="M-35 -11l10 -16m-5 15 7 -11M80 36l8 -12m-4 13 5 -8" opacity=".55"/>
             <g fill="#e5f1ff" stroke="none">
@@ -719,7 +739,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 <template id="hitControls">
 <div class="hitControls">
   <section class="match" aria-label="Match timeline" hidden>
-    <div class="matchTop"><div><strong>Beta. Suggested rallies.</strong>
+    <div class="matchTop"><div><strong>Suggested rallies · Beta</strong>
       <span class="playTime"></span></div><button class="zoomMatch">Zoom in</button></div>
     <div class="matchLanes">
       <span>Rallies</span><canvas class="rallyLane" role="slider" aria-label="Jump to rally" tabindex="0"></canvas>
@@ -729,7 +749,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
     <div class="rallyDetail" role="status"></div>
     <div class="rallyActions">
       <button class="previousRally">Previous rally</button><button class="nextRally">Next rally</button>
-      <button class="dismissRally">Dismiss rally</button><button class="undoRally">Undo dismissal</button>
+      <button class="dismissRally">Dismiss rally</button><button class="undoRally">Undo</button>
     </div>
   </section>
   <div class="hitSummary">
@@ -1066,22 +1086,51 @@ function isMatch(duration){return duration>180}
 // Weak hits can extend a run. A pair needs a stronger anchor.
 function matchRallies(times,scores,duration){
   const rallies=[];
-  for(let i=0;i<times.length;){
-    const first=i;
-    let best=-Infinity;
-    do{
-      best=Math.max(best,scores[i++]);
-    }while(i<times.length&&times[i]-times[i-1]<7);
-    const count=i-first;
-    if(count>=2&&best>=(count===2?-16:-17)){
-      rallies.push({start:Math.max(0,times[first]-.15),end:Math.min(duration,times[i-1]+.15)});
+  // A-C's longest labelled rally was 20.6 s. Allow twice that (rounded
+  // up to 42 s) before splitting. Each side still needs its own anchor.
+  function add(first,end){
+    const pending=[[first,end]];
+    while(pending.length){
+      const [a,b]=pending.pop();
+      let left=b,right=a-1;
+      for(let i=a;i<b;i++)if(scores[i]>=-17){left=Math.min(left,i);right=i}
+      if(left===b||b-a<2||(b-a===2&&Math.max(scores[a],scores[a+1])< -16))continue;
+      let split=0,largest=0;
+      const long=times[b-1]-times[a]>42;
+      if(long){
+        for(let i=Math.max(a+2,left+1);i<=Math.min(b-2,right);i++){
+          if(i===a+2&&Math.max(scores[a],scores[a+1])< -16)continue;
+          if(i===b-2&&Math.max(scores[i],scores[i+1])< -16)continue;
+          const gap=times[i]-times[i-1];
+          if(gap>largest||(gap===largest&&Math.abs(2*i-a-b)<Math.abs(2*split-a-b))){largest=gap;split=i}
+        }
+      }
+      if(split){pending.push([split,b],[a,split]);continue}
+      const rally={start:Math.max(0,times[a]-.15),end:Math.min(duration,times[b-1]+.15)};
+      if(long)rally.long=true;
+      rallies.push(rally);
     }
+  }
+  for(let first=0,i=1;i<=times.length;i++){
+    if(i<times.length&&times[i]-times[i-1]<7)continue;
+    add(first,i);first=i;
   }
   return rallies;
 }
 
+function tickSpacing(span){
+  if(span>36000)return Math.ceil(span/36000)*600;
+  return [1,2,5,10,15,30,60,120,300].find(step=>span<=step*10)||600;
+}
 function timelineTarget(t,rallies,times,tolerance){
-  if(rallies)return rallies.find(r=>t>=r.start&&t<=r.end)?.start??t;
+  if(rallies){
+    let nearest=t,distance=Infinity;
+    for(const r of rallies){
+      const gap=Math.max(0,r.start-t,t-r.end);
+      if(gap<distance){distance=gap;nearest=r.start}
+    }
+    return nearest;
+  }
   const near=times.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,Infinity);
   return Math.abs(near-t)<=tolerance?near:t;
 }
@@ -1163,7 +1212,8 @@ async function pictureLag(reader,at){
   const key=await packets.getKeyPacket(start,{verifyKeyPackets:true});
   if(!key||start-key.timestamp>2.2)return null;
   const frames=[];
-  let previous,done=false;
+  let seen=false,done=false;
+  const green=reader.green??=new Uint8Array(480*270);
   function read(frame){
     const t=frame.timestamp/1e6;
     if(t>=end||frames.length>=32){done=true;return}
@@ -1172,18 +1222,21 @@ async function pictureLag(reader,at){
     const w=frame.displayWidth*scale,h=frame.displayHeight*scale;
     ctx.drawImage(frame,(480-w)/2,(270-h)/2,w,h);
     const data=ctx.getImageData(0,0,480,270).data;
-    if(previous){
+    if(seen){
       const points=[];
       for(let i=0;i<data.length;i+=4){
         const g=data[i+1],r=data[i];
-        if(g<120||g-previous[i+1]<35||Math.min(r,g)-data[i+2]<35||r>g+20)continue;
+        if(g<120||g-green[i/4]<35||Math.min(r,g)-data[i+2]<35||r>g+20)continue;
         const x=(i/4)%480,y=Math.floor(i/1920);
         if(points.every(p=>(p.x-x)**2+(p.y-y)**2>36))points.push({x,y});
         if(points.length>=16)break;
       }
       frames.push({t,points});
     }
-    previous=data;
+    // Motion needs only the preceding green plane, never the RGBA frame.
+    for(let i=1;i<data.length;i+=4)green[(i-1)/4]=data[i];
+    seen=true;
+    data.buffer.transfer?.(0);
   }
   reader.output=frame=>{if(!done)read(frame)};
   // Limit submissions, including pre-roll and reordered frames.
@@ -1197,7 +1250,7 @@ async function pictureLag(reader,at){
       data:packet.data,type:packet.type,timestamp:packet.microsecondTimestamp
     }));
     count++;
-    if(decoder.decodeQueueSize>=8)await new Promise(resolve=>{reader.resume=decoder.ondequeue=resolve});
+    if(decoder.decodeQueueSize>=(reader.queueLimit||8))await new Promise(resolve=>{reader.resume=decoder.ondequeue=resolve});
   }
   if(reader.failed)throw reader.failed;
   // Drain this window before switching the output handler.
@@ -1253,7 +1306,7 @@ async function syncHits(mb,track,result,origin,duration,progress,signal){
   const ctx=new OffscreenCanvas(480,270).getContext('2d',{willReadFrequently:true,alpha:false});
   ctx.imageSmoothingQuality='high';
   signal?.throwIfAborted();
-  const reader={packets:new mb.EncodedPacketSink(track),ctx,signal};
+  const reader={packets:new mb.EncodedPacketSink(track),ctx,signal,queueLimit:duration>180?2:8};
   const decoder=reader.decoder=new VideoDecoder({
     output(frame){
       try{if(!reader.failed&&!signal?.aborted)reader.output(frame)}
@@ -1678,8 +1731,22 @@ function localReader(fileSize,signal){
   }
   const mb=Mediabunny;
   // Local formats only. Never follow a playlist or open remote media.
-  function mediaInput(){
-    const source=new mb.CustomSource({getSize:()=>fileSize,read,prefetchProfile:'fileSystem'});
+  function mediaInput(match=false){
+    // Interleaved matches can stream gigabytes past the audio track. Keep one
+    // read-ahead block and hand the demuxer only the bytes it requested.
+    const blockSize=512*1024;
+    let block,base;
+    async function range(start,end){
+      if(end-start>blockSize)return read(start,end);
+      if(!block||start<base||end>base+block.length){
+        const next=await read(start,Math.min(fileSize,start+blockSize));
+        block?.buffer.transfer?.(0);
+        block=next;base=start;
+      }
+      return block.slice(start-base,end-base);
+    }
+    const options=match?{read:range,maxCacheSize:0}:{read,prefetchProfile:'fileSystem'};
+    const source=new mb.CustomSource({getSize:()=>fileSize,...options});
     return new mb.Input({source,formats:[mb.MP4,mb.QTFF,mb.MATROSKA,mb.WEBM,mb.MPEG_TS,mb.OGG]});
   }
   let last=-1;
@@ -1689,23 +1756,23 @@ function localReader(fileSize,signal){
   }
   return {mb,read,mediaInput,progress};
 }
-async function findHits({fileSize,origin,duration,match},signal){
+async function findHits({fileSize,origin,duration,match,timing},signal){
   const {mb,mediaInput,progress}=localReader(fileSize,signal);
-  const input=mediaInput();
+  const input=mediaInput(match);
   try{
     let track;
     try{
       track=await input.getPrimaryVideoTrack();
       const firstPicture=(await track.getFirstTimestamp())-origin;
-      if(firstPicture>0&&firstPicture<duration)postMessage({firstPicture});
+      if(!timing&&firstPicture>0&&firstPicture<duration)postMessage({firstPicture});
     }catch(error){console.warn('Video timing unavailable',error);track=null}
-    const result=await scanAudio(mb,input,origin,duration,progress,signal);
+    const result=timing||await scanAudio(mb,input,origin,duration,progress,signal);
     const onsets=result.times;
-    if(match&&!result.reason)result.rallies=matchRallies(onsets,result.scores,duration);
+    if(match&&!timing&&!result.reason)result.rallies=matchRallies(onsets,result.scores,duration);
     const syncing=duration>=90&&onsets.length>=6;
-    postMessage({...result,onsets,syncing,synced:false,
+    if(!timing)postMessage({...result,onsets,syncing,synced:false,
       syncReason:syncing?'pending':duration<90?'short':'evidence'});
-    if(!syncing)return;
+    if(!syncing||(match&&!timing))return;
     let last=-1;
     try{
       const {synced,reason,offset}=await syncHits(mb,track,result,origin,duration,p=>{
@@ -2107,11 +2174,12 @@ function dispose(video){
   URL.revokeObjectURL(url);
 }
 // The same controls serve the shot editor and each comparison slider.
-function matchTimeline(el,duration,go){
+function matchTimeline(el,duration,go,letter){
   const panel=el('.match'),bands=el('.rallyLane'),ticks=el('.hitLane');
   const prev=el('.previousRally'),next=el('.nextRally'),zoom=el('.zoomMatch');
   const dismiss=el('.dismissRally'),undo=el('.undoRally'),history=[];
   let rallies=[],times=[],current,after,t=0,from=0,span=duration;
+  let zoomed=false,drag=null,scaleKey;
   function clock(seconds){
     const s=Math.floor(seconds);
     return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -2121,50 +2189,94 @@ function matchTimeline(el,duration,go){
     el('.playTime').textContent=clock(Math.round(play))+' play / '+clock(Math.round(duration))+' total';
     undo.disabled=!history.length;
   }
+  function scale(){
+    const width=bands.clientWidth||320,key=[from,span,width].join('/');
+    if(key===scaleKey)return;
+    scaleKey=key;
+    const axis=el('.matchScale'),step=tickSpacing(span);
+    axis.querySelectorAll('i').forEach(mark=>mark.remove());
+    const compact=step>=60&&width*step/span<48;
+    el('.fromTime').textContent=compact&&!from?'0m':clock(from);
+    el('.toTime').textContent=clock(from+span);
+    let last=compact&&!from?17:from<600?25:33;
+    for(let time=(Math.floor(from/step)+1)*step;time<from+span;time+=step){
+      const tick=document.createElement('i'),x=(time-from)*width/span;
+      tick.style.left=100*x/width+'%';
+      tick.setAttribute('aria-hidden','true');
+      const half=compact?7:19;
+      if(x-half>=last+3&&x+half<width-35){
+        const label=document.createElement('b');
+        label.textContent=compact?time/60:clock(time);
+        tick.append(label);last=x+half;
+      }
+      axis.append(tick);
+    }
+  }
   function draw(canvas){
     const width=canvas.clientWidth||320;
     if(canvas.width!==width*2)canvas.width=width*2;
     if(canvas.height!==88)canvas.height=88;
     const c=canvas.getContext('2d'),x=time=>(time-from)*canvas.width/span;
     c.clearRect(0,0,canvas.width,canvas.height);
+    const step=tickSpacing(span);
+    c.fillStyle='#4274b7';
+    for(let time=Math.ceil(from/step)*step;time<from+span;time+=step)c.fillRect(x(time),0,2,88);
     if(canvas===bands){
-      for(const r of rallies){
-        if(r.start>from+span||r.end<from)continue;
-        c.fillStyle=r===current?'#ffffff':'#84e4d5';
-        c.fillRect(x(r.start),r===current?12:24,Math.max(1,x(r.end)-x(r.start)),r===current?64:40);
+      c.fillStyle='#91bfea';
+      if(span/width>2){
+        // At overview scale show time in play per four pixels, without
+        // inventing a separate tiny control for each overlapping rally.
+        const bins=new Float32Array(Math.ceil(width/4));
+        for(const r of rallies){
+          const a=Math.max(0,x(r.start)/8),b=Math.min(bins.length,x(r.end)/8);
+          for(let j=Math.floor(a);j<b;j++)bins[j]+=Math.min(j+1,b)-Math.max(j,a);
+        }
+        bins.forEach((v,j)=>{if(v)c.fillRect(j*8,60-38*v,8,8+38*v)});
+      }else{
+        for(const r of rallies)if(r.start<from+span&&r.end>from)
+          c.fillRect(x(r.start),24,Math.max(1,x(r.end)-x(r.start)),40);
+      }
+      if(current){
+        const start=x(current.start),end=x(current.end);
+        c.fillStyle='#e9f6ff';c.fillRect(start,16,Math.max(2,end-start),56);
+        c.fillStyle='#ffda62';c.fillRect(clamp((start+end)/2-12,0,canvas.width-24),0,24,12);
       }
     }else{
-      c.fillStyle='#ffdc80';
-      // Stack coincident ticks at overview scale. Zoom resolves individual hits.
-      const columns=new Uint16Array(canvas.width);
+      c.fillStyle='#ffda62';
+      const size=span/width>2?8:3,columns=new Uint16Array(Math.ceil(canvas.width/size));
       for(const mark of times)if(mark>=from&&mark<=from+span){
-        const col=Math.min(columns.length-1,Math.floor(x(mark)));
-        const h=Math.min(68,20+12*columns[col]++);
-        c.fillRect(col,78-h,span/width<1?3:1,h);
+        const col=Math.min(columns.length-1,Math.floor(x(mark)/size));
+        columns[col]++;
       }
+      const max=columns.reduce((a,b)=>Math.max(a,b),1);
+      columns.forEach((count,col)=>{
+        const h=12+52*count/max;
+        if(count)c.fillRect(col*size,78-h,size===8?6:3,h);
+      });
     }
-    const cursor=clamp(x(t),2,canvas.width-2);
-    c.fillStyle='#0b1119';c.fillRect(cursor-4,0,8,88);
-    c.fillStyle='#fff';c.fillRect(cursor-2,0,4,88);
+    const cursor=clamp(x(t),3,canvas.width-3);
+    c.fillStyle='#062960';c.fillRect(cursor-5,12,10,76);
+    c.fillStyle='#fff';c.fillRect(cursor-2,12,4,76);
+    if(canvas===ticks)c.fillRect(clamp(cursor-8,0,canvas.width-16),0,16,12);
     canvas.setAttribute('aria-valuenow',t.toFixed(3));
     canvas.setAttribute('aria-valuetext',clock(t));
   }
   function update(time,marks){
     t=time;times=marks;
-    if(t<from||t>from+span)from=clamp(t-span/2,0,duration-span);
-    el('.fromTime').textContent=clock(from);
-    el('.toTime').textContent=clock(from+span);
+    const prior=current;
     // The video clock can round a seek just below a rally boundary.
     const i=rallies.findIndex(r=>r.end>=t-.001);
     current=i>=0&&rallies[i].start<=t+.001?rallies[i]:null;
     after=i<0?rallies.length:i;
+    if(zoomed&&!drag&&((current&&current!==prior)||t<from||t>from+span))fit();
+    scale();
     const focus=document.activeElement;
     prev.disabled=!after;
     next.disabled=after+(current?1:0)>=rallies.length;
     dismiss.disabled=!current;
     if((focus===prev||focus===next)&&focus.disabled)bands.focus({preventScroll:true});
     const hits=current?times.filter(mark=>mark>=current.start&&mark<=current.end).length:0;
-    const detail=current?'Rally '+(i+1)+' of '+rallies.length+' · '+clock(current.start)+' to '+clock(current.end)+' · '+hits+(hits===1?' hit':' hits'):
+    const detail=current?'Rally '+(i+1)+' of '+rallies.length+' · '+clock(current.start)+' to '+clock(current.end)+' · '+hits+(hits===1?' hit':' hits')+(current.long?' · Check break':''):
       rallies.length?rallies.length+(rallies.length===1?' rally':' rallies'):'No suggested rallies.';
     if(el('.rallyDetail').textContent!==detail)el('.rallyDetail').textContent=detail;
     draw(bands);draw(ticks);
@@ -2172,11 +2284,26 @@ function matchTimeline(el,duration,go){
   for(const lane of [bands,ticks]){
     lane.setAttribute('aria-valuemin',0);
     lane.setAttribute('aria-valuemax',duration);
-    lane.onclick=e=>{
+    lane.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
       const {left,width}=lane.getBoundingClientRect();
-      const target=from+span*clamp((e.clientX-left)/width,0,1);
-      go(timelineTarget(target,lane===bands?rallies:null,times,Math.max(.25,span/width*.55)));
+      lane.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,left,width,from,span};
     };
+    function point(e,up){
+      if(!drag||e.pointerId!==drag.id)return;
+      const d=drag;
+      if(Math.abs(e.clientX-d.x)>4)d.moved=true;
+      if(!up&&!d.moved)return;
+      const target=d.from+d.span*clamp((e.clientX-d.left)/d.width,0,1);
+      if(up)drag=null;
+      const visible=!d.moved&&lane===bands?rallies.filter(r=>r.end>=d.from&&r.start<=d.from+d.span):null;
+      go(d.moved?target:timelineTarget(target,visible,times,Math.max(.25,d.span/d.width*.55)));
+      if(up&&zoomed&&current&&(current.start<from||current.end>from+span)){fit();update(t,times)}
+    }
+    lane.onpointermove=e=>point(e,false);
+    lane.onpointerup=e=>point(e,true);
+    lane.onlostpointercapture=lane.onpointercancel=e=>{if(e.pointerId===drag?.id)drag=null};
     lane.onkeydown=e=>{
       const rally=lane===bands;
       if(e.key==='Home')go(0);
@@ -2199,13 +2326,21 @@ function matchTimeline(el,duration,go){
     summary();update(t,times);
     (current?dismiss:bands).focus({preventScroll:true});
   };
+  function fit(){
+    const center=current?(current.start+current.end)/2:t;
+    span=zoomed?Math.min(duration,current?Math.max(12,current.end-current.start+6):30):duration;
+    from=clamp(center-span/2,0,duration-span);
+  }
+  function zoomLabel(){
+    zoom.textContent=zoomed?'Full match':'Zoom in';
+    if(letter)zoom.setAttribute('aria-label',zoom.textContent+' · '+letter);
+  }
   zoom.onclick=()=>{
-    span=span===duration?30:duration;
-    from=clamp(t-span/2,0,duration-span);
-    zoom.textContent=span===duration?'Zoom in':'Full match';
-    update(t,times);
+    zoomed=!zoomed;fit();zoomLabel();update(t,times);
   };
-  zoom.textContent='Zoom in';
+  zoomLabel();
+  const resize=new ResizeObserver(()=>{if(!panel.hidden){scale();draw(bands);draw(ticks)}});
+  resize.observe(bands);
   return {
     show(found){
       rallies=found.slice();summary();panel.hidden=false;
@@ -2213,7 +2348,10 @@ function matchTimeline(el,duration,go){
     update(time,marks){if(!panel.hidden)update(time,marks)},
     clear(){
       panel.hidden=true;
-      for(const lane of [bands,ticks])lane.onclick=lane.onkeydown=null;
+      resize.disconnect();drag=null;
+      for(const lane of [bands,ticks]){
+        lane.onpointerdown=lane.onpointermove=lane.onpointerup=lane.onpointercancel=lane.onlostpointercapture=lane.onkeydown=null;
+      }
       prev.onclick=next.onclick=zoom.onclick=dismiss.onclick=undo.onclick=null;
     }
   };
@@ -2225,7 +2363,10 @@ function hitStrip(host,slider,move,letter,playing=()=>false){
   const row=$('#hitControls').content.firstElementChild.cloneNode(true);
   host.after(row);
   if(letter){
-    for(const button of row.querySelectorAll('button'))button.setAttribute('aria-label',button.textContent+' in '+letter);
+    for(const button of row.querySelectorAll('button')){
+      const suffix=button.classList.contains('zoomMatch')?' · ':' in ';
+      button.setAttribute('aria-label',button.textContent+suffix+letter);
+    }
     for(const lane of row.querySelectorAll('.match canvas'))lane.setAttribute('aria-label',lane.getAttribute('aria-label')+' in '+letter);
   }
   const rail=document.createElement('div'),ticks=document.createElement('canvas');
@@ -2332,7 +2473,7 @@ function hitStrip(host,slider,move,letter,playing=()=>false){
     if(!again)clear();
     const info=el('.hitInfo');
     if(isMatch(duration)){
-      match??=matchTimeline(el,duration,go);
+      match??=matchTimeline(el,duration,go,letter);
       info.className='hitInfo scanningMatch';
       el('.match').before(info);
     }
@@ -2405,9 +2546,22 @@ function hitStrip(host,slider,move,letter,playing=()=>false){
       const code=[localReader,hitDetector,scanAudio,matchRallies,ballTurn,pictureLag,fitLag,syncHits,findHits].map(fn=>fn.toString()).join('\n')+
         '\n('+hitWorker.toString()+')();';
       url=URL.createObjectURL(new Blob([bytes,';\n',code],{type:'text/javascript'}));
-      worker=new Worker(url);
-      worker.onerror=e=>{e.preventDefault();failed(Error(e.message))};
-      worker.onmessage=async({data,ports})=>{
+      let timing;
+      function launch(){
+        worker=new Worker(url);
+        worker.onerror=e=>{e.preventDefault();failed(Error(e.message))};
+        worker.onmessage=receive;
+        worker.postMessage({fileSize:file.size,origin,duration,match:isMatch(duration),timing});
+      }
+      async function receive({data,ports}){
+        // Release the match audio decoder, demuxer and worker heap before
+        // opening a video decoder. Pass only the marks needed for timing.
+        if(data.stopped&&timing&&!signal.aborted){
+          worker.terminate();
+          try{launch()}catch(error){worker=null;failed(error)}
+          timing=null;
+          return;
+        }
         if(signal.aborted)return;
         resetTimer();
         if(ports.length){
@@ -2427,6 +2581,7 @@ function hitStrip(host,slider,move,letter,playing=()=>false){
           synced=data.synced;
           showMarks(data);
           if(data.syncing){
+            if(match)timing={times:data.times,weak:data.weak};
             checking=true;estimate=progressEstimate();
             status.textContent='Checking the timing. You can use the marks now.';
             budget=setTimeout(()=>failed(Error('Timing limit reached')),75000);
@@ -2440,8 +2595,8 @@ function hitStrip(host,slider,move,letter,playing=()=>false){
         status.setAttribute('aria-live','off');
         status.textContent=(checking?'Checking the timing. ':'Listening for hits. ')+
           data.percent+'%.'+estimate(data.percent,performance.now());
-      };
-      worker.postMessage({fileSize:file.size,origin,duration,match:isMatch(duration)});
+      }
+      launch();
     }
     scan().catch(failed);
   }
@@ -3545,11 +3700,11 @@ function homeReel(){
       line(c,[5,-r*.8],[11,-r*.5],ice,.7);
     });
   }
-  function drawTrace(ms){
+  function drawTrace(ms,freeze){
     const {ls,le,lw,rs,re,rw,lh,lk,la,rh,rk,ra,head,racket,ball}=sampleTrace(ms);
     c.clearRect(0,0,250,380);
     const shoulder=lerp(ls,rs,.5),hip=lerp(lh,rh,.5);
-    trail(ms);
+    if(!freeze)trail(ms);
     leg(lh,lk,la,true,ms>=250);leg(rh,rk,ra,false,false);
     // Open the silhouette of the far arm around contact. Keep the hitting arm exact.
     const lift=ease((ms+150)/120)*(1-ease((ms-32)/65));
@@ -3578,12 +3733,14 @@ function homeReel(){
     shape('#477bad',[0,5],[5,9],[9,8],[9,11],[3,12]);
     c.restore();
     if(ms<=190)swing();
-    // Registration marks stay attached to the measured shoulder, elbow and wrist.
-    for(const [a,b] of [[rs,re],[re,rw]]){
-      line(c,a,b,ink,1.45);line(c,a,b,ice,.62);
-    }
-    for(const joint of [rs,re,rw]){
-      circle(c,...joint,2.1,ink);circle(c,...joint,1.12,ice);
+    if(!freeze){
+      // Registration marks stay attached to the measured shoulder, elbow and wrist.
+      for(const [a,b] of [[rs,re],[re,rw]]){
+        line(c,a,b,ink,1.45);line(c,a,b,ice,.62);
+      }
+      for(const joint of [rs,re,rw]){
+        circle(c,...joint,2.1,ink);circle(c,...joint,1.12,ice);
+      }
     }
     if(ball){
       const [x,y]=ball;
@@ -3607,14 +3764,14 @@ function homeReel(){
     const drop=clamp((hold-3.7)/1.65,0,1),rise=clamp((hold-5.35)/1.05,0,1);
     const back=clamp((hold-6.4)/1.55,0,1);
     const u=back*(1+back-back*back);
-    let point=[-1,-7],path='M'+point;
+    let point=[19,-8],path='M'+point;
     function arc(control,end,t){
       if(!t)return;
       const mid=lerp(point,control,t);
       point=lerp(mid,lerp(control,end,t),t);
       path+=' Q'+mid+' '+point;
     }
-    arc([-7,23],[-15,96],drop*drop*(2-drop));
+    arc([17,29],[-15,96],drop*drop*(2-drop));
     arc([-22,59],[-29,49],rise);
     arc([-1,36],[26,62],u);
     flight.setAttribute('d',path);
@@ -3627,7 +3784,9 @@ function homeReel(){
     const remaining=clamp((contact-seconds)/(contact-cut),0,1);
     return shot.contact-(shot.contact-shot.cut)*remaining**2;
   }
-  let visible=false,paused=false,raf=0,last=null,elapsed=0,frame=null;
+  // Start three seconds before the cut. The end and opening form one still.
+  const opening=cycle-3;
+  let visible=false,paused=false,raf=0,last=null,elapsed=opening,frame=null;
   let ballFloor=0,travel=0,previousPush=null;
   const heading=$('#lesson h2'),copy=$('#cost'),lines=$('#courtFilm .lines');
   const portrait=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
@@ -3651,7 +3810,9 @@ function homeReel(){
     court.width=Math.round(width*250/380);court.height=width;
     c.setTransform(court.width/250,0,0,width/380,0,0);
     Object.assign(court.style,{width:250*unit+'px',height:380*unit+'px',left:x-188*unit+'px',top:y-167*unit+'px',transformOrigin:188*unit+'px '+167*unit+'px'});
-    const sx=box.width-unit*(tall?4:7),sy=y+116*unit;
+    Object.assign(glassLabel.style,{left:(tall?x+9:x+40*unit+10)+'px',top:y+(tall?81:54)*unit+'px'});
+    const sx=box.width-unit*(tall?2:7);
+    const sy=tall?Math.max(y+116*unit,glassLabel.offsetTop+glassLabel.offsetHeight+18):y+116*unit;
     lines.firstElementChild.setAttribute('d',`M0 ${sy+18} L${box.width} ${sy-6} M${sx-6} 0 L${sx} ${sy+14*unit}`);
     lines.setAttribute('stroke-width',3.2*unit);
     lines.style.setProperty('--start',start+'px');
@@ -3660,7 +3821,6 @@ function homeReel(){
     const anchor=`translate(${x} ${y}) scale(${unit})`;
     glass.setAttribute('transform',anchor);
     route.firstElementChild.setAttribute('transform',anchor);
-    Object.assign(glassLabel.style,{left:x+(tall?28:40)*unit+(tall?0:10)+'px',top:y+(tall?81:58)*unit+'px'});
     Object.assign(spike.style,{left:at*100+'%',height:base-y-radius+'px'});
     const n=Math.round(track.width/2.4);
     wave.width=n*5;wave.height=144;
@@ -3679,7 +3839,7 @@ function homeReel(){
     const ms=shot.pose(t);
     if(hold>8.5&&frame===ms&&glassLabel.style.opacity==='1')return;
     glassOption(hold);
-    if(frame!==ms){drawTrace(ms);frame=ms}
+    if(frame!==ms){drawTrace(ms,seconds>=contact);frame=ms}
     // A single pose per frame, with hard cuts at the replay and loop seams.
     const push=ease((seconds-cut)/(contact-cut));
     if(previousPush!==push){
@@ -3715,7 +3875,7 @@ function homeReel(){
   }
   control.onclick=()=>{paused=!paused;sync()};
   reduced.addEventListener('change',event=>{
-    reduceMotion=event.matches;elapsed=0;render();sync();
+    reduceMotion=event.matches;elapsed=opening;render();sync();
   });
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(demo,{attributes:true,attributeFilter:['open']});

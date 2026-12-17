@@ -958,7 +958,7 @@ function stripFixture(playing=()=>false,duration=120){
   const els={},document={createElement:()=>node(),addEventListener(){},removeEventListener(){}};
   function node(){
     const attrs=new Map();
-    return {hidden:false,textContent:'',addEventListener(){},append(){},before(){},after(){},
+    return {hidden:false,textContent:'',style:{},querySelectorAll(){return []},setPointerCapture(){},addEventListener(){},append(){},before(){},after(){},
       setAttribute(k,v){attrs.set(k,String(v))},getAttribute(k){return attrs.get(k)??null},
       focus(){document.activeElement=this},click(){if(!this.disabled)this.onclick()},
       getContext:()=>({fillRect(){},clearRect(){}}),querySelector:s=>els[s]??=node()};
@@ -969,6 +969,7 @@ function stripFixture(playing=()=>false,duration=120){
   const build=runInNewContext(core+';'+src+';hitStrip',{
     $:()=>({content:{firstElementChild:{cloneNode:node}}}),document,Blob,URL,AbortController,console,
     performance,setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout(){},
+    ResizeObserver:class{observe(){} disconnect(){}},
     converters:[[]],verifiedAsset:async()=>new Uint8Array(),
     Worker:class{
       constructor(){workers.push(this)}
@@ -1424,13 +1425,15 @@ test('match worker groups scored audio hits before the optional picture pass',as
 });
 
 const matchMarks={...sounds,rallies:[{start:.85,end:3.15},{start:73.678208616,end:81.5},{start:140,end:150}]};
-test('timeline seeks to band start, exact gap or tick, and handles rounded video clocks',async()=>{
+test('timeline snaps taps to rallies or ticks, scrubs across gaps and handles rounded clocks',async()=>{
   const {els,send,slider,seek,workers}=stripFixture(undefined,300);
   assert.ok(workers[0].message.match);
   await send(matchMarks);
   const tap=(name,x)=>{
     els[name].getBoundingClientRect=()=>({left:10,width:300});
-    els[name].onclick({clientX:10+x});
+    const event={clientX:10+x,button:0,isPrimary:true,pointerId:1};
+    els[name].onpointerdown(event);
+    els[name].onpointerup(event);
   };
   tap('.rallyLane',76);
   assert.equal(slider.value,matchMarks.rallies[1].start);
@@ -1439,11 +1442,17 @@ test('timeline seeks to band start, exact gap or tick, and handles rounded video
   els['.nextRally'].click();assert.equal(slider.value,140);
   assert.ok(els['.nextRally'].disabled);
   els['.previousRally'].click();assert.equal(slider.value,matchMarks.rallies[1].start);
-  tap('.rallyLane',60);assert.equal(slider.value,60);
+  tap('.rallyLane',60);assert.equal(slider.value,matchMarks.rallies[1].start);
+  const lane=els['.rallyLane'];
+  lane.onpointerdown({button:0,isPrimary:true,pointerId:1,clientX:20});
+  lane.onpointermove({pointerId:1,clientX:85});
+  assert.equal(slider.value,75);
+  lane.onpointerup({pointerId:1,clientX:70});
+  assert.equal(slider.value,60);
   assert.ok(els['.dismissRally'].disabled);
   tap('.hitLane',2.1);assert.equal(slider.value,2);
-  els['.zoomMatch'].click();tap('.hitLane',30.1);assert.equal(slider.value,3);
-  tap('.rallyLane',290);assert.equal(slider.value,29);
+  els['.zoomMatch'].click();tap('.hitLane',75.1);assert.equal(slider.value,3);
+  tap('.rallyLane',290);assert.equal(slider.value,.85);
 });
 
 test('dismiss stays local through sync, keeps hits and playhead, and undo restores play time',async()=>{
@@ -1474,4 +1483,49 @@ test('cancelling a match scan refuses late bands and leaves manual editing avail
   assert.ok(workers[0].dead&&els['.match'].hidden);
   assert.equal(els['.hitStatus'].textContent,'Stopped.');
   assert.ok(!els['.addHit'].disabled&&!els['.retryHits'].hidden);
+});
+
+test('split long runs at the largest gap with anchored hits on both sides',()=>{
+  const group=runInNewContext(core+';matchRallies');
+  const times=[0,6,10,14,18,23.5,27,31,35,39,43,47];
+  const scores=times.map(()=>-12);
+  const split=group(times,scores,60);
+  assert.equal(split.length,2);
+  assert.equal(split[0].end,18.15);assert.equal(split[1].start,23.35);
+  assert.equal(group(times.slice(0,-2),scores,60).length,1);
+  const weak=group(times,scores.map((s,i)=>i===3?s:-21),60);
+  assert.equal(weak.length,1);assert.ok(weak[0].long);
+  const long=Array.from({length:50},(_,i)=>i*2);
+  const many=group(long,long.map(()=>0),100);
+  assert.ok(many.length>2&&many.every(r=>r.end-r.start<=42.31&&!r.long));
+});
+test('tap chooses nearest interval edge with ties to earlier and empty gaps still seekable',()=>{
+  const target=runInNewContext(core+';timelineTarget');
+  const rs=[{start:1,end:19},{start:23,end:24}];
+  assert.equal(target(0,rs),1);assert.equal(target(18,rs),1);
+  assert.equal(target(21,rs),1);assert.equal(target(21.1,rs),23);
+  assert.equal(target(44,rs),23);assert.equal(target(18,[]),18);
+});
+test('overview marks ten minutes, zoom marks seconds and short matches use minutes',()=>{
+  const step=runInNewContext(core+';tickSpacing');
+  assert.equal(step(5062),600);assert.equal(step(480),60);
+  assert.equal(step(83),10);assert.equal(step(30),5);assert.equal(step(12),2);
+});
+test('zoom fits the entire selected rally with a three second margin at each end',async()=>{
+  const {els,send,seek}=stripFixture(undefined,5062);
+  await send({...sounds,rallies:[{start:117,end:194},{start:5051,end:5062}]});
+  seek(117);els['.zoomMatch'].click();
+  assert.equal(els['.fromTime'].textContent,'1:54');assert.equal(els['.toTime'].textContent,'3:17');
+  els['.nextRally'].click();assert.equal(els['.toTime'].textContent,'84:22');
+  els['.zoomMatch'].click();assert.equal(els['.fromTime'].textContent,'0m');
+});
+test('match timing waits for audio shutdown and receives only hit features',async()=>{
+  const {send,workers,els}=stripFixture(undefined,5062);
+  await send(matchMarks);assert.equal(workers.length,1);
+  await send({stopped:true});assert.ok(workers[0].dead);
+  assert.equal(workers.length,2);
+  assert.deepEqual(Object.keys(workers[1].message.timing).sort(),['times','weak']);
+  els['.cancelHits'].click();assert.ok(workers[1].message.stop);
+  await workers[1].onmessage({data:{stopped:true},ports:[]});
+  assert.ok(workers[1].dead&&!els['.match'].hidden);
 });
