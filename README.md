@@ -2,13 +2,14 @@
 
 ## [Open Padel Replay on your phone or computer](https://willmather95.github.io/padel-replay/)
 
-I wanted to hold the net. I reached the lob, but my next step took me farther away. Play the example to see the real footwork and the swing trace together, or [watch the 19-second demo](https://willmather95.github.io/padel-replay/demo.mp4).
+Play the example to see the swing and its body lines side by side, or [watch the 19-second demo](https://willmather95.github.io/padel-replay/demo.mp4). Tap a body part to see what changed.
 
-| Tap a frame | What to look for |
+| Cue | What to look for |
 | --- | --- |
-| **Setup** | Watch the service line. Am I getting behind the ball in time to turn and move forward? |
-| **Contact** | The gold ring marks my right shoe. It's already behind the service line. |
-| **Follow-through** | Just 0.35 seconds later, my shoe lands even deeper. I get forward again, but first I have to brake. |
+| **Racket arm** | My elbow bends to 130° at contact. A straight arm measures 180°. |
+| **Shoulders** | My wrist sits at shoulder height. |
+| **Knees** | My right knee bends from 145° to 130° as I hit. |
+| **Feet** | My right foot steps farther behind the service line in the next 0.35 seconds. |
 
 **My next-ball cue** is to turn as the lob goes up and decide at the service line. If I'm set, I can play a controlled overhead deep and follow it in. If I'm still retreating, I'd let this lob bounce and play it off the back glass. [The Padel School explains when to let a lob go](https://www.youtube.com/watch?v=ek9okvJqrn4).
 

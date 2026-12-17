@@ -190,12 +190,13 @@ test('the optional demo is local and separate from the traced example', () => {
   assert.ok(readme.includes('https://willmather95.github.io/padel-replay/'+link));
 });
 
-const { courtFrame, courtTime, courtMs, lessonPhase, lobTip } =
-  runInNewContext(core + '\n;({courtFrame,courtTime,courtMs,lessonPhase,lobTip})');
+const { courtFrame, courtTime, courtMs, lessonPhase, lessonTime, lobTip } =
+  runInNewContext(core + '\n;({courtFrame,courtTime,courtMs,lessonPhase,lessonTime,lobTip})');
 
 test('the body map uses the reviewed local walkthrough without autoplay', () => {
   const video = html.match(/<video id="footage"[^>]*>/)[0];
-  assert.match(video, /muted playsinline preload="none" src="demo\.mp4"/);
+  assert.match(video, /muted playsinline preload="none"/);
+  assert.match(script, /footage\.src='demo\.mp4'/);
   assert.doesNotMatch(video,/autoplay/);
   const file = readFileSync(new URL('demo.mp4', import.meta.url));
   // The crop and frame clock depend on this particular 720 by 1280 edit.
@@ -222,9 +223,20 @@ test('the four body cues match the hand-corrected contact and finish',()=>{
   assert.deepEqual([...html.matchAll(/<button data-cue="(\w+)"/g)].map(m=>m[1]),['arm','shoulders','legs','feet']);
   assert.equal(readableAngle(at(0),'r','sew'),130);
   assert.equal(projectedHeight(at(0),'r'),'about level with');
+  assert.equal(readableAngle(at(-350),'r','hka'),145);
   assert.equal(readableAngle(at(0),'r','hka'),130);
   assert.deepEqual(Array.from(at(350).ra,(n,i)=>n-at(0).ra[i]),[-25,61]);
   assert.doesNotMatch(html,/watch (?:my|the) right foot/i);
+});
+
+test('demo clock names contact and preserves the sign and precision of scrubbed times',()=>{
+  assert.deepEqual([-350,-1,0,1,350].map(lessonTime),['−0.35 s','−0.001 s','Contact','+0.001 s','+0.35 s']);
+});
+
+test('the example has a contact still without an eager movie source',()=>{
+  const video=html.match(/<video id="footage"[^>]*>/)[0];
+  assert.match(video,/poster="data:image\/webp;base64,/);
+  assert.doesNotMatch(video,/\ssrc=/);
 });
 
 test('the contact phase has consistent boundaries while scrubbing or playing', () => {
@@ -666,7 +678,7 @@ test('the worker also refuses an oversized file before loading the decoder',asyn
 });
 
 test('reader licenses link to the pinned releases in the help panel and README',()=>{
-  const help=html.slice(html.indexOf('<details id="pickHelp">'),html.indexOf('<div id="edit"'));
+  const help=html.match(/<details id="pickHelp">[\s\S]*?<\/details>/)[0];
   assert.match(help,/Mediabunny \(MPL-2\.0\)/);
   assert.match(help,/wasmpeg with FFmpeg \(LGPL-2\.1-or-later\)/);
   const readme=readFileSync(new URL('README.md',import.meta.url),'utf8');

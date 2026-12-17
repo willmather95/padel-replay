@@ -97,7 +97,7 @@ header{padding-block:5px 22px}
 #traceStage,#camera{position:relative}
 #tag{background:#071525cc;padding:5px 9px;border-radius:5px;font:650 12px/1.25 system-ui,sans-serif}
 #cameraMessage{display:block;padding:12px 15px;color:var(--soft);font-size:14px}
-#viewer.lesson #phases canvas{display:none}
+#viewer.lesson #phases,#viewer:not(.lesson) :is(#ticks,#pickHelp){display:none}
 #recovery{margin-top:16px;border-top:1px solid var(--line);color:var(--text)}
 #recovery summary{color:var(--ball);line-height:1.5}
 #quick #recovery p{font-size:15px;margin:3px 0 10px}
@@ -135,8 +135,8 @@ body:has(#demo[open]){overflow:hidden}
 #phases canvas{background:var(--surface);aspect-ratio:17/12;width:100%;object-fit:contain;border-radius:7px;margin-bottom:6px}
 #phases span{display:block;margin-top:2px;font:12px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
 #phases button:enabled:hover:not([aria-pressed=true]){color:var(--text);border-color:var(--soft)}
-#phases button.playingPhase,#phases button[aria-pressed=true]{color:var(--ball);border-color:var(--ball)}
-#phases button.playingPhase canvas,#phases button[aria-pressed=true] canvas{outline:2px solid var(--ball);outline-offset:-2px}
+#phases button[aria-pressed=true]{color:var(--ball);border-color:var(--ball)}
+#phases button[aria-pressed=true] canvas{outline:2px solid var(--ball);outline-offset:-2px}
 #quick #compareLink small{display:none}
 #extras{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(18px,3vh,46px)}
 button.text,#extras a{border:0;background:none;color:#c0cede;text-underline-offset:4px;font-size:14px;font-weight:550;padding:0;min-height:44px;text-decoration:none}
@@ -409,12 +409,28 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #pickHelp a{display:inline-flex;min-height:44px;align-items:center}
 #quick:has(#welcome:not([hidden])) #viewer{margin-top:0;--text:white;--soft:#c6dbfa;--ball:var(--gold)}
 #viewer.lesson #shotCourt,#demo{border-radius:0}
-#viewer.lesson #phases span,#quick:has(#welcome:not([hidden])) #extras span{display:none}
+#quick:has(#welcome:not([hidden])) #extras span{display:none}
 #viewer.lesson #transport{gap:clamp(6px,1.6vw,30px);padding-block:18px}
-#viewer.lesson #delta{font:500 clamp(14px,1.5vw,24px) system-ui;font-variant-numeric:tabular-nums}
+#viewer.lesson #delta{min-width:8ch;font:500 clamp(14px,1.5vw,24px) system-ui;font-variant-numeric:tabular-nums}
 #viewer.lesson #tempo{font-size:clamp(14px,1.35vw,22px);border:0}
-#viewer.lesson #phases button{font-size:clamp(14px,2vw,32px);font-weight:550;letter-spacing:-.025em;min-height:54px;border:0;padding:0;overflow-wrap:anywhere}
-#viewer.lesson #phases button[aria-pressed=true]{color:var(--gold)}
+#scrubTrack{display:contents}
+#viewer.lesson #scrubTrack{display:block;flex:1;min-width:0}
+#ticks{
+  display:grid;grid-template-columns:1fr auto 1fr;color:var(--soft);pointer-events:none;
+  font:550 clamp(13px,1.3vw,19px)/1.2 system-ui;margin-top:-9px;
+}
+#ticks span::before{content:"";display:block;width:2px;height:6px;background:currentColor;margin:0 7px 4px}
+#ticks span:nth-child(2)::before{margin-inline:auto}
+#ticks span:last-child{text-align:right}
+#ticks span:last-child::before{margin-left:auto}
+#ticks .current{color:var(--gold)}
+@media(max-width:540px){
+  #viewer.lesson #transport{display:grid;grid-template-columns:1fr auto 1fr;row-gap:0}
+  #viewer.lesson #scrubTrack{grid-area:2/1/3/-1}
+  #viewer.lesson #toggle{justify-self:start}
+  #viewer.lesson #delta{text-align:center}
+  #viewer.lesson #tempo{justify-self:end}
+}
 #viewer.lesson #toggle:hover{background:#d6e5ff}
 #quick:has(#welcome:not([hidden])) #extras{padding-block:18px 36px;border-color:#ffffff50}
 #quick:has(#welcome:not([hidden])) #compareLink{width:auto}
@@ -429,7 +445,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #camera{overflow:hidden;container-type:size;border-right:1px solid #a7cdff80;background:#194885}
 /* Only the court in the opening shot of the 720 × 1280 walkthrough. */
 #footage{
-  width:min(177cqw,94cqh);height:auto;position:absolute;top:53%;left:50%;
+  width:min(177cqw,94cqh);aspect-ratio:9/16;height:auto;position:absolute;top:53%;left:50%;
   transform:translate(var(--pan,-50%),-48%);clip-path:inset(24% 0 23%);
   mask-image:linear-gradient(transparent 24%,black 27% 75%,transparent 77%),linear-gradient(90deg,transparent,black 6% 94%,transparent);
   mask-composite:intersect;
@@ -448,11 +464,9 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   text-align:left;background:#12396f;border-color:#98c4ff78;line-height:1.25;
   font-size:clamp(13px,1.15vw,17px);font-weight:500;overflow-wrap:anywhere;
 }
-#bodyCues button::before{content:"";width:.52em;height:.52em;border:2px solid var(--glass);border-radius:50%;flex:none}
 #bodyCues b{display:block;font-size:clamp(14px,1.45vw,22px);letter-spacing:-.02em;margin-top:3px}
 #bodyCues button:hover{border-color:white}
-#bodyCues button[aria-pressed=true]{background:var(--gold);color:#092752}
-#bodyCues button[aria-pressed=true]::before{background:currentColor;border-color:var(--gold);outline:1.5px solid}
+#bodyCues button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold);background:transparent}
 @media(max-width:900px){
   #bodyCues{grid-template-columns:repeat(2,minmax(0,1fr))}
   #viewer.lesson #transport{padding-block:12px 4px}
@@ -460,8 +474,8 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 @media(max-width:430px){
   #bodyCues{grid-template-columns:1fr}
   #bodyCues button{min-height:48px;padding:8px 10px}
-  #bodyCues span{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:center;flex:1}
-  #bodyCues b{margin:0;text-wrap:balance}
+  #bodyCues span{display:grid;grid-template-columns:6em 1fr;gap:10px;align-items:center;flex:1}
+  #bodyCues b{margin:0;text-wrap:pretty}
 }
 @media(max-width:760px),(max-aspect-ratio:1/1){
   #openingShot{
@@ -472,7 +486,6 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   #quick #cost{margin-top:auto;max-width:31em;padding-top:max(20em,44svh);font-size:clamp(16px,2.2svh,24px)}
   #actions{margin-top:clamp(16px,2.65svh,30px);max-width:none}
   #quick #actions .big{width:100%;min-height:54px}
-  #viewer.lesson #phases{grid-template-columns:.78fr 1fr 1.32fr}
   #watchDemo{font-size:15px}
   #watchDemo span{font-size:14px}
   #practice{gap:6px;padding-bottom:12px}
@@ -581,7 +594,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
           <circle id="ghostBall" r="4.5" fill="currentColor" fill-opacity=".55"/>
           <g id="secondContact">
             <circle cx="26" cy="62" r="14" stroke-width=".85"/>
-            <path opacity=".45" fill="currentColor" fill-opacity=".32" stroke-width=".7"
+            <path opacity=".27" fill="currentColor" fill-opacity=".22" stroke-width=".7"
               d="M-45 106q-2 -3 2 -4l6 1q10 -1 9 3t-10 2zM-30 121q-2 -3 2 -4l6 1q10 -1 9 3t-10 2z"/>
           </g>
         </g>
@@ -591,12 +604,6 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
     <div id="practice">
       <h2>See your whole swing<span>.</span></h2>
       <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">Full video <span>19 s</span></a>
-      <details id="pickHelp">
-        <summary>Video won't open?</summary>
-        <p>On iPhone, tap Share in Photos, then Save to Files. Open this page in Safari and choose the saved file.</p>
-        <p>For a long match, save a short copy with a few seconds on each side of the shot.</p>
-        <p><a href="https://www.npmjs.com/package/mediabunny/v/1.66.8" rel="noreferrer">Mediabunny (MPL-2.0)</a> · <a href="https://github.com/wasmpeg/wasmpeg/tree/v1.0.1" rel="noreferrer">wasmpeg with FFmpeg (LGPL-2.1-or-later)</a></p>
-      </details>
     </div>
   </div>
   <div id="edit" hidden>
@@ -660,25 +667,29 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   <figure id="viewer">
     <div id="shotCourt">
       <div id="camera">
-        <video id="footage" aria-label="Demo swing in slow motion" muted playsinline preload="none" src="demo.mp4"></video>
-        <span id="cameraLabel">Demo</span>
+        <video id="footage" aria-label="Demo swing in slow motion" muted playsinline preload="none"
+          poster="data:image/webp;base64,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"></video>
+        <span id="cameraLabel">Your video</span>
       </div>
       <div id="traceStage">
         <canvas id="screen" width="1100" height="800" role="img" aria-label="Full swing with the racket arm, shoulders, hips, knees and feet marked."></canvas>
-        <span id="tag">At contact</span>
+        <span id="tag">Body lines</span>
       </div>
       <span id="cameraMessage" hidden>Video unavailable. Play the swing trace instead.</span>
     </div>
     <div id="bodyCues" role="group" aria-label="Jump to a body position">
       <button data-cue="arm" aria-pressed="true"><span>Racket arm<b></b></span></button>
-      <button data-cue="shoulders" aria-pressed="false"><span>Shoulders<b>Wrist about level</b></span></button>
-      <button data-cue="legs" aria-pressed="false"><span>Hips and knees<b></b></span></button>
-      <button data-cue="feet" aria-pressed="false"><span>Feet<b>Right foot stepped back</b></span></button>
+      <button data-cue="shoulders" aria-pressed="false"><span>Shoulders<b>Wrist at shoulder height</b></span></button>
+      <button data-cue="legs" aria-pressed="false"><span>Knees<b></b></span></button>
+      <button data-cue="feet" aria-pressed="false"><span>Feet<b>Right foot steps back after the hit</b></span></button>
     </div>
     <div id="transport">
       <button id="toggle" aria-label="Play example"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M3 1L16 9 3 17Z"/></svg></button>
-      <input type="range" id="scrub" min="-500" max="500" step="1" value="0" aria-label="Time from contact in milliseconds">
-      <output id="delta" aria-live="off" for="scrub">0 ms</output>
+      <div id="scrubTrack">
+        <input type="range" id="scrub" min="-500" max="500" step="1" value="0" aria-label="Time from contact">
+        <div id="ticks" aria-hidden="true"><span>Setup</span><span>Contact</span><span>Follow-through</span></div>
+      </div>
+      <output id="delta" aria-live="off" for="scrub">Contact</output>
       <select id="tempo" name="replay-speed" aria-label="Replay speed"><option value=".125">⅛×</option><option value=".25">¼×</option><option value=".5">½×</option><option value="1">1×</option></select>
     </div>
     <div id="phases" role="group" aria-label="Pause on a frame to inspect the shot">
@@ -686,6 +697,12 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
       <button data-phase="0"><canvas width="340" height="240" aria-hidden="true"></canvas>Contact<span>0.00 s</span></button>
       <button data-phase="350"><canvas width="340" height="240" aria-hidden="true"></canvas>Follow-through<span>+0.35 s</span></button>
     </div>
+    <details id="pickHelp">
+      <summary>Video won't open?</summary>
+      <p>On iPhone, tap Share in Photos, then Save to Files. Open this page in Safari and choose the saved file.</p>
+      <p>For a long match, save a short copy with a few seconds on each side of the shot.</p>
+      <p><a href="https://www.npmjs.com/package/mediabunny/v/1.66.8" rel="noreferrer">Mediabunny (MPL-2.0)</a> · <a href="https://github.com/wasmpeg/wasmpeg/tree/v1.0.1" rel="noreferrer">wasmpeg with FFmpeg (LGPL-2.1-or-later)</a></p>
+    </details>
   </figure>
   <p id="copyNote" class="copyNote"></p>
   <p id="quickError" role="alert"></p>
@@ -736,7 +753,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 </main>
 <dialog id="demo" aria-labelledby="demoTitle" aria-describedby="demoSummary">
   <div class="line">
-    <h2 id="demoTitle">See your whole swing.</h2>
+    <h2 id="demoTitle">Full bandeja video</h2>
     <button id="closeDemo" type="button" autofocus>Close</button>
   </div>
   <p id="demoSummary" hidden>The right knee bends into the shot. At contact, the wrist sits near shoulder height. The right foot then steps back.</p>
@@ -815,6 +832,10 @@ function courtMs(seconds){
 }
 // The contact phase includes the approach and release.
 const lessonPhase=ms=>ms < -150 ? -350 : ms > 150 ? 350 : 0;
+function lessonTime(t){
+  if(!t)return 'Contact';
+  return (t>0?'+':'−')+(Math.abs(t)/1000).toFixed(t%10?3:2)+' s';
+}
 function lobTip(step){
   if(step==='back')return "That step can delay your return to the net. Turn as the lob goes up. If you're still retreating at the service line, try letting it bounce and playing the rebound.";
   if(step==='in')return "Check the next hit. If you're still running when your opponents swing, give yourself time with a slower, deeper overhead. Split-step as they strike.";
@@ -2928,6 +2949,12 @@ function sampleTrace(ms){
   });
   return p;
 }
+function courtSpace(c){
+  // Leave room for both the raised hand at setup and the shoe at the finish.
+  const u=Math.min(2.86,screen.width/193);
+  c.translate(screen.width*.46,436);c.scale(u,u);c.translate(-123,-244);
+  return u;
+}
 function prepareCourt(){
   const w=Math.round(800*screen.clientWidth/Math.max(1,screen.clientHeight));
   if(w<300||w>3000||background.width===w&&screen.width===w&&screen.height===800)return;
@@ -2936,8 +2963,11 @@ function prepareCourt(){
   const light=c.createRadialGradient(w*.55,450,50,w*.5,385,Math.max(w*.78,610));
   light.addColorStop(0,'#276cc8');light.addColorStop(.72,'#134692');light.addColorStop(1,'#0a2c63');
   c.fillStyle=light;c.fillRect(0,0,w,800);
-  line(c,[0,700],[w,665],'#dcedff70',5);
-  line(c,[w*.87,0],[w*.89,736],'#dcedff55',5);
+  // The original service line and sideline share the player's fixed coordinates.
+  c.save();courtSpace(c);
+  line(c,[-300,288],[520,280],'#dcedffac',3.2);
+  line(c,[204,-20],[212,299],'#dcedff65',2.5);
+  c.restore();
   const pixels=c.getImageData(0,0,w,800),data=pixels.data;
   let seed=329;
   for(let i=0;i<data.length;i+=4){
@@ -2952,78 +2982,102 @@ const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x,0,1));
 const player=swingArtist(ctx),hitPose=sampleTrace(0);
 const elbow=readableAngle(hitPose,'r','sew'),knee=readableAngle(hitPose,'r','hka');
 const cues=[...document.querySelectorAll('[data-cue]')];
-let focusPart='arm';
-$('[data-cue="arm"] b').textContent='Elbow at '+elbow+'°';
-$('[data-cue="legs"] b').textContent='Knee at '+knee+'°';
-function poseMarks(c,j,part,faint=false){
+let focusPart='arm',poseFrame=0,paintedTime=0;
+const setupKnee=readableAngle(sampleTrace(-350),'r','hka');
+$('[data-cue="arm"] b').textContent='Elbow '+elbow+'° at contact. 180° is straight.';
+$('[data-cue="legs"] b').textContent='Right knee bends from '+setupKnee+'° to '+knee+'° into contact.';
+const cueJoints={arm:['rs','re','rw'],shoulders:['ls','rs'],legs:['rh','rk','ra'],feet:['rk','ra']};
+function poseMarks(c,j,part,t=0,hero=false){
   const mint='#9dffef',gold='#ffda62',ink='#092752';
-  const paths={shoulders:['ls','rs'],legs:['rs','rh','rk'],feet:['rk','ra'],arm:['rs','re','rw']};
-  // Keep the near-side chain readable where the other leg crosses behind it.
-  for(const [key,path] of Object.entries(paths)){
-    const color=key===part?gold:mint;
-    for(let i=1;i<path.length;i++){
-      const a=j[path[i-1]],b=j[path[i]];
-      line(c,a,b,ink,faint?1.7:3);line(c,a,b,color,faint ? .75 : 1.5);
+  function chain(keys,color,width,radius){
+    for(let i=1;i<keys.length;i++){
+      const a=j[keys[i-1]],b=j[keys[i]];
+      line(c,a,b,ink,width+1.9);line(c,a,b,color,width);
+    }
+    for(const key of keys){
+      circle(c,...j[key],radius+1.3,ink);
+      circle(c,...j[key],radius,color);
+      circle(c,...j[key],radius*.38,ink);
     }
   }
-  for(const key of ['ls','rs','re','rw','rh','rk','ra']){
-    const active=part&&paths[part].includes(key);
-    circle(c,...j[key],faint?2.1:3.8,ink);
-    circle(c,...j[key],faint?1.1:2.45,active?gold:mint);
-    if(!faint)circle(c,...j[key],1.05,ink);
-  }
+  c.save();
+  // Keep the far limbs behind the near side where the two legs cross.
+  c.globalAlpha=part ? .26 : .7;
+  chain(['lw','le','ls','lh','lk','la'],mint,1.3,2.25);
+  chain(['lh','rh'],mint,1.3,2.25);
+  c.globalAlpha=part ? .42 : 1;
+  chain(['head','ls','rs','rh','rk','ra'],mint,hero?1.75:1.6,hero?2.7:3);
+  chain(cueJoints.arm,mint,hero?1.75:1.6,hero?2.7:3);
+  c.restore();
   if(!part)return;
-  const point=j[{arm:'re',shoulders:'rs',legs:'rk',feet:'ra'}[part]];
-  c.beginPath();c.arc(...point,10,0,2*Math.PI);c.strokeStyle=gold;c.lineWidth=1.6;c.stroke();
   if(part==='shoulders'){
-    c.setLineDash([3,3]);line(c,[j.rs[0]+6,j.rs[1]],[j.rw[0]+8,j.rs[1]],gold,1.3);c.setLineDash([]);
-    circle(c,...j.rw,2.5,gold);
+    const a=[j.rs[0]-9,j.rs[1]],b=[j.rw[0]+10,j.rs[1]];
+    line(c,a,b,ink,4);
+    c.setLineDash([4,3]);line(c,a,b,gold,2.4);c.setLineDash([]);
+    chain(['rw'],gold,0,4.6);
   }
-  if(part==='feet'){
-    c.setLineDash([3,3]);line(c,hitPose.ra,j.ra,gold,1.6);c.setLineDash([]);
-    circle(c,...hitPose.ra,4,gold,false);
+  if(part==='feet'&&j.ra[1]>hitPose.ra[1]){
+    // Follow the sampled ankle positions back from the service line.
+    c.beginPath();c.moveTo(...hitPose.ra);
+    for(let i=50;i<t;i+=50)c.lineTo(...sampleTrace(i).ra);
+    c.lineTo(...j.ra);c.strokeStyle=gold;c.lineWidth=2.5;
+    c.setLineDash([4,4]);c.stroke();c.setLineDash([]);
+    circle(c,...hitPose.ra,5,gold,false);
   }
+  chain(cueJoints[part],gold,4.2,4.7);
+  const point=j[{arm:'re',shoulders:'rs',legs:'rk',feet:'ra'}[part]];
+  c.beginPath();c.arc(...point,12,0,2*Math.PI);
+  c.strokeStyle=ink;c.lineWidth=4;c.stroke();
+  c.strokeStyle=gold;c.lineWidth=2.4;c.stroke();
+}
+// Animate only cue jumps across the step. Playback and scrubbing own their clock.
+function showPoseAt(target,animate){
+  cancelAnimationFrame(poseFrame);poseFrame=0;
+  if(!animate||reduced.matches||target===paintedTime){drawDemo(target);return}
+  const from=paintedTime,start=performance.now();
+  function move(now){
+    const fraction=clamp((now-start)/250,0,1);
+    drawDemo(fraction===1?target:from+(target-from)*ease(fraction));
+    poseFrame=fraction<1?requestAnimationFrame(move):0;
+  }
+  move(start);
 }
 function drawDemo(t){
-  const j=sampleTrace(t),w=screen.width;
+  paintedTime=t;
   ctx.drawImage(background,0,0);
-  // Center the moving player and leave the right edge for the two readings.
-  const u=Math.min(3.68,w/187),x=132-clamp(t,-350,0)*.012-clamp(t,0,350)*.097;
-  const y=225+clamp(t,-350,0)*.063+clamp(t,0,350)*.14;
-  ctx.save();ctx.translate(w*.46-x*u,442-y*u);ctx.scale(u,u);
-  player(t,true);
-  poseMarks(ctx,j,focusPart);
+  ctx.save();
+  const u=courtSpace(ctx);
+  const j=player(t,true);
+  poseMarks(ctx,j,focusPart,t);
   if(t===0){
-    const labelSize=14*800/Math.max(1,screen.clientHeight);
-    for(const [a,joint,b,value,dy,part] of [[j.rs,j.re,j.rw,elbow,17,'arm'],[j.rh,j.rk,j.ra,knee,4,'legs']]){
-      const color=focusPart===part?'#ffda62':white;
+    const unit=800/Math.max(1,screen.clientHeight)/u;
+    for(const [a,joint,b,value,dy,part] of [[j.rs,j.re,j.rw,elbow,21,'arm'],[j.rh,j.rk,j.ra,knee,0,'legs']]){
+      const chosen=focusPart===part,color=chosen?'#ffda62':'#daebff';
       const [x,y]=joint;
       const angle=p=>Math.atan2(p[1]-y,p[0]-x);
       const start=angle(a),end=angle(b);
-      ctx.beginPath();ctx.arc(x,y,7,start,end,Math.sin(end-start)<0);
-      ctx.lineWidth=1.4;ctx.strokeStyle=color;ctx.stroke();
-      line(ctx,[x+5,y+3],[x+16,y+dy],color,1);
-      line(ctx,[x+16,y+dy],[x+23,y+dy],color,1);
-      ctx.font='700 '+Math.max(12,labelSize/u)+'px system-ui';
-      ctx.fillStyle=color;ctx.textBaseline='middle';ctx.fillText(value+'°',x+27,y+dy);
+      ctx.beginPath();ctx.arc(x,y,8,start,end,Math.sin(end-start)<0);
+      ctx.lineWidth=1.6;ctx.strokeStyle=color;ctx.stroke();
+      line(ctx,[x+6,y+3],[x+16,y+dy],color,1.3);
+      line(ctx,[x+16,y+dy],[x+22,y+dy],color,1.3);
+      ctx.font='750 '+Math.max(chosen?21:14,(chosen?20:14)*unit)+'px system-ui';
+      ctx.textBaseline='middle';ctx.lineJoin='round';
+      ctx.strokeStyle='#12396f';ctx.lineWidth=3;ctx.strokeText(value+'°',x+26,y+dy);
+      ctx.fillStyle=color;ctx.fillText(value+'°',x+26,y+dy);
     }
   }
   ctx.restore();
-  const label=t===0?'At contact':t<0?'Setup':'Follow-through';
-  if($('#tag').textContent!==label)$('#tag').textContent=label;
 }
 const camera=$('#camera'),footage=$('#footage');
-// Delay the initial seek too. It can override preload="none" on mobile.
-let cameraLoaded=false;
+// Frame 32 is the inline poster. Even a metadata seek can buffer the whole movie.
 function loadCamera(){
-  if(cameraLoaded||stage!=='example')return;
-  cameraLoaded=true;
+  if(footage.hasAttribute('src')||stage!=='example')return;
   // WebKit can discard a seek made before the metadata arrives.
   footage.addEventListener('loadedmetadata',()=>{
     if(stage==='example')footage.currentTime=courtTime(ms);
   },{once:true});
   footage.preload='auto';
-  footage.load();
+  footage.src='demo.mp4';
 }
 const choices=[...document.querySelectorAll('[data-step-choice]')];
 for(const button of choices)button.onclick=()=>{
@@ -3035,6 +3089,7 @@ const edit=$('#edit'),readout=$('#readout'),viewer=$('#viewer'),frame=$('#frame'
 const scrub=$('#scrub'),toggle=$('#toggle'),stamp=$('#stamp'),slider=$('#seek');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const phases=[...document.querySelectorAll('[data-phase]')];
+const ticks=[...document.querySelectorAll('#ticks span')];
 const hits=hitStrip($('#trim .row'),slider,jump,null,()=>!!editFrame);
 let refine=false,soundOnly=false,audioHit=0;
 let stage='example',clip=null,candidate=null,hit=0,center=[.5,.5],samples=[];
@@ -3059,7 +3114,7 @@ function selectCue(part){
 for(const button of cues)button.onclick=()=>{
   pause();loadCamera();
   selectCue(button.dataset.cue);
-  changeTime(focusPart==='feet'?350:0);
+  changeTime(focusPart==='feet'?350:0,false,true);
 };
 function warn(text){
   const error=$('#quickError');
@@ -3081,7 +3136,7 @@ function setStage(next){
   viewer.classList.toggle('lesson',example);
   camera.hidden=!example||!!footage.error;
   $('#cameraMessage').hidden=!example||!footage.error;
-  if(!example)footage.pause();
+  if(!example){footage.pause();cancelAnimationFrame(poseFrame);poseFrame=0}
   $('#recovery').hidden=!review||!samples.some(s=>s.t===350);
   $('#recovery').open=false;
   $('#recoveryTip').textContent='';
@@ -3108,10 +3163,9 @@ function pause(){
   // The current sample may already be painted. Restore its paused cue even
   // when no seek occurs (a tap on the active thumbnail or the scrubber).
   if(wasPlaying&&stage==='review'&&samples[active])showResult(active);
-  if(wasPlaying&&stage==='example')updatePhases(ms);
   cancelAnimationFrame(editFrame);editFrame=0;$('#watch').textContent='Play';
 }
-function changeTime(value,force=false){
+function changeTime(value,force=false,animate=false){
   let t=clamp(Math.round(value),+scrub.min,+scrub.max);
   if(stage==='review'){
     const i=closestIndex(samples,t);
@@ -3119,24 +3173,25 @@ function changeTime(value,force=false){
     active=i;t=samples[i].t;
     showResult(i);
   }else if(stage==='example'){
-    if(cameraLoaded&&footage.readyState>=1&&!camera.hidden&&!replayFrame)footage.currentTime=courtTime(t);
+    if(footage.readyState>=1&&!camera.hidden&&!replayFrame)footage.currentTime=courtTime(t);
     // Follow the player's step so both shoes and the racket stay inside the phone crop.
     footage.style.setProperty('--pan',(-50+clamp(t/350,0,1)*17)+'%');
-    drawDemo(t);
+    showPoseAt(t,animate);
   }
   else return;
   ms=t;scrub.value=t;
-  const label=(t>0?'+':'')+t+' ms';
+  const label=stage==='example'?lessonTime(t):(t>0?'+':'')+t+' ms';
   $('#delta').textContent=label;
   scrub.setAttribute('aria-valuetext',t===0?'Contact':label+' from contact');
   updatePhases(t);
 }
 function updatePhases(t){
+  if(stage==='example'){
+    ticks.forEach((tick,i)=>tick.classList.toggle('current',+phases[i].dataset.phase===lessonPhase(t)));
+    return;
+  }
   for(const b of phases){
-    const playing=stage==='example'&&!!replayFrame;
-    const selected=!b.disabled&&!playing&&+b.dataset.phase===t;
-    const nearby=playing&&+b.dataset.phase===lessonPhase(t);
-    b.classList.toggle('playingPhase',nearby);
+    const selected=!b.disabled&&+b.dataset.phase===t;
     if(b.getAttribute('aria-pressed')!==String(selected))b.setAttribute('aria-pressed',String(selected));
   }
 }
@@ -3182,7 +3237,7 @@ function replay(){
     const restart=ms===0&&focusPart!==null;
     selectCue(null);
     if(restart||ms>=350)changeTime(-350);
-    else drawDemo(ms);
+    else showPoseAt(ms,false);
     if(!camera.hidden){playCamera();return}
   }
   if(ms>=+scrub.max)changeTime(+scrub.min);
@@ -3210,26 +3265,27 @@ function setupViewer(){
   fillFrames(demo);
   if(demo)selectCue('arm');
   $('#tempo').value=demo?'.125':'.25';
-  $('#tag').textContent=demo?'Swing trace':'Your shot';
+  $('#tag').textContent=demo?'Body lines':'Your shot';
   active=-1;pressed(false);changeTime(0,true);
 }
 toggle.onclick=replay;
 for(const button of phases)button.onclick=()=>{
   pause();
   const t=+button.dataset.phase;
-  if(stage==='example')selectCue(t===0?'arm':t>0?'feet':null);
   changeTime(t);
 };
 scrub.oninput=()=>{
   pause();
-  if(stage==='example')selectCue(null);
+  if(stage==='example'){loadCamera();selectCue(null)}
   changeTime(+scrub.value);
 };
 scrub.onpointerdown=pause;
-reduced.onchange=()=>{if(reduced.matches&&stage==='example'){pause();selectCue('arm');changeTime(0)}};
+reduced.onchange=()=>{
+  if(reduced.matches&&stage==='example'){pause();showPoseAt(ms,false)}
+};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 new ResizeObserver(()=>{
-  if(stage==='example'&&!$('#quick').hidden){prepareCourt();drawDemo(ms)}
+  if(stage==='example'&&!$('#quick').hidden){prepareCourt();drawDemo(paintedTime)}
 }).observe(screen);
 function endLoad(){
   if(candidate){dispose(candidate);candidate=null}
@@ -3544,11 +3600,6 @@ demo.onclose=()=>{
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
 setStage('example');setupViewer();
-new IntersectionObserver(([entry],observer)=>{
-  if(!entry.isIntersecting||entry.intersectionRatio<.01)return;
-  loadCamera();
-  if(cameraLoaded)observer.disconnect();
-},{threshold:.01}).observe(camera);
 // Both illustrations share the same player. Never draw demo marks on a user's frame.
 function swingArtist(c){
   const ink='#092752',ice='#e9f6ff',gold='#ffda62';
@@ -3643,7 +3694,8 @@ function swingArtist(c){
     leg(lh,lk,la,true,ms>=250);leg(rh,rk,ra,false,false);
     // Open the silhouette of the far arm around contact. Keep the hitting arm exact.
     const lift=ease((ms+150)/120)*(1-ease((ms-32)/65));
-    arm(ls,[le[0]+11*lift,le[1]+3*lift],[lw[0]+10*lift,lw[1]-1*lift],true);
+    const farElbow=[le[0]+11*lift,le[1]+3*lift],farWrist=[lw[0]+10*lift,lw[1]-lift];
+    arm(ls,farElbow,farWrist,true);
     const swing=()=>{bat(rw,racket,ms);arm(rs,re,rw,false)};
     if(ms>190)swing();
     local(shoulder,hip,d=>{
@@ -3677,11 +3729,8 @@ function swingArtist(c){
         circle(c,...joint,2.1,ink);circle(c,...joint,1.12,ice);
       }
     }
-    if(freeze&&hero){
-      c.save();c.globalAlpha=.56;
-      poseMarks(c,{ls,rs,re,rw,rh,rk,ra},null,true);
-      c.restore();
-    }
+    const pose={head,ls,le:farElbow,lw:farWrist,rs,re,rw,lh,lk,la,rh,rk,ra};
+    if(freeze&&hero)poseMarks(c,pose,null,0,true);
     if(ball){
       const [x,y]=ball;
       c.globalAlpha=ease((y-ballFloor)/15);
@@ -3690,6 +3739,7 @@ function swingArtist(c){
       circle(c,x,y,4.5,light);
       c.beginPath();c.arc(x+4,y-2,4.6,1.8,3.58);c.strokeStyle=ice;c.lineWidth=.5;c.stroke();c.globalAlpha=1;
     }
+    return pose;
   };
 }
 // The home reel is independent of the editor and its camera clock.
