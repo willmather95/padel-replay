@@ -357,7 +357,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #contactRing b{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
 #contactRing b+b{rotate:180deg}
 #contactRing b i{content:"";display:block;position:absolute;inset:0;border:2px solid;border-radius:50%;clip-path:inset(0 0 0 50%)}
-#contactRing span{position:absolute;bottom:95%;left:150%;font-size:14px;font-weight:600;white-space:nowrap;line-height:1.3;color:#ffe383;text-shadow:0 1px 3px #0f367a}
+#contactRing span{position:absolute;bottom:95%;left:150%;font-size:14px;font-weight:600;white-space:nowrap;line-height:1.3;color:#fff2af;text-shadow:0 1px 3px #0f367a}
 #contactRing strong{display:block;color:white;letter-spacing:-.04em;font-size:clamp(19px,1.8vw,30px);font-weight:520;font-variant-numeric:tabular-nums}
 #practice,#quick:has(#welcome:not([hidden])) #extras,#quick:has(#welcome:not([hidden])) #viewer{
   width:min(660px,100% - 2 * var(--gutter));margin-inline:auto;
@@ -407,7 +407,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #quick:has(#welcome:not([hidden])) #viewer.lesson #phases button{white-space:nowrap}
 @media(max-width:370px){#viewer.lesson #phases button{font-size:11px}}
 
-#courtFilm .swing{transform-origin:85.5% 28.125%}
+#courtFilm .swing{transform-origin:85.5% 23.75%}
 #courtFilm .lines{mask-image:linear-gradient(90deg,transparent 2%,#000 48%)}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   #courtFilm .lines{mask-image:linear-gradient(transparent 25%,#000 42%)}
@@ -3201,15 +3201,19 @@ function homeReel(){
   const paintPlayer=tracedPlayer(c);
   const courtLines=$('#courtFilm .lines');
   let scale=1;
-  function drawTrace(ms){
-    const p=sampleTrace(ms);
+  function drawTrace(ms,blend=0,next=shot.setup){
     c.clearRect(0,0,court.width,court.height);
-    c.save();c.scale(scale,scale);c.translate(154,-77);
-    paintPlayer(p,ms);
+    poseLayer(ms,1-blend);
+    if(blend)poseLayer(next,blend);
+  }
+  function poseLayer(ms,alpha){
+    c.save();c.scale(scale,scale);c.translate(154,-91);
+    c.globalAlpha=alpha;
+    paintPlayer(sampleTrace(ms),ms);
     // Keep the trail on the hand, including through the slow second pass.
     const end=Math.min(ms,150),start=Math.max(-500,ms-350);
     for(let t=start;t<end;t+=8){
-      c.globalAlpha=(.16+.84*(t-start)/350)*(1-ease((ms-100)/85));
+      c.globalAlpha=alpha*(.16+.84*(t-start)/350)*(1-ease((ms-100)/85));
       line(c,sampleTrace(t).rw,sampleTrace(Math.min(t+8,end)).rw,'#ffce51',1.25);
     }
     c.restore();
@@ -3232,7 +3236,7 @@ function homeReel(){
     const dpi=Math.min(devicePixelRatio,2);
     scale=unit*dpi;
     court.width=Math.round(400*scale);court.height=Math.round(320*scale);
-    Object.assign(court.style,{width:400*unit+'px',height:320*unit+'px',left:x-342*unit+'px',top:y-90*unit+'px'});
+    Object.assign(court.style,{width:400*unit+'px',height:320*unit+'px',left:x-342*unit+'px',top:y-76*unit+'px'});
     const ox=x+box.width/8,oy=y+box.height/8;
     courtLines.width=Math.round(1.25*box.width*dpi);courtLines.height=Math.round(1.25*box.height*dpi);
     courtLines.style.transformOrigin=ox+'px '+oy+'px';
@@ -3240,7 +3244,9 @@ function homeReel(){
     lines.scale(dpi,dpi);lines.translate(ox,oy);lines.scale(unit,unit);
     line(lines,[-1800,134],[1800,99],'#e5f1ff',3.6);
     line(lines,[32,-1600],[40,133],'#e5f1ff',3.6);
-    shot.draw(hold||reduced.matches||blocked?shot.poster:shot.pose(reelTime()));
+    if(reduced.matches||blocked)shot.draw(shot.poster);
+    else if(hold)shot.draw(shot.poster,ease((hold-5)/1.1));
+    else drawFrame(reelTime());
     Object.assign(ring.style,{width:2*radius+'px',height:2*radius+'px',left:x+'px',top:y+'px'});
     Object.assign(spike.style,{left:at*100+'%',height:base-y-radius+'px'});
     const n=Math.round(track.width/2.4);
@@ -3258,7 +3264,7 @@ function homeReel(){
     const fade=1-ease((hold-5)/1.1);
     // Keep the first follow-through above the waveform. The measured
     // replay then pushes in to meet the stationary contact marker.
-    const push=ease((t-shot.cut)/(shot.contact-shot.cut));
+    const push=ease((t-shot.cut)/(shot.contact-shot.cut))*fade;
     courtLines.style.transform=court.style.transform='scale('+(.82+.18*push)+')';
     needle.style.transform='translateX('+100*t/duration+'%)';
     needle.style.opacity=fade;
@@ -3276,7 +3282,7 @@ function homeReel(){
   }
   const film=document.createElement('video');
   film.muted=true;film.playsInline=true;
-  let visible=false,paused=false,blocked=false,raf=0,last=0,hold=0,frame=null,wrap=false;
+  let visible=false,paused=false,blocked=false,raf=0,last=0,hold=0,frame=null;
   const running=()=>visible&&!document.hidden&&!reduced.matches&&!paused&&!demo.open&&!blocked;
   function still(){
     shot.draw(shot.poster);
@@ -3289,14 +3295,20 @@ function homeReel(){
       paused=true;sync();
     });
   }
+  // Dissolve into the next setup without clearing the player off the court.
+  function drawFrame(t){
+    const ms=shot.pose(t);
+    const blend=t<shot.cut?ease((t-shot.cut+.22)/.22):0;
+    shot.draw(ms,blend,shot.pose(shot.cut));frame=t;
+  }
   function tick(now){
     const dt=last?Math.min(100,now-last)/1000:0;last=now;
     if(hold){
       hold+=dt;
       position(shot.contact,hold);
-      if(hold>=5)court.style.opacity=1-ease((hold-5)/1.1);
+      if(hold>=5)shot.draw(shot.poster,ease((hold-5)/1.1));
       if(hold>=6.1){
-        frame=null;hold=0;wrap=true;film.currentTime=0;start();
+        frame=null;hold=0;film.currentTime=0;start();
       }
     }else if(!film.seeking&&film.readyState>=2){
       const t=reelTime();
@@ -3304,14 +3316,9 @@ function homeReel(){
         film.pause();hold=.001;
         shot.draw(shot.poster);
       }else{
-        const next=shot.pose(t);
-        if(next!==frame){shot.draw(next);frame=next}
+        if(t!==frame)drawFrame(t);
         if(t>=shot.cut&&film.playbackRate!==.25)film.playbackRate=.25;
       }
-      if(wrap||Math.abs(t-shot.cut)<.3){
-        court.style.opacity=wrap?ease(t/.28):ease(Math.abs(t-shot.cut)/.24);
-        if(t>.28)wrap=false;
-      }else court.style.opacity=1;
       position(t,hold);
     }
     raf=requestAnimationFrame(tick);
@@ -3324,7 +3331,7 @@ function homeReel(){
     control.setAttribute('aria-label',paused?'Play replay':'Pause replay');
     if(!running()){
       film.pause();
-      if(reduced.matches||blocked){court.style.opacity=1;still()}
+      if(reduced.matches||blocked)still();
       return;
     }
     if(!film.src)film.src=shot.clip;
@@ -3334,7 +3341,7 @@ function homeReel(){
   film.onerror=()=>{blocked=true;sync()};
   control.onclick=()=>{paused=!paused;sync()};
   reduced.addEventListener('change',()=>{
-    if(!reduced.matches){hold=0;frame=null;film.currentTime=0;paused=false;wrap=false;position(0,0);shot.draw(shot.setup)}
+    if(!reduced.matches){hold=0;frame=null;film.currentTime=0;paused=false;position(0,0);shot.draw(shot.setup)}
     sync();
   });
   document.addEventListener('visibilitychange',sync);
