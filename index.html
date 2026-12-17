@@ -83,18 +83,7 @@ header{padding-block:5px 22px}
 #quick{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);column-gap:6%;padding-top:clamp(28px,5vh,80px);align-items:center}
 #quick>*{min-width:0}
 #quick h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:680;line-height:1.06;letter-spacing:-.04em;text-wrap:balance}
-#quick #welcome h2{font-size:clamp(3.5rem,6.4vw,4.5rem);line-height:.99}
 #quick p{font-size:clamp(1rem,1.45vw,1.17rem);line-height:1.5;text-wrap:pretty;color:#bfcbda;margin-top:16px}
-#welcome p{max-width:25em}
-#quick .eyebrow{display:flex;align-items:center;gap:10px;color:var(--ball);font:650 12px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.105em;margin:0 0 16px}
-#lesson h2 em{font:inherit;color:var(--ball)}
-#quick .cue{padding-left:17px;border-left:2px solid var(--ball);margin:24px 0 0}
-#quick .cue strong{display:block;color:var(--text);margin-bottom:4px}
-#quick #lesson .cue{font-size:clamp(1rem,1.25vw,1.08rem)}
-#actions{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:25px}
-#quick #actions .big,#actions #watchDemo{margin-top:0}
-#quick:has(#welcome:not([hidden])){grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);padding-top:clamp(22px,4vh,45px)}
-#quick:has(#welcome:not([hidden])) #viewer{width:min(100%,max(440px,65vh));justify-self:end}
 #traceStage,#camera{position:relative}
 #camera{background:#0f2039;border-top:2px solid #deedff;isolation:isolate}
 #footage{display:block;width:100%;height:auto;aspect-ratio:540/248}
@@ -109,8 +98,6 @@ header{padding-block:5px 22px}
 @media(min-width:801px){
   #viewer.lesson #caption.overview{display:none}
   #viewer.lesson #caption:not(.overview){min-height:0}
-  #quick:has(#welcome:not([hidden])){align-items:start}
-  #welcome{padding-top:clamp(6px,5vh,60px)}
 }
 #viewer.lesson #angle{top:39%;left:4%}
 #viewer.lesson #angle b{font-size:clamp(17px,4.75vw,29px)}
@@ -125,10 +112,8 @@ header{padding-block:5px 22px}
 #quick .big{min-height:58px;justify-content:center;background:var(--ball);max-width:100%;padding:12px 25px;gap:12px;font-size:18px;border-radius:10px;font-weight:700;letter-spacing:-.02em;margin-top:26px}
 #quick .big:enabled:hover,#quick .big.pick:hover{background:#ffe9b7}
 #quick small,#quick #download{display:block;font-size:.875rem;line-height:1.45;margin-top:12px;color:var(--soft)}
-#welcome small{font-size:13px}
 #watchDemo{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;color:var(--text);text-decoration:none;font-size:15px;font-weight:600;text-underline-offset:4px}
 #watchDemo:hover{text-decoration:underline}
-#watchDemo svg{color:var(--ball)}
 #demo{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);padding:0;width:min(430px,94vw);max-height:96vh;max-height:96dvh}
 #demo::backdrop{background:rgb(2 7 14 / .86)}
 #demo .line{padding:4px 8px 4px 16px}
@@ -162,8 +147,6 @@ body:has(#demo[open]){overflow:hidden}
 #caption{font-size:15px;line-height:1.45;color:#bfcbda;margin-top:15px;min-height:4.8em;text-wrap:pretty}
 #caption strong{display:block;color:var(--text);font-size:17px;line-height:1.3;letter-spacing:-.015em;margin-bottom:4px}
 #quick #compareLink small{display:none}
-#quick:has(#welcome:not([hidden])) #compareLink small{display:block;margin:0}
-#quick:has(#welcome:not([hidden])) #moreTools{color:var(--text);font-size:16px}
 #extras{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:clamp(18px,3vh,46px)}
 button.text,#extras a{border:0;background:none;color:#c0cede;text-underline-offset:4px;font-size:14px;font-weight:550;padding:0;min-height:44px;text-decoration:none}
 button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:white}
@@ -183,8 +166,6 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 .opening label{font-size:14px;color:var(--soft)}
 .opening input{display:block;width:7em;font:16px system-ui;min-height:44px;padding:6px 10px;margin-top:4px;border:1px solid var(--soft);border-radius:8px;background:var(--surface);color:var(--text)}
 #quick #actions #quickError{margin:4px 0;font-size:15px}
-#pickHelp{order:1;margin-top:3px}
-#pickHelp summary{color:var(--soft)}
 #quick #pickHelp p{font-size:15px;margin:0 0 8px}
 #edit{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:5%}
 #editText{grid-column:2;grid-row:1}
@@ -245,31 +226,13 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   main:has(#quick:not([hidden])){max-width:590px;padding:16px 18px 24px}
   header{padding:0 0 13px}header h1{gap:6px;font-size:18px}header small{gap:5px;font-size:12px}
   #quick{display:flex;flex-direction:column;align-items:stretch;padding-top:22px}
-  #quick #welcome h2{font-size:clamp(2rem,8.6vw,3rem);line-height:1.05;text-wrap:wrap}
-  #welcome{display:contents}
-  #quick #lesson{display:contents}
-  #quick #lesson .eyebrow{margin-bottom:7px;font-size:11px}
-  #quick #lesson p{order:1}
-  #cost{display:none}
-  #quick #lesson h2{font-size:clamp(1.48rem,8.25vw,2.8rem)}
-  #quick #lesson .cue{margin-top:13px;padding-left:12px;font-size:15px}
-  #quick #lesson .cue strong{margin-bottom:1px}
-  #quick #actions{order:1;margin-top:14px;gap:4px}
-  #quick #actions #watchDemo{width:100%}
-  #quick #welcome small{order:1}
-  #quick:has(#welcome:not([hidden])){padding-top:18px}
-  #quick:has(#welcome:not([hidden])) #viewer{width:100%;margin-top:16px}
   #viewer.lesson #screen{aspect-ratio:1.94}
   #viewer.lesson #caption{min-height:0}
   #viewer.lesson #tag,#cameraLabel{font-size:11px;left:9px;padding:4px 7px}
   #viewer.lesson #tag{top:9px}
   #cameraLabel{bottom:9px}
-  #welcome br{display:none}
   #quick p{margin-top:10px;font-size:16px}
-  #welcome p{max-width:none}
   #quick .big{margin-top:16px;width:100%;min-height:52px;font-size:17px}
-  #quick #welcome small{margin-top:8px;text-align:center;font-size:13px}
-  #watchDemo{display:flex;justify-content:center;margin-top:2px}
   #viewer{margin-top:20px}
   #screen{aspect-ratio:1.48}
   #angle span,#tag{font-size:12px}#angle span{max-width:9.2em}
@@ -282,7 +245,6 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   #caption{font-size:14px;margin-top:12px;min-height:6.25em}
   #caption strong{font-size:16px}
   #extras{margin-top:14px;padding-top:5px}
-  #quick:has(#welcome:not([hidden])) #compareLink{width:100%}
   #extras a,#extras button{font-size:13px}
   #edit{display:flex;flex-direction:column;align-items:stretch;gap:0}
   #editText{display:contents}
@@ -310,7 +272,6 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   header small{font-size:11px}header h1{font-size:16px}
   header small svg{display:none}
   #extras{gap:5px}
-  #quick #welcome h2{font-size:clamp(1.42rem,7.7vw,1.8rem)}
   #quick p{font-size:15px}
 }
 /* Keep variable help and progress below the touch controls. */
@@ -339,6 +300,129 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   #trim .hitControls{display:block}
   #trim .hitControls .actions{grid-template-columns:repeat(2,1fr)}
 }
+/* The replay occupies one screen. Loading, help and the practice controls
+   stay in normal flow, even with larger type or an open file error. */
+main:has(#quick:not([hidden]) #welcome:not([hidden])){
+  max-width:none;padding:0;position:relative;background:#f1f3f6;color:#10223a;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  --gutter:clamp(20px,5.5vw,120px);--gold:#ffda62;
+}
+main:has(#quick:not([hidden]) #welcome:not([hidden])) header{
+  position:absolute;top:clamp(10px,2.7svh,52px);left:var(--gutter);height:44px;
+  padding:0;border:0;color:white;z-index:1;--ball:#edff69;
+}
+main:has(#quick:not([hidden]) #welcome:not([hidden])) header h1{font-size:clamp(17px,1.45vw,26px);gap:9px;letter-spacing:-.025em}
+main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
+#quick:has(#welcome:not([hidden])){display:block;padding:0}
+#openingShot{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:max(550px,100svh);color:white;background:radial-gradient(ellipse at 63% 48%,#2c69c3,#194f9f 62%,#113d82);
+  display:grid;align-items:center;padding:100px var(--gutter) max(120px,16svh);
+}
+#courtFilm{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#courtFilm::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#062d6d8c,transparent 50%),linear-gradient(#05255e45,transparent 26%,transparent 65%,#062458c9);
+}
+#courtFilm canvas{position:absolute;max-width:none;aspect-ratio:auto;object-fit:fill}
+#loopControl{
+  position:absolute;right:var(--gutter);top:clamp(10px,2.7svh,52px);
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  background:none;color:white;border:0;border-radius:0;min-width:86px;padding:0;
+}
+#loopControl::after{content:"";height:13px;width:4px;border-inline:3px solid}
+#loopControl[data-paused]::after{border:0;background:currentColor;width:11px;height:14px;clip-path:polygon(0 0,100% 50%,0 100%)}
+#loopControl:hover{text-decoration:underline;text-underline-offset:4px}
+#openingShot :focus-visible,#openingShot .pick:focus-within{outline:3px solid white;outline-offset:5px}
+#quick #welcome h2{
+  max-width:5.2em;font-size:clamp(50px,min(6.2vw,9.75svh),144px);line-height:.96;
+  font-weight:550;letter-spacing:-.028em;text-wrap:balance;
+}
+#quick #cost{font-size:clamp(16px,1.38vw,24px);color:white;letter-spacing:-.008em;max-width:11.9em;text-wrap:balance;line-height:1.36;margin:clamp(16px,3.4svh,40px) 0 0}
+#actions{margin-top:clamp(20px,3.8svh,50px);max-width:min(39vw,530px);display:flex;flex-wrap:wrap;gap:12px}
+#quick #actions .big{
+  color:#0f2951;background:white;border:0;border-radius:3px;min-height:58px;padding:14px 34px;
+  font-size:clamp(17px,1.25vw,23px);font-weight:650;margin:0;width:auto;letter-spacing:-.01em;
+}
+#quick #actions .big:hover{background:#e7f0ff}
+#actions .opening,#quick #actions #quickError{font-size:16px;color:white;background:#102b54;padding:14px;margin:0}
+#actions .opening label{color:white}
+#soundLine{position:absolute;bottom:9%;left:var(--gutter);right:var(--gutter);height:0;pointer-events:none}
+#soundLine canvas{position:absolute;width:100%;height:clamp(46px,7svh,90px);translate:0 -50%;aspect-ratio:auto;object-fit:fill}
+#needle{position:absolute;width:100%;height:clamp(56px,9svh,110px);top:0;translate:0 -50%;border-left:2px solid white}
+#soundLine i{position:absolute;top:calc(-1 * clamp(32px,5svh,60px));width:9px;height:9px;background:var(--gold);border-radius:50%;translate:-50% -50%}
+#soundLine i.check{background:#ccd3de}
+#spike{width:2px;position:absolute;bottom:0;background:var(--gold);transform-origin:bottom;translate:-50%}
+#contactRing{position:absolute;translate:-50% -50%;pointer-events:none;color:var(--gold)}
+#contactRing b{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
+#contactRing b+b{rotate:180deg}
+#contactRing b i{content:"";display:block;position:absolute;inset:0;border:2px solid;border-radius:50%;clip-path:inset(0 0 0 50%)}
+#contactRing span{position:absolute;bottom:95%;left:150%;font-size:14px;font-weight:600;white-space:nowrap;line-height:1.3;color:#ffe383;text-shadow:0 1px 3px #0f367a}
+#contactRing strong{display:block;color:white;letter-spacing:-.04em;font-size:clamp(19px,1.8vw,30px);font-weight:520;font-variant-numeric:tabular-nums}
+#practice,#quick:has(#welcome:not([hidden])) #extras,#quick:has(#welcome:not([hidden])) #viewer{
+  width:min(660px,100% - 2 * var(--gutter));margin-inline:auto;
+}
+#practice{padding-top:clamp(22px,5vh,58px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#pickHelp{margin:0;max-width:100%}
+#pickHelp[open]{width:100%}
+#quick #pickHelp p{color:#293e5b;margin:8px 0;max-width:55ch}
+#practice a,#practice summary,#quick:has(#welcome:not([hidden])) #extras :is(button,a){color:#143667;margin:0;font-size:15px}
+#pickHelp a{display:inline-flex;min-height:44px;align-items:center}
+#quick:has(#welcome:not([hidden])) #viewer{margin-top:16px;--text:#10223a;--soft:#40536c;--line:#bbc7d8;--ball:#154a9d;--bg:#f1f3f6;color-scheme:light}
+#viewer.lesson #shotCourt,#demo{border-radius:2px}
+#viewer.lesson :is(#cameraLabel,#tag){display:none}
+#viewer.lesson #angle{color:white;--ball:#ffda62}
+#viewer.lesson #caption{color:#314764;min-height:0}
+#viewer.lesson #toggle:hover{color:white}
+#quick:has(#welcome:not([hidden])) #extras{padding-bottom:32px;border-color:#bdcad9}
+#quick:has(#welcome:not([hidden])) #compareLink{width:auto}
+#quick:has(#welcome:not([hidden])) :is(#practice,#extras,#viewer) :focus-visible{outline-color:#14489a}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  #openingShot{
+    min-height:max(660px,100svh);align-items:stretch;padding:clamp(75px,10.8svh,130px) var(--gutter) max(24px,4svh);
+  }
+  #lesson{display:flex;flex-direction:column}
+  #quick #welcome h2{max-width:8em;font-size:clamp(31px,min(10.35vw,5.6svh),86px);line-height:1.01}
+  #quick #cost{margin-top:auto;padding-top:max(345px,47svh);font-size:clamp(16px,2.2svh,24px)}
+  #actions{margin-top:clamp(16px,2.65svh,30px);max-width:none}
+  #quick #actions .big{width:100%;min-height:54px}
+  #soundLine{bottom:calc(4svh + 54px + clamp(16px,2.65svh,30px) + clamp(44px,6svh,66px) + max(48px,6.5svh))}
+  #soundLine canvas{height:clamp(36px,5.8svh,72px)}
+  #needle{height:clamp(46px,7.5svh,86px)}
+  #soundLine i{top:calc(-1 * clamp(24px,3.8svh,50px));width:8px;height:8px}
+  #courtFilm::after{background:linear-gradient(#0526619e,transparent 35%,transparent 57%,#07265ab3 88%)}
+  #contactRing span{left:auto;right:102%;bottom:86%;font-size:13px;text-align:right}
+  #quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:14px}
+}
+@media(max-width:370px){
+  #quick:has(#welcome:not([hidden])) #extras :is(button,a),#practice a,#practice summary{font-size:13px}
+}
+#contactRing,#spike,#needle{opacity:0}
+#openingShot:has(.opening,#quickError) #soundLine,#openingShot:has(.opening,#quickError) #contactRing{visibility:hidden}
+#openingShot:has(.opening,#quickError) #courtFilm{opacity:.22}
+
+#courtFilm::before{content:"";position:absolute;inset:0;background-image:url(data:image/jpeg;base64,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);opacity:.20;mix-blend-mode:soft-light}
+#courtFilm .lines{position:absolute;top:-12.5%;left:-12.5%;width:125%;height:125%;opacity:.74}
+#viewer.lesson #phases button{min-height:54px;padding-inline:0}
+#quick:has(#welcome:not([hidden])) #viewer.lesson #phases button{white-space:nowrap}
+@media(max-width:370px){#viewer.lesson #phases button{font-size:11px}}
+
+#courtFilm .swing{transform-origin:85.5% 28.125%}
+#courtFilm .lines{mask-image:linear-gradient(90deg,transparent 2%,#000 48%)}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  #courtFilm .lines{mask-image:linear-gradient(transparent 25%,#000 42%)}
+}
+
+#quick #actions:has(.opening,#quickError){max-width:100%}
+#quick #actions:has(.opening,#quickError) :is(.opening,#quickError){max-width:min(100%,540px);overflow-wrap:anywhere}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  #openingShot:has(.opening,#quickError){align-items:start}
+  #quick #openingShot:has(.opening,#quickError) #cost{padding-top:28px}
+}
+#viewer.lesson #tempo{
+  appearance:none;height:44px;min-width:62px;padding:0 21px 0 8px;border-radius:3px;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23143667' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") right 7px center/11px auto no-repeat;
+}
 </style>
 </head>
 <body>
@@ -360,35 +444,40 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 </header>
 <section id="quick" aria-label="Review one shot">
   <div id="welcome">
-    <div id="lesson">
-      <div class="eyebrow">Example lesson · Defending a lob</div>
-      <h2>You're still <em>moving back.</em></h2>
-      <p id="cost">You want to hold the net. You hit with your right foot behind the service line, then step even deeper. Now you have to brake before you can move in.</p>
-      <p class="cue"><strong>Turn early. Decide at the service line.</strong>Balanced behind the ball? Hit deep and move in. Still retreating? Let the lob bounce and play it off the back glass.</p>
+    <div id="openingShot">
+      <div id="courtFilm" role="img" aria-label="The traced swing stops where the ball meets the racket.">
+        <canvas class="lines"></canvas>
+        <canvas class="swing"></canvas>
+      </div>
+      <button id="loopControl" type="button" aria-label="Pause replay" hidden>Pause</button>
+      <div id="lesson">
+        <h2>Freeze your swing at contact.</h2>
+        <p id="cost">Pick a clip of your game. It stays private to you.</p>
+        <div id="actions">
+          <label class="pick big">
+            Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
+          </label>
+        </div>
+      </div>
+      <div id="soundLine" aria-hidden="true">
+        <canvas></canvas>
+        <div id="needle"></div>
+        <div id="spike"></div>
+      </div>
+      <div id="contactRing" aria-hidden="true">
+        <b><i></i></b><b><i></i></b>
+        <span>Contact<strong>0.00 s</strong></span>
+      </div>
     </div>
-    <div id="actions">
-      <label class="pick big">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" stroke-linejoin="round"/>
-        </svg>
-        Choose my video<input id="pickVideo" type="file" accept="video/*" name="video">
-      </label>
-      <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
-          <path d="M8 6l6 4-6 4z" fill="currentColor"/>
-        </svg>
-        Full demo · 19s
-      </a>
+    <div id="practice">
+      <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">Watch demo · 19s</a>
+      <details id="pickHelp">
+        <summary>Video won't open?</summary>
+        <p>On iPhone, tap Share in Photos, then Save to Files. Open this page in Safari and choose the saved file.</p>
+        <p>For a long match, save a short copy with a few seconds on each side of the shot.</p>
+        <p><a href="https://www.npmjs.com/package/mediabunny/v/1.66.8" rel="noreferrer">Mediabunny (MPL-2.0)</a> · <a href="https://github.com/wasmpeg/wasmpeg/tree/v1.0.1" rel="noreferrer">wasmpeg with FFmpeg (LGPL-2.1-or-later)</a></p>
+      </details>
     </div>
-    <small>The app suggests hits for you to check. It downloads a sound reader (0.8 MB). Your video stays on this device.</small>
-    <details id="pickHelp">
-      <summary>Video won't open?</summary>
-      <p>If your browser can't play a clip, Padel Replay downloads a free video reader from jsDelivr (up to 8.4 MB). Your video stays on this device.</p>
-      <p>Video readers include <a href="https://www.npmjs.com/package/mediabunny/v/1.66.8" rel="noreferrer">Mediabunny (MPL-2.0)</a> and <a href="https://github.com/wasmpeg/wasmpeg/tree/v1.0.1" rel="noreferrer">wasmpeg with FFmpeg (LGPL-2.1-or-later)</a>.</p>
-      <p>On iPhone, open the video in Photos. Tap Share, then Save to Files. Come back to this page in Safari, tap Choose my video and pick the saved file.</p>
-      <p>For a long match, try saving a new clip with a few seconds on either side of the shot. Keep your original.</p>
-    </details>
   </div>
   <div id="edit" hidden>
     <div id="editText">
@@ -483,7 +572,6 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   <div id="extras">
     <div id="compareLink">
       <button id="moreTools" class="text">Compare two clips <span aria-hidden="true">→</span></button>
-      <small>Line up a winner and a miss at contact to see what changed.</small>
     </div>
     <button id="removeClip" class="text" hidden>Close video</button>
     <a href="https://github.com/willmather95/padel-replay" rel="noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
@@ -2446,6 +2534,8 @@ function prepareCourt(){
 function courtSpace(c){
   c.translate(screen.width*.60,0);c.scale(2.25,2.25);c.translate(-118,-18);
 }
+const player=tracedPlayer(ctx);
+function tracedPlayer(ctx){
 function poly(points,fill){
   ctx.fillStyle=fill;ctx.beginPath();
   for(const p of points)ctx.lineTo(...p);
@@ -2508,6 +2598,8 @@ function player(p,ms){
     circle(ctx,...ball,5,'#16305855');
     circle(ctx,...ball,4.3,'#faff65');circle(ctx,ball[0]-.9,ball[1]-1.6,1.4,'#fff');
   }
+}
+return player;
 }
 function markJoint(a,b,c){
   for(const [start,end] of [[a,b],[b,c]]){
@@ -3077,7 +3169,186 @@ demo.onclose=()=>{
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
 setStage('example');setupViewer();
-if(!reduced.matches&&!document.hidden)replay();
+// The home reel is independent of the editor and its camera clock.
+function homeReel(){
+  // Source of the opening replay. Use the original hand-corrected trace
+  // at native display resolution, including the setup and contact posters.
+  // Excerpt timing comes from the timecode burnt into demo.mp4.
+  // Stereo mean, 48 kHz PCM, 10 ms RMS bins, square-root display scale.
+  // Each [time, check] pair comes from hitDetector().finish().
+  const shot={
+    clip:'demo.mp4',contact:4.7,cut:2.6,
+    // The source supplies frames for setup, motion and the frozen poster.
+    // A camera source can draw its poster or film into the same canvas.
+    poster:0,setup:-500,draw:drawTrace,
+    pose(t){
+      if(t<1.5)return Math.min(0,this.setup*(1-t/this.marks[0][0]));
+      if(t<this.cut)return (t-1.5)*409;
+      return (t-this.contact)*1000/6;
+    },
+    marks:[[1.068,true],[4.7,false]],
+    wave:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,10,16,23,28,36,36,46,52,53,58,58,62,59,66,69,64,71,70,74,68,71,63,58,56,60,85,106,108,209,241,192,213,143,142,171,160,139,116,149,150,143,105,95,95,80,78,71,65,55,52,49,39,36,32,22,18,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,8,14,23,31,38,47,51,59,59,69,71,76,84,86,93,95,81,88,91,91,91,90,91,83,76,72,70,58,58,47,39,32,33,153,135,111,96,81,69,58,49,41,34,29,24,20,17,15,12,10,9,7,6,5,4,4,3,3,2,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,12,18,24,36,41,51,50,57,66,68,70,84,83,82,86,89,76,85,90,96,85,80,79,68,72,94,112,125,144,255,221,246,169,148,186,187,152,133,143,179,151,141,106,105,96,80,85,76,62,60,56,44,41,37,26,22,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,139,144,120,102,86,71,60,52,43,36,30,26,22,18,15,13,11,9,8,6,5,5,4,3,3,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,11,18,25,31,40,47,51,55,57,66,61,74,69,68,73,77,79,79,73,80,78,74,71,67,62,53,54,56,41]
+  };
+  const hero=$('#openingShot'),control=$('#loopControl'),court=$('#courtFilm .swing'),c=court.getContext('2d');
+  const strip=$('#soundLine'),wave=$('#soundLine canvas'),needle=$('#needle'),spike=$('#spike');
+  const ring=$('#contactRing'),halves=ring.querySelectorAll('i'),label=ring.querySelector('span');
+  const duration=shot.wave.length/100,at=shot.contact/duration;
+  const dots=shot.marks.map(([t,check])=>{
+    const dot=document.createElement('i');
+    dot.classList.toggle('check',check);dot.style.left=100*t/duration+'%';
+    strip.append(dot);return {t,dot};
+  });
+  const paintPlayer=tracedPlayer(c);
+  const courtLines=$('#courtFilm .lines');
+  let scale=1;
+  function drawTrace(ms){
+    const p=sampleTrace(ms);
+    c.clearRect(0,0,court.width,court.height);
+    c.save();c.scale(scale,scale);c.translate(154,-77);
+    paintPlayer(p,ms);
+    // Keep the trail on the hand, including through the slow second pass.
+    const end=Math.min(ms,150),start=Math.max(-500,ms-350);
+    for(let t=start;t<end;t+=8){
+      c.globalAlpha=(.16+.84*(t-start)/350)*(1-ease((ms-100)/85));
+      line(c,sampleTrace(t).rw,sampleTrace(Math.min(t+8,end)).rw,'#ffce51',1.25);
+    }
+    c.restore();
+  }
+  // WebKit stalls if playbackRate is changed on every frame. Change it
+  // only at the cut, then ease the trace and playhead together to rest.
+  function reelTime(){
+    const t=Math.min(film.currentTime,shot.contact);
+    return t<shot.cut?t:shot.contact-(shot.contact-t)**2/(shot.contact-shot.cut);
+  }
+  function layout(){
+    const box=hero.getBoundingClientRect(),track=strip.getBoundingClientRect();
+    if(!box.width)return;
+    const x=track.left-box.left+track.width*at,base=track.top-box.top;
+    const tall=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches;
+    const unit=tall?Math.min(box.width/224,base/383):Math.min(box.width/461,base/290);
+    const y=base*(tall ? .483 : .326),radius=23.5*unit;
+    // The same coordinate transform anchors the court, racket and ring.
+    // Keep the animation layer tight around the player on high-DPI phones.
+    const dpi=Math.min(devicePixelRatio,2);
+    scale=unit*dpi;
+    court.width=Math.round(400*scale);court.height=Math.round(320*scale);
+    Object.assign(court.style,{width:400*unit+'px',height:320*unit+'px',left:x-342*unit+'px',top:y-90*unit+'px'});
+    const ox=x+box.width/8,oy=y+box.height/8;
+    courtLines.width=Math.round(1.25*box.width*dpi);courtLines.height=Math.round(1.25*box.height*dpi);
+    courtLines.style.transformOrigin=ox+'px '+oy+'px';
+    const lines=courtLines.getContext('2d');
+    lines.scale(dpi,dpi);lines.translate(ox,oy);lines.scale(unit,unit);
+    line(lines,[-1800,134],[1800,99],'#e5f1ff',3.6);
+    line(lines,[32,-1600],[40,133],'#e5f1ff',3.6);
+    shot.draw(hold||reduced.matches||blocked?shot.poster:shot.pose(reelTime()));
+    Object.assign(ring.style,{width:2*radius+'px',height:2*radius+'px',left:x+'px',top:y+'px'});
+    Object.assign(spike.style,{left:at*100+'%',height:base-y-radius+'px'});
+    const n=Math.round(track.width/2.4);
+    wave.width=n*5;wave.height=144;
+    const pen=wave.getContext('2d');
+    pen.fillStyle='#fff';pen.fillRect(0,71,wave.width,2);
+    for(let i=0;i<n;i++){
+      const a=Math.floor(i*shot.wave.length/n),b=Math.ceil((i+1)*shot.wave.length/n);
+      const height=Math.max(...shot.wave.slice(a,b))*72/255;
+      pen.fillRect(5*i,72-height,3,2*height);
+    }
+  }
+  const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x,0,1));
+  function position(t,hold){
+    const fade=1-ease((hold-5)/1.1);
+    // Keep the first follow-through above the waveform. The measured
+    // replay then pushes in to meet the stationary contact marker.
+    const push=ease((t-shot.cut)/(shot.contact-shot.cut));
+    courtLines.style.transform=court.style.transform='scale('+(.82+.18*push)+')';
+    needle.style.transform='translateX('+100*t/duration+'%)';
+    needle.style.opacity=fade;
+    for(const {t:hit,dot} of dots){
+      const lit=ease((t-hit+.01)*6+hold*2);
+      dot.style.opacity=(.35+.65*lit)*fade;
+      dot.style.transform='scale('+(.67+.33*lit)+')';
+    }
+    spike.style.opacity=ring.style.opacity=fade;
+    spike.style.transform='scaleY('+ease(hold/1.25)+')';
+    const arc=ease((hold-1.12)/1.48)*360;
+    halves[0].style.transform='rotate('+Math.min(arc,180)+'deg)';
+    halves[1].style.transform='rotate('+Math.max(0,arc-180)+'deg)';
+    label.style.opacity=ease((hold-2)/.9);
+  }
+  const film=document.createElement('video');
+  film.muted=true;film.playsInline=true;
+  let visible=false,paused=false,blocked=false,raf=0,last=0,hold=0,frame=null,wrap=false;
+  const running=()=>visible&&!document.hidden&&!reduced.matches&&!paused&&!demo.open&&!blocked;
+  function still(){
+    shot.draw(shot.poster);
+    position(shot.contact,3);
+  }
+  function start(){
+    if(film.currentTime<shot.cut)film.playbackRate=.5;
+    film.play().catch(error=>{
+      if(error.name==='AbortError'||!running())return;
+      paused=true;sync();
+    });
+  }
+  function tick(now){
+    const dt=last?Math.min(100,now-last)/1000:0;last=now;
+    if(hold){
+      hold+=dt;
+      position(shot.contact,hold);
+      if(hold>=5)court.style.opacity=1-ease((hold-5)/1.1);
+      if(hold>=6.1){
+        frame=null;hold=0;wrap=true;film.currentTime=0;start();
+      }
+    }else if(!film.seeking&&film.readyState>=2){
+      const t=reelTime();
+      if(t>=shot.contact){
+        film.pause();hold=.001;
+        shot.draw(shot.poster);
+      }else{
+        const next=shot.pose(t);
+        if(next!==frame){shot.draw(next);frame=next}
+        if(t>=shot.cut&&film.playbackRate!==.25)film.playbackRate=.25;
+      }
+      if(wrap||Math.abs(t-shot.cut)<.3){
+        court.style.opacity=wrap?ease(t/.28):ease(Math.abs(t-shot.cut)/.24);
+        if(t>.28)wrap=false;
+      }else court.style.opacity=1;
+      position(t,hold);
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(raf);last=0;
+    control.hidden=reduced.matches||blocked;
+    control.toggleAttribute('data-paused',paused);
+    control.textContent=paused?'Play':'Pause';
+    control.setAttribute('aria-label',paused?'Play replay':'Pause replay');
+    if(!running()){
+      film.pause();
+      if(reduced.matches||blocked){court.style.opacity=1;still()}
+      return;
+    }
+    if(!film.src)film.src=shot.clip;
+    if(!hold)start();
+    raf=requestAnimationFrame(tick);
+  }
+  film.onerror=()=>{blocked=true;sync()};
+  control.onclick=()=>{paused=!paused;sync()};
+  reduced.addEventListener('change',()=>{
+    if(!reduced.matches){hold=0;frame=null;film.currentTime=0;paused=false;wrap=false;position(0,0);shot.draw(shot.setup)}
+    sync();
+  });
+  document.addEventListener('visibilitychange',sync);
+  new MutationObserver(sync).observe(demo,{attributes:true,attributeFilter:['open']});
+  const size=new ResizeObserver(layout);
+  size.observe(hero);size.observe(strip);
+  const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
+  layout();
+  position(0,0);
+  if(reduced.matches)still();
+  requestAnimationFrame(()=>view.observe(hero));
+}
+homeReel();
+
 })();
 </script>
 </body>
