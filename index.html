@@ -307,7 +307,7 @@ body:has(#quick:not([hidden]) #welcome:not([hidden])){background:#0a2c63}
 main:has(#quick:not([hidden]) #welcome:not([hidden])){
   max-width:none;padding:0;position:relative;background:#0a2c63;color:white;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
-  --gutter:clamp(20px,5.5vw,120px);--gold:#ffda62;
+  --gutter:clamp(20px,5.5vw,120px);--gold:#ffda62;--glass:#9dffef;
 }
 main:has(#quick:not([hidden]) #welcome:not([hidden])) header{
   position:absolute;top:clamp(10px,2.7svh,52px);left:var(--gutter);height:44px;
@@ -361,7 +361,19 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #contactRing b+b{rotate:180deg}
 #contactRing b i{content:"";display:block;position:absolute;inset:0;border:2px solid;border-radius:50%;clip-path:inset(0 0 0 50%)}
 #contactRing span{position:absolute;bottom:65%;left:calc(100% + 10px);font-size:clamp(14px,1.15vw,20px);font-weight:600;white-space:nowrap;line-height:1.3;color:white;text-shadow:0 1px 3px #0f367a}
-#contactRing strong{display:block;color:white;letter-spacing:-.04em;font-size:clamp(19px,1.8vw,30px);font-weight:520;font-variant-numeric:tabular-nums}
+#contactRing strong,#glassLabel{display:block;letter-spacing:-.035em;font-size:clamp(17px,1.68vw,30px);font-weight:600}
+#contactRing strong{color:#ffe58d}
+#contactRing span,#glassLabel{isolation:isolate}
+#contactRing span::before,#glassLabel::before{
+  content:"";position:absolute;inset:-65% -32%;z-index:-1;
+  background:radial-gradient(ellipse,#06296080 31%,transparent 72%);
+}
+#glassLabel{position:absolute;translate:0 -50%;color:var(--glass);text-shadow:0 1px 3px #0f367a;line-height:1.3;white-space:nowrap}
+#glassRoute{position:absolute;inset:0;width:100%;height:100%;color:var(--glass)}
+#glassRoute,#glassLabel{pointer-events:none;opacity:0}
+@media(min-width:761px) and (aspect-ratio>1/1) and (max-width:970px){
+  #contactRing span{bottom:103%;left:50%;translate:-50%;text-align:center}
+}
 #practice,#quick:has(#welcome:not([hidden])) :is(#extras,#viewer){
   width:min(1260px,100% - 2 * var(--gutter));margin-inline:auto;
 }
@@ -413,6 +425,8 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   #soundLine i{top:calc(-1 * clamp(24px,3.8svh,50px));width:8px;height:8px}
   #courtFilm::after{background:linear-gradient(#113d82,transparent 35%,transparent 56%,#0a2c63 98%)}
   #contactRing span{left:auto;right:94%;bottom:84%;font-size:13px;text-align:right}
+  #glassLabel{translate:-50% 0;width:29%;white-space:normal;text-align:center;text-wrap:balance}
+  #glassLabel,#contactRing strong{font-size:clamp(14px,4.3vw,24px)}
   #quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:14px}
 }
 @media(max-width:370px){
@@ -420,7 +434,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   #pickHelp summary,#quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:13px}
 }
 #contactRing,#spike,#needle{opacity:0}
-#openingShot:has(.opening,#quickError) #soundLine,#openingShot:has(.opening,#quickError) #contactRing{visibility:hidden}
+#openingShot:has(.opening,#quickError) #soundLine,#openingShot:has(.opening,#quickError) :is(#contactRing,#glassLabel,#glassRoute){visibility:hidden}
 #openingShot:has(.opening,#quickError) #courtFilm{opacity:.22}
 
 #courtFilm::before{content:"";position:absolute;z-index:1;inset:0;background-image:url(data:image/jpeg;base64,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);opacity:.33;mix-blend-mode:soft-light}
@@ -461,8 +475,20 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 <section id="quick" aria-label="Review one shot">
   <div id="welcome">
     <div id="openingShot">
-      <div id="courtFilm" role="img" aria-label="The traced swing stops where the ball meets the racket.">
-        <svg class="lines" aria-hidden="true" fill="none" stroke="#e5f1ff"><path/></svg>
+      <div id="courtFilm" role="img" aria-label="He hits the bandeja out of the air. He could wait for the bounce and hit it lower off the back glass.">
+        <svg class="lines" aria-hidden="true" fill="none" stroke="#e5f1ff">
+          <path/>
+          <g id="backGlass" opacity="0" stroke-width=".65">
+            <path d="M-135 96V-220H220V50Z" fill="#abe7ff" fill-opacity=".13" stroke="none"/>
+            <path d="M-135 96L220 50M-38 83V-220M104 65V-220" opacity=".65"/>
+            <path d="M-38 80V-220M104 65V-220" stroke-width="2" opacity=".15"/>
+            <path d="M-35 -11l10 -16m-5 15 7 -11M80 36l8 -12m-4 13 5 -8" opacity=".55"/>
+            <g fill="#e5f1ff" stroke="none">
+              <circle cx="-35" cy="79" r=".9"/><circle cx="-41" cy="80" r=".9"/>
+              <circle cx="101" cy="62" r=".9"/><circle cx="107" cy="61" r=".9"/>
+            </g>
+          </g>
+        </svg>
         <canvas class="swing"></canvas>
       </div>
       <button id="loopControl" type="button" aria-label="Pause replay" hidden>Pause</button>
@@ -482,8 +508,25 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
       </div>
       <div id="contactRing" aria-hidden="true">
         <b><i></i></b><b><i></i></b>
-        <span>Contact<strong>0.00 s</strong></span>
+        <span>Decision<strong>Out of the air.</strong></span>
       </div>
+      <svg id="glassRoute" aria-hidden="true" fill="none" stroke="currentColor">
+        <g stroke-linecap="round">
+          <path id="flight" opacity=".82" stroke-dasharray="2.4 2.8" stroke-width="1.1"/>
+          <ellipse id="floorMark" cx="-15" cy="96" rx="5" ry="1.7"/>
+          <g id="glassMark" transform="translate(-29 49)">
+            <circle r="2" fill="currentColor"/>
+            <path d="M-5 -3l-3 -2M-6 0h-4M-5 3l-3 2"/>
+          </g>
+          <circle id="ghostBall" r="4.5" fill="currentColor" fill-opacity=".55"/>
+          <g id="secondContact">
+            <circle cx="26" cy="62" r="14" stroke-width=".85"/>
+            <path opacity=".45" fill="currentColor" fill-opacity=".32" stroke-width=".7"
+              d="M-45 106q-2 -3 2 -4l6 1q10 -1 9 3t-10 2zM-30 121q-2 -3 2 -4l6 1q10 -1 9 3t-10 2z"/>
+          </g>
+        </g>
+      </svg>
+      <span id="glassLabel" aria-hidden="true">Off the glass.</span>
     </div>
     <div id="practice">
       <a id="watchDemo" href="demo.mp4" aria-haspopup="dialog">Watch demo <span>19 s</span></a>
@@ -3220,6 +3263,8 @@ function homeReel(){
   const hero=$('#openingShot'),control=$('#loopControl'),court=$('#courtFilm .swing'),c=court.getContext('2d');
   const strip=$('#soundLine'),wave=$('#soundLine canvas'),needle=$('#needle'),spike=$('#spike');
   const ring=$('#contactRing'),halves=ring.querySelectorAll('i'),label=ring.querySelector('span');
+  const glass=$('#backGlass'),route=$('#glassRoute'),flight=$('#flight'),ghost=$('#ghostBall');
+  const floorMark=$('#floorMark'),glassMark=$('#glassMark'),second=$('#secondContact'),glassLabel=$('#glassLabel');
   const duration=shot.wave.length/100,at=shot.contact/duration;
   const dots=shot.marks.map(([t,check])=>{
     const dot=document.createElement('i');
@@ -3247,18 +3292,18 @@ function homeReel(){
     colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));
     return g;
   }
-  // The racket sometimes leaves the source crop. Never bridge that gap.
+  // Keep just the last three frames of the racket arc, clear of the hip.
   function trail(ms){
-    const stop=Math.min(ms,150),length=132;
+    const stop=Math.min(ms,150),length=54;
     let prev;
     for(let t=stop-length;t<=stop;t+=6){
       if(t<shot.setup)continue;
       const point=sampleTrace(t).racket;
       if(point&&prev){
         const k=(t-stop+length)/length;
-        c.globalAlpha=k*(1-ease((ms-150)/90));
+        c.globalAlpha=Math.sqrt(k)*(1-ease((ms-150)/90));
         line(c,prev,point,gold,1.35*k);
-        if((stop-t)%36===0)circle(c,...point,.95,ice);
+        if((stop-t)%18===0)circle(c,...point,.95,ice);
       }
       prev=point;
     }
@@ -3320,7 +3365,9 @@ function homeReel(){
     const shoulder=lerp(ls,rs,.5),hip=lerp(lh,rh,.5);
     trail(ms);
     leg(lh,lk,la,true,ms>=250);leg(rh,rk,ra,false,false);
-    arm(ls,le,lw,true);
+    // Open the silhouette of the far arm around contact. Keep the hitting arm exact.
+    const lift=ease((ms+150)/120)*(1-ease((ms-32)/65));
+    arm(ls,[le[0]+11*lift,le[1]+3*lift],[lw[0]+10*lift,lw[1]-1*lift],true);
     const swing=()=>{bat(rw,racket,ms);arm(rs,re,rw,false)};
     if(ms>190)swing();
     local(shoulder,hip,d=>{
@@ -3362,7 +3409,33 @@ function homeReel(){
     }
   }
 
-  const cut=shot.cut/.5,contact=cut+(shot.contact-shot.cut)/.25,cycle=contact+6.1;
+  const cut=shot.cut/.5,contact=cut+(shot.contact-shot.cut)/.25,cycle=contact+12.8;
+  // Illustrated alternative in trace units relative to the ring. Follow the lob
+  // to the floor, up to the rear pane and back out to a lower strike.
+  function glassOption(hold){
+    glass.style.opacity=ease((hold-3.1)/1.25);
+    route.style.opacity=ease((hold-3.7)/.6);
+    const finish=ease((hold-7.65)/.85);
+    second.style.opacity=glassLabel.style.opacity=finish;
+    if(hold<=3.7)return;
+    const drop=clamp((hold-3.7)/1.65,0,1),rise=clamp((hold-5.35)/1.05,0,1);
+    const back=clamp((hold-6.4)/1.55,0,1);
+    const u=back*(1+back-back*back);
+    let point=[-1,-7],path='M'+point;
+    function arc(control,end,t){
+      if(!t)return;
+      const mid=lerp(point,control,t);
+      point=lerp(mid,lerp(control,end,t),t);
+      path+=' Q'+mid+' '+point;
+    }
+    arc([-7,23],[-15,96],drop*drop*(2-drop));
+    arc([-22,59],[-29,49],rise);
+    arc([-1,36],[26,62],u);
+    flight.setAttribute('d',path);
+    ghost.setAttribute('cx',point[0]);ghost.setAttribute('cy',point[1]);
+    floorMark.style.opacity=ease(rise*5);
+    glassMark.style.opacity=ease(back*6);
+  }
   function reelTime(seconds){
     if(seconds<cut)return seconds*.5;
     const remaining=clamp((contact-seconds)/(contact-cut),0,1);
@@ -3392,12 +3465,16 @@ function homeReel(){
     court.width=Math.round(width*250/380);court.height=width;
     c.setTransform(court.width/250,0,0,width/380,0,0);
     Object.assign(court.style,{width:250*unit+'px',height:380*unit+'px',left:x-188*unit+'px',top:y-167*unit+'px',transformOrigin:188*unit+'px '+167*unit+'px'});
-    const sx=x+unit*(tall?47:82),sy=y+116*unit;
-    lines.firstElementChild.setAttribute('d',`M0 ${sy+18} L${box.width} ${sy-6} M${sx-12} 0 L${sx} ${sy+14*unit}`);
+    const sx=box.width-unit*(tall?4:7),sy=y+116*unit;
+    lines.firstElementChild.setAttribute('d',`M0 ${sy+18} L${box.width} ${sy-6} M${sx-6} 0 L${sx} ${sy+14*unit}`);
     lines.setAttribute('stroke-width',3.2*unit);
     lines.style.setProperty('--start',start+'px');
     lines.style.setProperty('--end',base+'px');
     Object.assign(ring.style,{width:2*radius+'px',height:2*radius+'px',left:x+'px',top:y+'px'});
+    const anchor=`translate(${x} ${y}) scale(${unit})`;
+    glass.setAttribute('transform',anchor);
+    route.firstElementChild.setAttribute('transform',anchor);
+    Object.assign(glassLabel.style,{left:x+(tall?28:40)*unit+(tall?0:10)+'px',top:y+(tall?81:58)*unit+'px'});
     Object.assign(spike.style,{left:at*100+'%',height:base-y-radius+'px'});
     const n=Math.round(track.width/2.4);
     wave.width=n*5;wave.height=144;
@@ -3411,10 +3488,11 @@ function homeReel(){
     frame=null;previousPush=null;render();
   }
   function render(){
-    const seconds=reduceMotion?contact+3:elapsed;
+    const seconds=reduceMotion?contact+9:elapsed;
     const t=reelTime(seconds),hold=Math.max(0,seconds-contact);
     const ms=shot.pose(t);
-    if(hold>3&&frame===ms&&label.style.opacity==='1')return;
+    if(hold>8.5&&frame===ms&&glassLabel.style.opacity==='1')return;
+    glassOption(hold);
     if(frame!==ms){drawTrace(ms);frame=ms}
     // A single pose per frame, with hard cuts at the replay and loop seams.
     const push=ease((seconds-cut)/(contact-cut));
