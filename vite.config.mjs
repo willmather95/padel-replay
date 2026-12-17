@@ -30,7 +30,7 @@ export default defineConfig({
         }
         const add = (fileName, source) => this.emitFile({ type: "asset", fileName, source });
         // Serve committed bytes only, so Cloudflare always matches the GitHub Pages copy.
-        const served = ["index.html", "demo.mp4", "footwork.mp4", "replay.png"];
+        const served = ["index.html", "demo.mp4", "footwork.mp4", "replay.png", "share.jpg"];
         const dirty = execFileSync("git", ["status", "--porcelain", "--", ...served], { encoding: "utf8" });
         if (dirty.trim()) throw new Error("Commit these files before building:\n" + dirty);
         const html = readFileSync("index.html");
