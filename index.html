@@ -192,6 +192,33 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 #frame{margin:auto;height:auto;width:auto;max-width:100%;max-height:58vh;aspect-ratio:auto;border-radius:10px;touch-action:manipulation}
 #frame[tabindex]{cursor:crosshair;outline-offset:2px}
 #trim .row{margin:7px 0}
+.hitRail{position:relative;flex:1;min-width:0}
+.hitRail input{display:block}
+.hitRail canvas{position:absolute;bottom:2px;left:8px;width:calc(100% - 16px);height:9px;aspect-ratio:auto;object-fit:fill;pointer-events:none}
+.hitInfo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--soft);font-size:13px;min-height:36px}
+.hitCount,.hitHint{display:block;min-height:1.5em;font-size:13px;color:var(--soft)}
+.hitSummary{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px}
+.hitCount{white-space:nowrap;font-weight:650}
+.hitControls .undoHit{flex:none}
+.pane .hitSummary{flex-direction:column;justify-content:flex-start;align-items:start;min-height:68px}
+.pane .hitHint{min-height:3em}
+.pane .manual,#trim{display:flex;flex-direction:column}
+.pane .hitControls{display:contents}
+.pane .hitInfo,.pane .hitGuide{order:1}
+#trim .buttons{order:-1}
+#edit:has(#trim:not([hidden])){align-items:start}
+.hitCount.strong{color:var(--ball)}
+.hitGuide,#quick .hitGuide{font-size:13px;color:var(--soft);margin:6px 0}
+.hitGuide strong{color:var(--text)}
+.hitStatus{flex:1 1 140px}
+.hitInfo button{margin-left:auto}
+.pane .hitInfo{gap:4px;margin:4px 0}
+.hitControls .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));margin:3px 0 8px}
+.hitControls button{font-size:13px;padding:6px}
+@media(max-width:500px){
+  #trim .hitControls .actions{grid-template-columns:repeat(2,1fr)}
+  .pane .hitControls .actions{grid-template-columns:1fr}
+}
 .buttons button{min-width:50px}
 #watch{flex:1}
 #framing{margin-top:17px}
@@ -286,6 +313,32 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   #quick #welcome h2{font-size:clamp(1.42rem,7.7vw,1.8rem)}
   #quick p{font-size:15px}
 }
+/* Keep variable help and progress below the touch controls. */
+@media(max-width:800px){
+  #edit:has(#trim:not([hidden])){align-items:stretch}
+  #editScreen:has(#trim:not([hidden])),#trim,#trim .hitControls{display:contents}
+  #edit:has(#trim:not([hidden])) #frame{order:1;margin:12px auto 0}
+  #trim .row,#trim .actions,#trim .hitSummary,#trim .hitHint,#trim .buttons{order:1}
+  #trim .hitInfo,#trim .hitGuide{order:3}
+  #quick #edit:has(#trim:not([hidden])) #stamp{margin-top:8px}
+}
+@media(min-width:660px) and (max-height:500px) and (orientation:landscape){
+  main:has(#edit:not([hidden]) #trim:not([hidden])){max-width:1100px;padding:8px 16px}
+  main:has(#edit:not([hidden]) #trim:not([hidden])) header{padding:0 0 6px}
+  #quick:has(#edit:not([hidden]) #trim:not([hidden])){padding-top:8px}
+  #edit:has(#trim:not([hidden])){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:8px 20px;align-items:start}
+  #editScreen:has(#trim:not([hidden])){display:contents}
+  #edit:has(#trim:not([hidden])) #frame{grid-area:1/1;max-height:46vh;margin:0 auto}
+  #edit:has(#trim:not([hidden])) #editText{display:block;grid-area:2/1}
+  #edit:has(#trim:not([hidden])) #prompt{font-size:20px}
+  #quick #edit:has(#trim:not([hidden])) #directions{font-size:14px;margin-top:4px}
+  #quick #edit:has(#trim:not([hidden])) #stamp{margin-top:6px;min-height:44px;padding:6px 12px}
+  #trim{display:flex;grid-area:1/2/3/3;min-width:0}
+  #trim .buttons{order:-1}
+  #trim .row{order:0;margin:3px 0}
+  #trim .hitControls{display:block}
+  #trim .hitControls .actions{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
@@ -328,7 +381,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
         Full demo · 19s
       </a>
     </div>
-    <small>Choose a clip to check your own footwork. No account needed.</small>
+    <small>The app suggests hits for you to check. It downloads a sound reader (0.8 MB). Your video stays on this device.</small>
     <details id="pickHelp">
       <summary>Video won't open?</summary>
       <p>If your browser can't play a clip, Padel Replay downloads a free video reader from jsDelivr (up to 8.4 MB). Your video stays on this device.</p>
@@ -340,7 +393,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   <div id="edit" hidden>
     <div id="editText">
       <h2 id="prompt" tabindex="-1">Find the hit</h2>
-      <p id="directions">Drag to the moment your racket touches the ball. Use − and + to get closer.</p>
+      <p id="directions">Drag to your shot, then tap Mark contact.</p>
       <div id="framing" hidden>
         <label for="size">Frame size</label>
         <input id="size" type="range" min="20" max="100" step="1" value="78">
@@ -382,7 +435,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
       </table>
       <p id="footnote"></p>
     </div>
-    <small id="precision">2D estimates from this camera angle. Check the lines against your body. A gap means the joint was unclear.</small>
+    <small id="precision">Check the lines against your body.</small>
     <details id="recovery">
       <summary>Trying to hold the net after a lob?</summary>
       <p>Compare contact with the finish. Use a court line as your reference. Where did your next step take you?</p>
@@ -460,7 +513,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 </div>
 <p id="feedback" class="notice" role="alert"></p>
 <details><summary>How to compare two shots</summary>
-<p>Open a short clip in A and a second in B. The first clip replaces both illustrations. One clip works too. Drag each small slider to the instant the racket meets the ball and choose Set hit. Use the − and + buttons for 1/60 second adjustments.</p>
+<p>Open a short clip in A and a second in B. The first clip replaces both illustrations. One clip works too. Drag each slider to contact. Choose Set hit. Use the − and + buttons for 1/60 second adjustments.</p>
 <p>Choose Contact and drag the shared slider to compare both swings. If both shots came back, you can also mark the next hit in each clip with Set reply. Their hit then pauses each clip at its return.</p>
 <p>To zoom in, select Crop and tap two opposite corners around one player. Leave room for the full movement. Pin foot lets you mark a shoe at contact. The gold ring stays there so you can judge the next step. A contact ghost blends in the contact frame.</p>
 <p>Select Full frame to check the other players without losing your crop. Use similar shots and camera angles. A still frame cannot tell you how your weight is distributed. The demo shows invented examples. Save still includes both visible views and overlays. Get permission before sharing footage.</p>
@@ -496,6 +549,22 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
   <button type="button" class="cancelLoad">Cancel</button>
 </div>
 </template>
+<template id="hitControls">
+<div class="hitControls">
+  <div class="hitSummary">
+    <span class="hitCount" role="status"></span>
+    <button class="undoHit" hidden>Undo removal</button>
+  </div>
+  <div class="actions">
+    <button class="previousHit">Previous hit</button><button class="nextHit">Next hit</button>
+    <button class="addHit">Add hit</button><button class="removeHit" aria-keyshortcuts="Delete Backspace">Remove hit</button>
+  </div>
+  <span class="hitHint"></span>
+  <div class="hitInfo"><span class="hitStatus" role="status"></span>
+    <button class="cancelHits" hidden>Cancel</button><button class="retryHits" hidden>Find hits again</button></div>
+  <p class="hitGuide"><strong>Beta. Suggested hits.</strong><br>Use Next hit to step through the marks.<br>Gold: likely hit. Gray: check it.<br>Missed a soft feed or scoop? Pause on it and tap Add hit.<br>Marked a bounce or another player's shot? Tap its mark, then tap Remove hit.</p>
+</div>
+</template>
 <template id="panel">
 <section class="pane">
 <div class="line"><div class="title"><span class="letter"></span><span class="name"></span></div><label class="pick">Open clip<input type="file" accept="video/*"></label></div>
@@ -504,7 +573,7 @@ button.text:hover,#extras a:hover,#adjust,#undo{text-decoration:underline;color:
 <div class="manual" hidden>
 <div class="bar"><button class="back">−</button><input type="range" min="0" max="1" step="any" value="0"><button class="next">+</button></div>
 <div class="actions"><button class="hit">Set hit</button><button class="answer">Set reply</button></div>
-<div class="actions"><button class="crop">Crop</button><button class="pin">Pin foot</button><button class="clear">Clear marks</button></div>
+<div class="actions"><button class="crop">Crop</button><button class="pin">Pin foot</button><button class="clear">Clear hit and crop</button></div>
 </div>
 <p class="copyNote"></p>
 <p class="notice" role="status"></p>
@@ -694,6 +763,358 @@ function readerLimits(coarse,memory){
   const small=coarse||memory<=4;
   return {maxBytes:small?400000000:900000000,maxSeconds:small?180:600,maxOutput:(small?192:512)*1024*1024};
 }
+// Four millisecond bins and a quarter-second PCM ring. Compare the crack
+// with the next 20 ms. A pitched squeak or low thud can be just as loud.
+function hitDetector(origin=0){
+  const levels=new Float32Array(96),starts=new Float64Array(96),candidates=[];
+  let bins=0,count=0,energy=0,previous=0,at=0,lastEnd,peak=0;
+  let rate,ring,offset=0,size,real,imag,hann,cos,sin;
+  function prepare(hz){
+    rate=hz;
+    size=2**Math.round(Math.log2(rate*.022));
+    ring=new Float32Array(Math.ceil(rate*.25));
+    real=new Float64Array(size);imag=new Float64Array(size);
+    hann=real.map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(size-1)));
+    cos=real.map((_,i)=>Math.cos(2*Math.PI*i/size));
+    sin=real.map((_,i)=>-Math.sin(2*Math.PI*i/size));
+  }
+  // Windowed radix-2 FFT. Reuse the scratch space at every local peak.
+  function spectrum(center){
+    const from=offset-Math.round((bins-center-.5)*Math.round(rate/250))-size/2;
+    for(let i=0,j=0;i<size;i++){
+      real[j]=ring[(from+i+ring.length)%ring.length]*hann[i];imag[j]=0;
+      let bit=size>>1;
+      while(j&bit){j^=bit;bit>>=1}
+      j^=bit;
+    }
+    for(let span=1;span<size;span*=2){
+      for(let start=0;start<size;start+=2*span){
+        for(let j=start;j<start+span;j++){
+          const k=j+span,h=(j-start)*size/(span*2);
+          const a=real[k]*cos[h]-imag[k]*sin[h],b=real[k]*sin[h]+imag[k]*cos[h];
+          real[k]=real[j]-a;imag[k]=imag[j]-b;real[j]+=a;imag[j]+=b;
+        }
+      }
+    }
+    let sum=0,moment=0,highest=0,body=0,ringing=0,air=0;
+    for(let i=1;i<size/2;i++){
+      const hz=rate*i/size;
+      if(hz>8000)break;
+      const power=(real[i]**2+imag[i]**2)*4/(size*size);
+      sum+=power;moment+=power*hz;highest=Math.max(highest,power);
+      if(hz>750&&hz<=1000)body+=power;
+      if(hz>2500&&hz<=3000)ringing+=power;
+      if(hz>6000)air+=power;
+    }
+    return {centroid:moment/(sum+1e-12),spread:db(sum)-db(highest),
+            body:db(body),ringing:db(ringing),air:db(air)};
+  }
+  function db(power){return 10*Math.log10(Math.max(1e-10,power))}
+  function bin(level,time){
+    const i=bins++;
+    levels[i%96]=level;starts[i%96]=time;
+    const k=i-32;
+    if(k<3)return;
+    const top=levels[k%96];
+    const value=j=>levels[(k+j)%96];
+    if(top< -70)return;
+    for(let j=Math.max(-4,-k);j<=6;j++)if(value(j)>top)return;
+    function mean(lo,hi){
+      const first=Math.max(-k,lo);
+      let total=0;
+      for(let j=first;j<=hi;j++)total+=value(j);
+      return total/(hi-first+1);
+    }
+    const rise=top-mean(-52,-3),attack=top-mean(-10,-3);
+    if(rise<7||attack<4)return;
+    const t=starts[k%96],strength=top+.5*rise;
+    const last=candidates.at(-1);
+    if(last&&t-last.t<.24&&strength<=last.strength)return;
+    const crack=spectrum(k),tail=spectrum(k+5);
+    if(crack.centroid<400)return;
+    const decay=top-mean(21,32);
+    if(decay<3)return;
+    // Compare low-mid body and higher overtones at onset and during
+    // decay. An isolated, high-contrast impulse can have no audible tail.
+    const air=rate>=16000?crack.air:crack.ringing;
+    const score=(top+crack.body+air+tail.body+tail.ringing+rise+decay+2*crack.spread)/5;
+    const isolated=rise>=32&&attack>=28&&decay>=24;
+    if(last&&t-last.t<.24)candidates.pop();
+    candidates.push({t,strength,top,score,isolated});
+  }
+  function push(mono,hz,time){
+    const width=Math.max(1,Math.round(hz/250));
+    if(hz!==rate||lastEnd===undefined||Math.abs(time-lastEnd)>.01){
+      prepare(hz);bins=energy=previous=offset=0;
+      count=((Math.round((time+origin)*rate)%width)+width)%width;
+      at=time;
+    }
+    for(let i=0;i<mono.length;i++){
+      if(!count)at=time+i/rate;
+      const x=mono[i],d=x-previous;
+      ring[offset++]=x;if(offset===ring.length)offset=0;
+      previous=x;peak=Math.max(peak,Math.abs(x));energy+=d*d;
+      if(++count>=width){
+        bin(db(energy/count),at);
+        count=energy=0;
+      }
+    }
+    lastEnd=time+mono.length/rate;
+  }
+  function finish(){
+    if(rate)push(new Float32Array(33*Math.round(rate/250)),rate,lastEnd);
+    // Normalize for microphone gain using the louder peaks. Keep the
+    // threshold conservative on quiet tracks with few transients.
+    const loudness=candidates.map(c=>c.top).sort((a,b)=>b-a);
+    const reference=loudness[Math.floor(loudness.length*.07)]??-20;
+    const gain=Math.max(-12,Math.min(30,-20-reference));
+    const times=[],weak=[],scores=[];
+    for(const {t,score,isolated} of candidates){
+      if(!isolated&&score+gain< -21)continue;
+      scores.push(isolated?0:score+gain);
+      times.push(t);weak.push(!isolated&&score+gain< -14);
+    }
+    return {times,weak,scores,reason:times.length?'':peak<.0001?'silent':'quiet'};
+  }
+  return {push,finish};
+}
+async function scanAudio(mb,input,origin,duration,progress,signal){
+  const track=await input.getPrimaryAudioTrack();
+  if(!track)return {times:[],reason:'missing'};
+  if(!await track.canDecode())throw Error('Unsupported audio');
+  const detector=hitDetector(origin),sink=new mb.AudioSampleSink(track);
+  let mono=new Float32Array(0),other=mono,read=false;
+  // Some decoders close gaps in the soundtrack while video keeps its
+  // original clock. Restart each minute to limit drift. Decode a short
+  // lead-in to warm up the codec, then consume each interval just once.
+  for(let from=0;from<duration;from+=60){
+    const to=Math.min(from+60,duration);
+    for await(const sample of sink.samples(origin+Math.max(0,from-.1),origin+to)){
+      try{
+        signal?.throwIfAborted();
+        const {numberOfFrames:n,numberOfChannels:channels,sampleRate:rate}=sample;
+        if(n>mono.length)mono=new Float32Array(n);
+        if(channels>1&&n>other.length)other=new Float32Array(n);
+        for(let c=0;c<channels;c++){
+          sample.copyTo(c?other:mono,{planeIndex:c,format:'f32-planar'});
+          if(c)for(let i=0;i<n;i++)mono[i]+=other[i];
+        }
+        if(channels>1)for(let i=0;i<n;i++)mono[i]/=channels;
+        const time=sample.timestamp-origin;
+        const start=Math.max(0,Math.round((from-time)*rate));
+        const end=Math.min(n,Math.round((to-time)*rate));
+        if(end<=start)continue;
+        read=true;
+        detector.push(mono.subarray(start,end),rate,time+start/rate);
+        progress((time+end/rate)/duration);
+      }finally{sample.close()}
+    }
+  }
+  if(!read)throw Error('No decoded samples');
+  return detector.finish();
+}
+
+// Follow small, moving yellow patches for a few frames. Require two
+// distinct runs that change velocity and meet close to the sound peak.
+function ballTurn(frames,at){
+  const runs=[];
+  for(let i=0;i+4<frames.length;i++){
+    const from=frames[i],to=frames[i+4],dt=to.t-from.t;
+    if(dt<.04||dt>.1)continue;
+    for(const p of from.points)for(const q of to.points){
+      const u=(q.x-p.x)/dt,v=(q.y-p.y)/dt,speed=Math.hypot(u,v);
+      if(speed<60||speed>1500)continue;
+      let hits=0;
+      for(const mid of frames.slice(i+1,i+4)){
+        const d=mid.t-from.t;
+        if(mid.points.some(m=>Math.hypot(p.x+u*d-m.x,p.y+v*d-m.y)<3+speed*.002))hits++;
+      }
+      if(hits===3)runs.push({x:p.x,y:p.y,u,v,speed,start:from.t,end:to.t});
+      if(runs.length>160)return null;
+    }
+  }
+  let best=0,lag=null;
+  for(const a of runs)for(const b of runs){
+    if(b.start<a.end||b.start-a.end>.1)continue;
+    const u=a.u-b.u,v=a.v-b.v,change=Math.hypot(u,v);
+    if(change<Math.max(220,.8*a.speed,.8*b.speed))continue;
+    const x=a.x+a.u*(b.start-a.start)-b.x,y=a.y+a.v*(b.start-a.start)-b.y;
+    const d=-(x*u+y*v)/change**2,t=b.start+d;
+    const miss=Math.hypot(x+u*d,y+v*d);
+    if(t<a.end-.008||d>.008||miss>5||Math.abs(at-t)>.16)continue;
+    const score=change/(1+miss);
+    if(score>best){best=score;lag=at-t}
+  }
+  return lag;
+}
+
+async function pictureLag(reader,at){
+  const {packets,decoder,ctx,signal}=reader;
+  signal?.throwIfAborted();
+  const start=Math.max(0,at-.25),end=at+.16;
+  const key=await packets.getKeyPacket(start,{verifyKeyPackets:true});
+  if(!key||start-key.timestamp>2.2)return null;
+  const frames=[];
+  let previous,done=false;
+  function read(frame){
+    const t=frame.timestamp/1e6;
+    if(t>=end||frames.length>=32){done=true;return}
+    if(t<start-.025)return;
+    const scale=Math.min(480/frame.displayWidth,270/frame.displayHeight);
+    const w=frame.displayWidth*scale,h=frame.displayHeight*scale;
+    ctx.drawImage(frame,(480-w)/2,(270-h)/2,w,h);
+    const data=ctx.getImageData(0,0,480,270).data;
+    if(previous){
+      const points=[];
+      for(let i=0;i<data.length;i+=4){
+        const g=data[i+1],r=data[i];
+        if(g<120||g-previous[i+1]<35||Math.min(r,g)-data[i+2]<35||r>g+20)continue;
+        const x=(i/4)%480,y=Math.floor(i/1920);
+        if(points.every(p=>(p.x-x)**2+(p.y-y)**2>36))points.push({x,y});
+        if(points.length>=16)break;
+      }
+      frames.push({t,points});
+    }
+    previous=data;
+  }
+  reader.output=frame=>{if(!done)read(frame)};
+  // Limit submissions, including pre-roll and reordered frames.
+  let count=0;
+  for await(const packet of packets.packets(key)){
+    signal?.throwIfAborted();
+    if(done||reader.failed||count>=160)break;
+    // Only timestamps are used here. Omit optional durations after a WebKit
+    // crash in RemoteVideoDecoderCallbacks::addDuration during decoding.
+    decoder.decode(new EncodedVideoChunk({
+      data:packet.data,type:packet.type,timestamp:packet.microsecondTimestamp
+    }));
+    count++;
+    if(decoder.decodeQueueSize>=8)await new Promise(resolve=>{reader.resume=decoder.ondequeue=resolve});
+  }
+  if(reader.failed)throw reader.failed;
+  // Drain this window before switching the output handler.
+  await decoder.flush();
+  if(reader.failed)throw reader.failed;
+  return done?ballTurn(frames,at):null;
+}
+
+// Use two separated groups of visible changes of direction. Medians
+// limit the influence of stray shoes, other balls and off-camera sounds.
+function fitLag(anchors,duration){
+  function median(values){
+    values.sort((a,b)=>a-b);
+    const i=values.length>>1;
+    return (values[i]+values[(values.length-1)>>1])/2;
+  }
+  function center(items){
+    if(items.length<6)return null;
+    const mid=median(items.map(a=>a.lag));
+    const close=items.filter(a=>Math.abs(a.lag-mid)<=.0334);
+    if(close.length<Math.max(5,items.length*.6))return null;
+    return {t:median(close.map(a=>a.t)),lag:median(close.map(a=>a.lag))};
+  }
+  const none={synced:false,reason:'evidence',offset:()=>0};
+  if(duration<90)return none;
+  const early=center(anchors.filter(a=>a.t<duration/2));
+  const late=center(anchors.filter(a=>a.t>=duration/2));
+  if(!early&&!late)return none;
+  const constant=(point,reason)=>({synced:true,reason,offset:()=>point.lag});
+  if(!early||!late)return constant(early||late,'oneEnd');
+  // With a jump, keep the smaller correction. Do not invent a slope.
+  if(late.t-early.t<duration/4||Math.abs(late.lag-early.lag)>.06){
+    return constant(Math.abs(early.lag)<=Math.abs(late.lag)?early:late,'jump');
+  }
+  return {synced:true,reason:'drift',offset(t){
+    const fraction=Math.max(0,Math.min(1,(t-early.t)/(late.t-early.t)));
+    return early.lag+fraction*(late.lag-early.lag);
+  }};
+}
+
+async function syncHits(mb,track,result,origin,duration,progress,signal){
+  const anchors=[];
+  const strong=result.times.filter((t,i)=>!result.weak[i]&&t>.25&&t<duration-.2);
+  const groups=[strong.filter(t=>t<duration/3),strong.filter(t=>t>2*duration/3)];
+  const viable=groups.filter(g=>g.length>=6);
+  if(!track)return {synced:false,reason:'video'};
+  if(!viable.length)return fitLag([],duration);
+  // Four gaps must fit within 40 to 100 ms. Check packet metadata first.
+  const {averagePacketRate:fps}=await track.computePacketStats(60);
+  if(!(fps>=45&&fps<=75))return {synced:false,reason:'rate'};
+  const config=await track.getDecoderConfig();
+  if(!config)return {synced:false,reason:'video'};
+  const ctx=new OffscreenCanvas(480,270).getContext('2d',{willReadFrequently:true,alpha:false});
+  ctx.imageSmoothingQuality='high';
+  signal?.throwIfAborted();
+  const reader={packets:new mb.EncodedPacketSink(track),ctx,signal};
+  const decoder=reader.decoder=new VideoDecoder({
+    output(frame){
+      try{if(!reader.failed&&!signal?.aborted)reader.output(frame)}
+      catch(error){reader.failed=error}
+      finally{frame.close()}
+    },
+    error(error){reader.failed=error;reader.resume?.()}
+  });
+  const total=viable.reduce((sum,g)=>sum+Math.min(g.length,48),0);
+  try{
+    decoder.configure(config);
+    let sampled=0;
+    for(const group of viable){
+      const count=Math.min(group.length,48),before=anchors.length;
+      for(let i=0;i<count;i++){
+        if(anchors.length-before+count-i<6){sampled+=count-i;break}
+        const t=group[Math.floor((i+.5)*group.length/count)];
+        const lag=await pictureLag(reader,t+origin);
+        if(lag!==null)anchors.push({t,lag});
+        progress(++sampled/total);
+      }
+    }
+  }finally{
+    // A packet read or cancellation can interrupt the per-window flush.
+    try{if(decoder.state==='configured')await decoder.flush()}
+    finally{if(decoder.state!=='closed')decoder.close()}
+  }
+  return fitLag(anchors,duration);
+}
+
+function contactTime(times,time,nudged){
+  if(nudged||!times.length)return time;
+  const near=times.reduce((best,t)=>Math.abs(t-time)<Math.abs(best-time)?t:best);
+  return Math.abs(near-time)<=.100001?near:time;
+}
+
+// Check both wrists in a single-player crop. Relative motion removes camera
+// drift. Require a distinct, continuous burst, not a lone misread joint.
+function wristPeak(audio,frames){
+  let best=0,time=audio;
+  for(const side of ['r','l']){
+    const points=frames.map(({joints:j})=>{
+      const w=j[side+'w'],s=j[side+'s'],h=j[side+'h'];
+      if(!w||!s)return null;
+      const other=side==='r'?'l':'r';
+      const a=h?s:j[other+'s'],b=h||j[other+'h'];
+      if(!a||!b)return null;
+      const scale=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      return scale>=18?[w[0]-s[0],w[1]-s[1],scale]:null;
+    });
+    const speeds=[];
+    for(let i=1;i<points.length-1;i++){
+      const a=points[i-1],b=points[i],c=points[i+1],t=frames[i].time;
+      if(!a||!b||!c||Math.abs(t-audio)>.1001)continue;
+      const dt=frames[i+1].time-frames[i-1].time;
+      if(dt<=0||dt>.04)continue;
+      const speed=Math.hypot(c[0]-a[0],c[1]-a[1])/(b[2]*dt);
+      if(speed<30)speeds.push({speed,t});
+    }
+    if(speeds.length<3)continue;
+    speeds.sort((a,b)=>b.speed-a.speed);
+    const top=speeds[0];
+    if(top.speed>Math.max(best,3,1.3*speeds[Math.floor(speeds.length/2)].speed)&&
+      speeds.slice(1).some(s=>Math.abs(s.t-top.t)<.02&&s.speed>top.speed*.4)){
+      best=top.speed;time=top.t;
+    }
+  }
+  return time;
+}
 /* core:end */
 const $=s=>document.querySelector(s), clock=$('#clock'), statusLine=$('#status');
 if(matchMedia('(pointer: fine)').matches&&!navigator.maxTouchPoints&&!matchMedia('(any-pointer: coarse)').matches){
@@ -815,7 +1236,7 @@ function refresh(){
   const list=current(),range=aligned(list),waiting=panels.some(busy);
   $('#courtToggle').hidden=mode==='demo';
   $('#guide').textContent=mode==='demo'?'Illustrated demo. Compare two recoveries, or open your own clips to start.':
-    !range?'Use each clip slider to find racket contact. Set hit for each clip.':
+    !range?'Drag each slider. Choose Set hit for each clip.':
     list.some(p=>p.reply===null)?'Use the shared slider to compare the shots at the same instant. Set reply is optional.':'Compare at equal times, or choose Their hit to freeze each return.';
   for(const p of panels){
     p.el('.manual').hidden=!p.video;
@@ -827,7 +1248,7 @@ function refresh(){
     }
     p.track.hidden=!p.video||p.hit===null||p.tool==='crop';
     p.track.querySelector('code').textContent='(set -C; swift track.swift clip.mp4 '+(p.hit??0).toFixed(5)+' '+(p.originalBox??p.box).map(v=>v.toFixed(6)).join(',')+' > pose-'+p.letter+'.json)';
-    buttons(p);
+    p.hits.update();buttons(p);
   }
   clock.disabled=!range;$('#play').disabled=!range;
   if(range){clock.min=range[0];clock.max=range[1];clock.value=clamp(offset,...range)}
@@ -888,26 +1309,7 @@ async function convertRecording({fileSize,tier,loader,wasm,limits}){
     const url=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
     try{return await import(url)}finally{URL.revokeObjectURL(url)}
   }
-  // A file opened from disk is not directly readable in a WebKit blob worker.
-  // Request just the bytes needed from the page that owns the file.
-  function read(start,end){
-    return new Promise(resolve=>{
-      const {port1,port2}=new MessageChannel();
-      port1.onmessage=e=>{port1.close();resolve(new Uint8Array(e.data))};
-      postMessage({start,end},[port2]);
-    });
-  }
-  const mb=Mediabunny;
-  // Local formats only. Never follow a playlist or open remote media.
-  function mediaInput(){
-    const source=new mb.CustomSource({getSize:()=>fileSize,read,prefetchProfile:'fileSystem'});
-    return new mb.Input({source,formats:[mb.MP4,mb.QTFF,mb.MATROSKA,mb.WEBM,mb.MPEG_TS,mb.OGG]});
-  }
-  let last=-1;
-  function progress(fraction){
-    const percent=Math.min(99,Math.floor(fraction*100));
-    if(percent>last){last=percent;postMessage({percent})}
-  }
+  const {mb,read,mediaInput,progress}=localReader(fileSize);
   async function destination(size){
     for(const codec of ['avc','vp9','vp8']){
       if(!await mb.canEncodeVideo(codec,size))continue;
@@ -922,10 +1324,10 @@ async function convertRecording({fileSize,tier,loader,wasm,limits}){
     throw Error('No encoder');
   }
   let proportionsKnown=false;
-  function finish({output,type}){
+  function finish({output,type},origin){
     const buffer=output.target.buffer;
     if(!buffer?.byteLength)throw Error('No video');
-    postMessage({buffer,type,proportionsKnown},[buffer]);
+    postMessage({buffer,type,proportionsKnown,origin},[buffer]);
   }
   // Only one thumbnail can be in flight. Coalesce edits and never queue a
   // second decoder for the conversion while the last thumbnail is pending.
@@ -977,7 +1379,7 @@ async function convertRecording({fileSize,tier,loader,wasm,limits}){
       if(!job.isValid||!job.utilizedTracks.includes(track))throw Error('Missing video');
       job.onProgress=progress;
       await job.execute();
-      finish(dest);
+      finish(dest,trim.start);
     }finally{input.dispose()}
     return;
   }
@@ -1048,7 +1450,77 @@ async function convertRecording({fileSize,tier,loader,wasm,limits}){
   if(!written)throw Error('No frames in range');
   source.close();
   await dest.output.finalize();
-  finish(dest);
+  finish(dest,first/fps);
+}
+// Shared by conversion and hit finding. Both workers request byte ranges
+// from the page so local files also work in WebKit.
+function localReader(fileSize,signal){
+  function read(start,end){
+    return new Promise((resolve,reject)=>{
+      signal?.throwIfAborted();
+      const {port1,port2}=new MessageChannel();
+      function abort(){port1.close();reject(signal.reason)}
+      signal?.addEventListener('abort',abort,{once:true});
+      port1.onmessage=e=>{
+        signal?.removeEventListener('abort',abort);
+        port1.close();resolve(new Uint8Array(e.data));
+      };
+      postMessage({start,end},[port2]);
+    });
+  }
+  const mb=Mediabunny;
+  // Local formats only. Never follow a playlist or open remote media.
+  function mediaInput(){
+    const source=new mb.CustomSource({getSize:()=>fileSize,read,prefetchProfile:'fileSystem'});
+    return new mb.Input({source,formats:[mb.MP4,mb.QTFF,mb.MATROSKA,mb.WEBM,mb.MPEG_TS,mb.OGG]});
+  }
+  let last=-1;
+  function progress(fraction){
+    const percent=Math.min(99,Math.floor(fraction*100));
+    if(percent>last){last=percent;postMessage({percent})}
+  }
+  return {mb,read,mediaInput,progress};
+}
+async function findHits({fileSize,origin,duration},signal){
+  const {mb,mediaInput,progress}=localReader(fileSize,signal);
+  const input=mediaInput();
+  try{
+    let track;
+    try{
+      track=await input.getPrimaryVideoTrack();
+      const firstPicture=(await track.getFirstTimestamp())-origin;
+      if(firstPicture>0&&firstPicture<duration)postMessage({firstPicture});
+    }catch(error){console.warn('Video timing unavailable',error);track=null}
+    const result=await scanAudio(mb,input,origin,duration,progress,signal);
+    const onsets=result.times;
+    const syncing=duration>=90&&onsets.length>=6;
+    postMessage({...result,onsets,syncing,synced:false,
+      syncReason:syncing?'pending':duration<90?'short':'evidence'});
+    if(!syncing)return;
+    let last=-1;
+    try{
+      const {synced,reason,offset}=await syncHits(mb,track,result,origin,duration,p=>{
+        const percent=Math.min(99,Math.floor(100*p));
+        if(percent>last){last=percent;postMessage({percent})}
+      },signal);
+      const times=synced?onsets.map(t=>Math.min(duration,Math.max(0,t-offset(t)))):onsets;
+      postMessage({...result,onsets,times,synced,syncReason:reason});
+    }catch(error){
+      if(signal?.aborted)return;
+      console.warn('Picture sync failed',error);
+      postMessage({...result,onsets,synced:false,syncReason:'video',errorDetail:error.message});
+    }
+  }finally{input.dispose()}
+}
+function hitWorker(){
+  const controller=new AbortController();
+  self.onmessage=async({data})=>{
+    if(data.stop){controller.abort();return}
+    try{await findHits(data,controller.signal)}
+    catch(error){
+      if(!controller.signal.aborted)postMessage({error:error.message||String(error)});
+    }finally{postMessage({stopped:true})}
+  };
 }
 const converters=[
   ['https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.cjs','RE2Ll6rlG5xwKz66VQasRbKu6WvEHZ52Ul5/uVe8tl0='],
@@ -1181,12 +1653,12 @@ function openRecording(video,file,host,ready,reportFailure,cancel){
     if(remaining.length)convert(remaining.shift());
     else failed(readerIssue(reason));
   }
-  function preview(blob,tier){
+  function preview(blob,tier,origin=0){
     video.dataset.tier=tier;
     readPreview(video,blob,host,()=>{
-      file=moduleBytes=null;
       video.onerror=()=>failed();
-      const accepted=ready();
+      const accepted=ready(file,moduleBytes,origin);
+      file=moduleBytes=null;
       if(tier!==1)announce(accepted?'Your clip is ready.':'');
     },reason=>{
       const code=video.error?.code;
@@ -1284,7 +1756,7 @@ function openRecording(video,file,host,ready,reportFailure,cancel){
     }
     // Keep each verified bundle intact. WebKit blocks nested blob imports
     // from a file: page, while Chrome blocks module workers there.
-    const code=outputSize.toString()+'\n'+convertRecording.toString()+
+    const code=localReader.toString()+'\n'+outputSize.toString()+'\n'+convertRecording.toString()+
       '\nself.onmessage=e=>convertRecording(e.data).catch(error=>postMessage({error:error.message||String(error)}));';
     function launch(module){
       try{
@@ -1326,7 +1798,7 @@ function openRecording(video,file,host,ready,reportFailure,cancel){
         cleanup();
         if(tier===3)video.dataset.copyNote='Timing can be slightly off with this file type'+
           (data.proportionsKnown?'.':', and the picture may look stretched. Check the original before you trust the angles.');
-        preview(new Blob([data.buffer],{type:data.type}),tier);
+        preview(new Blob([data.buffer],{type:data.type}),tier,data.origin);
         return;
       }
       const p=data.percent,step=Math.floor(p/10)*10;
@@ -1425,11 +1897,234 @@ function dispose(video){
   video.removeAttribute('src');video.load();video.remove();
   URL.revokeObjectURL(url);
 }
+// The same controls serve the shot editor and each comparison slider.
+// All panes share one scan slot, including while a previous worker drains.
+let activeScan,drainingScan;
+function hitStrip(host,slider,move,letter,playing=()=>false){
+  const row=$('#hitControls').content.firstElementChild.cloneNode(true);
+  host.after(row);
+  if(letter)for(const button of row.querySelectorAll('button'))button.setAttribute('aria-label',button.textContent+' in '+letter);
+  const rail=document.createElement('div'),ticks=document.createElement('canvas');
+  rail.className='hitRail';ticks.setAttribute('aria-hidden','true');
+  slider.before(rail);rail.append(slider,ticks);
+  const el=s=>row.querySelector(s),back=el('.previousHit'),next=el('.nextHit');
+  const add=el('.addHit'),remove=el('.removeHit'),cancel=el('.cancelHits');
+  const status=el('.hitStatus'),count=el('.hitCount');
+  const manual=new Set(),weak=new Set(),undo=el('.undoHit');
+  const retry=el('.retryHits'),dismissed=new Set();
+  const hint=el('.hitHint');
+  const suggestionLabel='Suggested hits.';
+  const adjust='Use − and + until the ball meets the racket.';
+  let removed,synced=false,deselected=false;
+  let times=[],stop,selected=-1,index=0,insertion=0,nudged=false;
+  function drawTicks(){
+    ticks.width=2000;ticks.height=12;
+    const c=ticks.getContext('2d');
+    const width=Math.ceil(4000/(ticks.clientWidth||320));
+    // Draw stronger marks last when two hits share a pixel.
+    for(const faint of [true,false]){
+      c.fillStyle=faint?'#9aaac2':'#ffdc80';
+      for(const t of times)if(weak.has(t)===faint){
+        c.fillRect(Math.min(2000-width,Math.round(t/+slider.max*(2000-width))),faint?6:0,width,faint?6:12);
+      }
+    }
+  }
+  // Range inputs round the sound timestamp. Compare manual edits in milliseconds.
+  function tooClose(a,b){return Math.round(Math.abs(a-b)*1000)<200}
+  function tolerance(){
+    // About one rail pixel for a tap. On long files leave room for manual hits.
+    return Math.max(.100001,Math.min(.6,+slider.max/Math.max(1,slider.clientWidth-16)));
+  }
+  function update(){
+    const t=+slider.value,focus=document.activeElement;
+    let low=0,high=times.length;
+    while(low<high){
+      const mid=(low+high)>>>1;
+      if(times[mid]<t)low=mid+1;else high=mid;
+    }
+    const near=low&&(low===times.length||t-times[low-1]<=times[low]-t)?low-1:low;
+    selected=!deselected&&Math.abs(times[near]-t)<=tolerance()?near:-1;
+    insertion=low;
+    index=selected<0?low:selected;
+    back.disabled=!index;next.disabled=(selected<0?index:selected+1)>=times.length;
+    add.disabled=tooClose(times[near],t);
+    hint.textContent=add.disabled&&selected<0&&!playing()?'Too close to another mark.':'';
+    remove.disabled=selected<0;
+    if(focus===next&&next.disabled)(back.disabled?slider:back).focus({preventScroll:true});
+    if(focus===back&&back.disabled)(next.disabled?slider:next).focus({preventScroll:true});
+    const label=selected<0?times.length+(times.length===1?' hit':' hits'):'Hit '+(selected+1)+' of '+times.length;
+    const faint=selected>=0&&weak.has(times[selected]);
+    const manualOnly=times.length===manual.size;
+    el('.hitGuide').hidden=manualOnly;
+    status.hidden=manualOnly&&status.textContent===suggestionLabel;
+    const detail=!times.length?'':faint?label+' (check)':label;
+    count.className='hitCount'+(!stop&&selected>=0&&!faint?' strong':'');
+    if(count.textContent!==detail)count.textContent=detail;
+  }
+  function go(t){
+    deselected=false;nudged=false;move(t);update();
+  }
+  back.onclick=()=>go(times[index-1]);
+  next.onclick=()=>go(times[selected<0?index:selected+1]);
+  add.onclick=()=>{
+    const t=+slider.value;
+    if(add.disabled)return;
+    if(removed&&tooClose(removed.t,t)){removed=null;undo.hidden=true}
+    manual.add(t);times.splice(insertion,0,t);drawTicks();go(t);remove.focus({preventScroll:true});
+  };
+  remove.onclick=()=>{
+    if(selected<0)return;
+    // A redraw or a late scan result must not select the next volley.
+    deselected=true;
+    const [t]=times.splice(selected,1);
+    removed={t,weak:weak.delete(t),manual:manual.delete(t)};
+    if(!removed.manual)dismissed.add(t);
+    undo.hidden=false;drawTicks();update();undo.focus({preventScroll:true});
+  };
+  undo.onclick=()=>{
+    if(!removed)return;
+    const {t}=removed;
+    dismissed.delete(t);
+    if(removed.weak)weak.add(t);
+    if(removed.manual)manual.add(t);
+    if(!times.includes(t))times.push(t);
+    times.sort((a,b)=>a-b);
+    removed=null;undo.hidden=true;drawTicks();go(t);remove.focus({preventScroll:true});
+  };
+  function shortcut(e){
+    if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||selected<0)return;
+    if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove.click()}
+  }
+  row.addEventListener('keydown',shortcut);
+  slider.addEventListener('keydown',shortcut);
+  function clear(){
+    stop?.();times=[];dismissed.clear();manual.clear();weak.clear();nudged=false;deselected=false;removed=null;undo.hidden=true;
+    synced=false;retry.hidden=true;retry.onclick=null;
+    status.textContent='';cancel.hidden=true;drawTicks();update();
+  }
+  function start(file,bytes,origin,duration,again=false){
+    activeScan?.();
+    if(!again)clear();
+    const controller=new AbortController(),{signal}=controller;
+    let worker,url,timer,budget,checking=false,estimate=progressEstimate();
+    function finish(note,canRetry=false){
+      if(signal.aborted)return;
+      const focused=document.activeElement===cancel;
+      clearTimeout(timer);clearTimeout(budget);controller.abort();
+      if(activeScan===stop)activeScan=null;
+      if(worker){
+        // A wedged worker may never acknowledge. Keep the slot until it exits.
+        drainingScan=new Promise(resolve=>{
+          const deadline=setTimeout(releaseWorker,3000);
+          function releaseWorker(){
+            clearTimeout(deadline);worker.terminate();drainingScan=null;resolve();
+          }
+          worker.onmessage=({data})=>{if(data.stopped)releaseWorker()};
+          worker.postMessage({stop:true});
+        });
+      }
+      if(url)URL.revokeObjectURL(url);
+      stop=null;cancel.onclick=null;cancel.hidden=true;
+      retry.hidden=!canRetry;
+      retry.onclick=canRetry?()=>{start(file,null,origin,duration,true);slider.focus({preventScroll:true})}:null;
+      status.setAttribute('aria-live','polite');status.textContent=note;update();
+      if(checking)status.setAttribute('data-sync','interrupted');
+      else if(!synced&&!times.length)status.setAttribute('data-sync','none');
+      if(focused)slider.focus({preventScroll:true});
+    }
+    stop=()=>checking?finish(adjust):finish('Stopped.',true);
+    activeScan=stop;
+    cancel.hidden=false;cancel.onclick=stop;retry.hidden=true;retry.onclick=null;update();
+    status.setAttribute('data-sync','pending');
+    function failed(error){
+      if(signal.aborted)return;
+      console.warn('Hit finder',error);
+      if(checking){finish(adjust);return}
+      if(!bytes){
+        finish(error.message==='Download changed'?'Hit finder unavailable. Try again later.':
+          'Check your connection and try again.',true);
+      }else if(error.message==='Unsupported audio')finish('No suggested hits.');
+      else if(error.message==='No decoded samples')finish('No sound in this part.');
+      else finish('Tap Find hits again.',true);
+    }
+    function resetTimer(){
+      if(!signal.aborted){clearTimeout(timer);timer=setTimeout(()=>failed(Error('Stalled')),30000)}
+    }
+    function showMarks(data){
+      // Keep a removal through the second pass, even if its time changes.
+      const skip=removed&&!removed.manual?data.onsets.indexOf(removed.t):-1;
+      if(skip>=0)removed.t=data.times[skip];
+      const marks=Array.from(manual);
+      weak.clear();
+      times=data.times.filter((t,i)=>{
+        if(dismissed.has(data.onsets[i])||t>+slider.max||marks.some(m=>Math.abs(m-t)<=.100001))return false;
+        if(data.weak?.[i])weak.add(t);
+        return true;
+      }).concat(marks).sort((a,b)=>a-b);
+      drawTicks();update();
+    }
+    async function scan(){
+      status.textContent=bytes?'Listening for hits…':'Loading the hit finder…';
+      resetTimer();
+      bytes??=await verifiedAsset(converters[0],signal,resetTimer);
+      if(drainingScan)await drainingScan;
+      if(signal.aborted)return;
+      status.textContent='Listening for hits…';
+      const code=[localReader,hitDetector,scanAudio,ballTurn,pictureLag,fitLag,syncHits,findHits].map(fn=>fn.toString()).join('\n')+
+        '\n('+hitWorker.toString()+')();';
+      url=URL.createObjectURL(new Blob([bytes,';\n',code],{type:'text/javascript'}));
+      worker=new Worker(url);
+      worker.onerror=e=>{e.preventDefault();failed(Error(e.message))};
+      worker.onmessage=async({data,ports})=>{
+        if(signal.aborted)return;
+        resetTimer();
+        if(ports.length){
+          try{
+            const buffer=await file.slice(data.start,data.end).arrayBuffer();
+            if(!signal.aborted)ports[0].postMessage(buffer,[buffer]);
+          }catch(error){failed(error)}
+          return;
+        }
+        if(data.firstPicture!==undefined){
+          if(+slider.value===0&&!nudged&&!manual.size)go(Math.min(data.firstPicture+.001,+slider.max));
+          return;
+        }
+        if(data.error){failed(Error(data.error));return}
+        if(data.times){
+          synced=data.synced;
+          showMarks(data);
+          if(data.syncing){
+            checking=true;estimate=progressEstimate();
+            status.textContent='Checking the timing. You can use the marks now.';
+            budget=setTimeout(()=>failed(Error('Timing limit reached')),75000);
+            return;
+          }
+          const note={missing:'No audio track.',silent:'This clip is silent.',quiet:'No suggested hits.'};
+          checking=false;status.setAttribute('data-sync',data.syncReason);
+          finish(note[data.reason]||(!synced||data.syncReason==='jump'?adjust:suggestionLabel));
+          return;
+        }
+        status.setAttribute('aria-live','off');
+        status.textContent=(checking?'Checking the timing. ':'Listening for hits. ')+
+          data.percent+'%.'+estimate(data.percent,performance.now());
+      };
+      worker.postMessage({fileSize:file.size,origin,duration});
+    }
+    scan().catch(failed);
+  }
+  function contact(){
+    const time=contactTime(synced?times:Array.from(manual),+slider.value,nudged);
+    const suggested=!nudged&&selected>=0&&!manual.has(times[selected]);
+    return {time,refine:synced&&suggested&&times.includes(time),soundOnly:!synced&&suggested};
+  }
+  return {start,clear,update,contact,stop(){stop?.()},nudge(value){deselected=false;nudged=value}};
+}
+
 function discardCandidate(p){
   if(p.pending){dispose(p.pending);p.pending=null}
 }
 function release(p){
-  p.generation++;clear(p);
+  p.generation++;clear(p);p.hits.clear();
   p.el('.copyNote').textContent='';
   if(p.video){dispose(p.video);p.video=null}
   Object.assign(p,{time:0,demo:false,aspect:4/3,duration:0});
@@ -1453,6 +2148,7 @@ function openClip(p,file){
     $('#feedback').scrollIntoView({block:'nearest'});
   };
   if(issue){report(issue);return}
+  for(const panel of panels)panel.hits.stop();
   const video=document.createElement('video');
   p.pending=video;
   function failed(reason=readIssue(video.error?.code)){
@@ -1461,7 +2157,7 @@ function openClip(p,file){
     else return;
     report('Clip '+p.letter+'. '+reason);present();
   }
-  function ready(){
+  function ready(original,bytes,origin){
     if(p.pending!==video)return;
     // Swap only after decoding a real frame. Invalid replacements retain all marks.
     stop();p.pending=null;view='manual';
@@ -1473,7 +2169,7 @@ function openClip(p,file){
     p.slider.max=p.duration;p.slider.value=p.time=0;
     video.onseeked=video.oncanplay=()=>{if(p.video===video)present()};
     if(video.currentTime>0)video.currentTime=0;
-    resize(p);present();return true;
+    resize(p);present();p.hits.start(original,bytes,origin,p.duration);return true;
   }
   openRecording(video,file,p.el('.line'),ready,failed,()=>{discardCandidate(p);present()});
   present();
@@ -1521,13 +2217,27 @@ function create(i){
   el('.pick input').setAttribute('aria-label','Open clip '+letter);
   el('.pick input').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openClip(p,f)};
   slider.setAttribute('aria-label','Find contact in clip '+letter);
-  slider.oninput=()=>manual(p,+slider.value);
+  p.hits=hitStrip(el('.bar'),slider,t=>manual(p,t),letter,()=>!!timer);
+  slider.oninput=()=>{p.hits.nudge(false);manual(p,+slider.value)};
   for(const [selector,sign] of [['.back',-1],['.next',1]]){
     el(selector).setAttribute('aria-label',(sign<0?'Back':'Forward')+' 1/60 second in '+letter);
-    el(selector).onclick=()=>manual(p,p.time+sign/60);
+    el(selector).onclick=()=>{p.hits.nudge(true);manual(p,p.time+sign/60)};
   }
   el('.hit').onclick=()=>{
     stop();if(busy(p))return;
+    const {time}=p.hits.contact();
+    if(Math.abs(time-p.time)>.0001){
+      const video=p.video;
+      manual(p,time);
+      if(!busy(p)){saveContact();return}
+      video.addEventListener('seeked',()=>{
+        if(video===p.video&&p.time===time&&!busy(p))saveContact();
+      },{once:true});
+      return;
+    }
+    saveContact();
+  };
+  function saveContact(){
     cancelTool(p);p.hit=p.time;p.pin=p.samples=p.reply=null;
     const ghost=document.createElement('canvas');
     const scale=Math.min(1,1920/Math.max(p.video.videoWidth,p.video.videoHeight));
@@ -1535,7 +2245,7 @@ function create(i){
     ghost.height=Math.max(1,Math.round(p.video.videoHeight*scale));
     ghost.getContext('2d').drawImage(p.video,0,0,ghost.width,ghost.height);p.ghost=ghost;
     view='manual';refresh();draw(p);
-  };
+  }
   el('.answer').onclick=()=>{
     stop();if(busy(p)||p.hit===null||p.time<=p.hit)return;
     p.reply=p.time;cancelTool(p);refresh();draw(p);
@@ -1553,7 +2263,7 @@ function create(i){
       const data=JSON.parse(await file.text());
       if(generation!==p.generation||p.tool==='crop')return;
       p.samples=checkedTrack(data,p);$('#marks').checked=true;
-      stop();manual(p,p.hit);redraw();message('Pose '+letter+' loaded. Verify the joints against your video.');
+      stop();manual(p,p.hit);redraw();message('Check the joint lines in '+letter+' against your video.');
     }catch(error){message(error instanceof SyntaxError?'Invalid JSON. Select a pose file.':error.message)}
   };
   new ResizeObserver(()=>resize(p)).observe(node);
@@ -1854,6 +2564,8 @@ const edit=$('#edit'),readout=$('#readout'),viewer=$('#viewer'),frame=$('#frame'
 const scrub=$('#scrub'),toggle=$('#toggle'),stamp=$('#stamp'),slider=$('#seek');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const phases=[...document.querySelectorAll('[data-phase]')];
+const hits=hitStrip($('#trim .row'),slider,jump,null,()=>!!editFrame);
+let refine=false,soundOnly=false,audioHit=0;
 let stage='example',clip=null,candidate=null,hit=0,center=[.5,.5],samples=[];
 let replayFrame=0,editFrame=0,ms=0,generation=0,active=-1,run=null;
 // Snapshot each shortcut only once per clip. These canvases are never encoded or saved.
@@ -1913,8 +2625,8 @@ function setStage(next){
   $('#recoveryTip').textContent='';
   choices.forEach(b=>b.setAttribute('aria-pressed','false'));
   $('#prompt').textContent=trim?'Find the hit':busy?'Reading your shot':'Tap your player';
-  $('#directions').textContent=trim?'Drag to the moment your racket touches the ball. Use − and + to get closer.':
-    busy?'Keep this tab open while the frames are checked.':'Center the box on yourself. Include your hands and feet, and keep other players outside.';
+  $('#directions').textContent=trim?'Drag to your shot, then tap Mark contact.':
+    busy?'Keep this tab open.':'Center the box on yourself. Include your hands and feet, and keep other players outside.';
   $('#stamp').textContent=trim?'Mark contact':busy?'Cancel':'Analyze my shot';
   $('#undo').hidden=trim||busy;
   $('#progress').textContent='';
@@ -2061,7 +2773,7 @@ function cancel(){
   run=null;
 }
 function closeVideo(){
-  cancel();pause();endLoad();warn('');
+  cancel();pause();endLoad();hits.clear();warn('');
   $('#measures tbody').replaceChildren();$('#finding').textContent=$('#footnote').textContent='';
   if(clip){dispose(clip);clip=null}
   $('#copyNote').textContent='';
@@ -2072,6 +2784,7 @@ function showClip(file){
   pause();endLoad();warn('');
   const issue=videoIssue(file);
   if(issue){warn(issue);return}
+  hits.stop();
   const v=document.createElement('video');
   candidate=v;
   function failed(reason=readIssue(v.error?.code)){
@@ -2080,7 +2793,7 @@ function showClip(file){
     else return;
     warn(reason);
   }
-  function ready(){
+  function ready(original,bytes,origin){
     if(v!==candidate)return;
     if(v.duration<.15){failed('This clip is too short. Choose a few seconds of play.');return}
     $('#copyNote').textContent=v.dataset.copyNote||'';
@@ -2090,6 +2803,7 @@ function showClip(file){
     frame.width=Math.max(1,Math.round(scale*v.videoWidth));frame.height=Math.max(1,Math.round(scale*v.videoHeight));
     v.onseeked=v.oncanplay=paint;
     if(v.currentTime>0)v.currentTime=0;
+    hits.start(original,bytes,origin,v.duration);
     warn('');setStage('trim');paint();window.scrollTo(0,0);return true;
   }
   openRecording(v,file,picker.closest('label'),ready,failed,endLoad);
@@ -2098,7 +2812,7 @@ function box(){return playerBox(clip.videoWidth,clip.videoHeight,center,+$('#siz
 function paint(){
   if(!clip||edit.hidden||stage==='busy')return;
   const t=clip.currentTime;
-  slider.value=t;$('#position').textContent=sec(t);
+  slider.value=t;hits.update();$('#position').textContent=sec(t);
   stamp.disabled=clip.readyState<2||clip.seeking;
   if(stamp.disabled)return;
   const c=frame.getContext('2d');
@@ -2115,7 +2829,8 @@ function jump(t){
   pause();warn('');clip.currentTime=clamp(t,0,+slider.max);paint();
 }
 function playClip(){
-  if(editFrame){pause();return}
+  if(editFrame){pause();hits.update();return}
+  hits.nudge(false);
   if(clip.currentTime>=+slider.max-.001)clip.currentTime=0;
   let previous=performance.now();
   function tick(now){
@@ -2126,7 +2841,7 @@ function playClip(){
     }
     editFrame=requestAnimationFrame(tick);
   }
-  $('#watch').textContent='Pause';editFrame=requestAnimationFrame(tick);
+  $('#watch').textContent='Pause';editFrame=requestAnimationFrame(tick);hits.update();
 }
 function reframe(){
   cancel();pause();warn('');setStage('box');jump(hit);window.scrollTo(0,0);
@@ -2148,9 +2863,9 @@ frame.onkeydown=e=>{
 $('#size').oninput=paint;
 picker.onchange=()=>{const f=picker.files[0];picker.value='';if(f)showClip(f)};
 $('#watch').onclick=playClip;
-slider.oninput=()=>jump(+slider.value);
-$('#earlier').onclick=()=>jump(clip.currentTime-1/60);
-$('#later').onclick=()=>jump(clip.currentTime+1/60);
+slider.oninput=()=>{hits.nudge(false);jump(+slider.value)};
+$('#earlier').onclick=()=>{hits.nudge(true);jump(clip.currentTime-1/60)};
+$('#later').onclick=()=>{hits.nudge(true);jump(clip.currentTime+1/60)};
 $('#undo').onclick=()=>{warn('');setStage('trim');jump(hit);window.scrollTo(0,0)};
 $('#removeClip').onclick=closeVideo;
 $('#adjust').onclick=()=>{
@@ -2162,7 +2877,10 @@ stamp.onclick=()=>{
   if(stage==='busy'){reframe();return}
   if(!clip||clip.seeking||clip.readyState<2)return;
   pause();
-  if(stage==='trim'){hit=clip.currentTime;setStage('box');paint();window.scrollTo(0,0)}
+  if(stage==='trim'){
+    ({time:hit,refine,soundOnly}=hits.contact());audioHit=hit;
+    setStage('box');jump(hit);window.scrollTo(0,0);
+  }
   else analyze();
 };
 
@@ -2188,42 +2906,64 @@ function seekFrame(v,t,signal){
 async function analyze(){
   const v=clip,id=++generation,controller=new AbortController();
   run=controller;
-  const times=windowTimes(hit,v.duration),rect=frameRect(v.videoWidth,box(),640),frames=[];
+  const rect=frameRect(v.videoWidth,box(),640),frames=[];
   let model=null,unavailable=false;
   warn('');setStage('busy');
-  $('#progress').textContent='Loading the pose model…';
   try{
     try{model=await getPose(controller.signal)}catch{unavailable=true}
     if(id!==generation)return;
-    for(const t of times){
-      $('#progress').textContent='Frame '+(frames.length+1)+' of '+times.length;
-      await seekFrame(v,t,controller.signal);
-      if(id!==generation)return;
-      const canvas=document.createElement('canvas');
-      canvas.width=canvas.height=640;
+    // Only request pose after the player has chosen a crop and opted in.
+    // Reuse one canvas for the finer pass, keeping only its joint estimates.
+    async function readFrame(time,canvas){
+      await seekFrame(v,time,controller.signal);
+      if(id!==generation)throw Error('Cancelled');
       const c=canvas.getContext('2d');
       c.fillStyle=navy;c.fillRect(0,0,640,640);c.drawImage(v,...rect);
-      let joints={};
       if(model){
         try{
           const result=model.detect(canvas);
-          joints=posePoints(result.landmarks,canvas.width);
-          result.close();
+          try{return posePoints(result.landmarks,canvas.width)}finally{result.close()}
         }catch{cachedPose=null;unavailable=true;model.close();model=null}
       }
-      frames.push({t:Math.round((t-hit)*1000),canvas,joints});
+      return {};
     }
+    let contact=audioHit;
+    if(refine&&model){
+      const probe=document.createElement('canvas'),motion=[];
+      probe.width=probe.height=640;
+      $('#progress').textContent='Finding contact…';
+      for(let i=-8;i<=8&&model;i++){
+        const time=audioHit+i/60;
+        if(time>=0&&time<v.duration)motion.push({time,joints:await readFrame(time,probe)});
+      }
+      if(model){
+        // The fastest part of a swing can precede or follow impact.
+        // Bound the correction even with strong wrist evidence.
+        const peak=wristPeak(audioHit,motion);
+        contact=audioHit+clamp(peak-audioHit,-2/60,2/60);
+      }
+    }
+    const times=windowTimes(contact,v.duration);
+    for(const t of times){
+      $('#progress').textContent='Frame '+(frames.length+1)+' of '+times.length;
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=640;
+      const joints=await readFrame(t,canvas);
+      frames.push({t:Math.round((t-contact)*1000),canvas,joints});
+    }
+    hit=contact;
     samples=frames;run=null;setStage('review');
     $('#showPose').checked=true;
     const found=samples.some(s=>Object.keys(s.joints).length);
     $('#showPose').disabled=!found;
     $('#side').disabled=!found;
-    $('#precision').textContent=unavailable?'Pose analysis unavailable. You can still replay the video. Check your connection and try again.':
-      !found?'Could not isolate one player. Reframe a single person with their whole body visible.':
-      '2D estimates rounded to 5°. Check the lines against your body. A moving camera can change the readings.';
+    $('#precision').textContent=unavailable?'Replay your shot or check your connection and try again.':
+      !found?'Fit one player in the box from head to toe.':
+      'Check the lines against your body.';
+    if(soundOnly)$('#precision').textContent+=' To change the hit, tap Adjust frame or contact.';
     setupViewer();$('#reviewTitle').focus({preventScroll:true});window.scrollTo(0,0);
   }catch{
-    if(id===generation){reframe();warn('Could not read the frames around this hit. Try a shorter clip or another contact time.')}
+    if(id===generation){reframe();warn('Try a shorter clip or another contact time.')}
   }
 }
 function showResult(index){
@@ -2261,7 +3001,7 @@ function showResult(index){
   if(disabled){announce('Review the frames around your hit.');return}
   const height=projectedHeight(at,side);
   let summary=height?'At contact, your '+arm+' wrist was '+height+' your shoulder in this view.':
-      'Your wrist or shoulder was hard to see at contact. Check the frame before drawing a conclusion.';
+      'Compare your wrist and shoulder in the Contact picture.';
   $('#measureSide').textContent=label+' side';
   const format=n=>n===null?'Unclear':n+'°';
   const stops=[-350,0,350];
@@ -2280,7 +3020,7 @@ function showResult(index){
   // Only explain a stopped frame. During playback the contact summary stays put.
   const selected=replayFrame?null:t;
   if(selected===-350){
-    summary=kneeChange(joints[0],at,side)||'Compare your '+arm+' knee at setup and contact. The angle was unclear in at least one frame.';
+    summary=kneeChange(joints[0],at,side)||'Compare your '+arm+' knee at setup and contact.';
   }else if(selected===350){
     summary=footnote||'Compare where your '+arm+' foot lands with where it was at contact.';
   }
@@ -2301,6 +3041,7 @@ function showResult(index){
 for(const el of [$('#side'),$('#showPose')])el.onchange=()=>{pause();changeTime(ms,true)};
 function switchView(advanced){
   pause();stop();endLoad();warn('');
+  if(advanced)hits.stop();else for(const p of panels)p.hits.stop();
   $('#advanced').hidden=!advanced;$('#quick').hidden=advanced;
   if(advanced)redraw();
   else{for(const p of panels)discardCandidate(p);refresh()}

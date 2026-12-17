@@ -705,3 +705,689 @@ test('tier 2 trims in track time, caps long selections and discards sound',async
     assert.equal(options.trim.end,origin+(seconds>90?200:90));
   }
 });
+
+function hitTools(){
+  return runInNewContext(core+';({hitDetector,scanAudio,contactTime,wristPeak})');
+}
+
+test('streaming onset detector finds known strikes across chunks, merging echoes',()=>{
+  for(const rate of [16000,44100,48000]){
+    const detector=hitTools().hitDetector();
+    const audio=new Float32Array(rate*3);
+    for(let i=0;i<audio.length;i++){
+      const t=i/rate;
+      audio[i]=.03*Math.sin(2*Math.PI*100*t);
+      for(const [at,gain] of [[.5,.4],[.56,.15],[.87,.18],[2.41,.36]]){
+        const dt=t-at;
+        if(dt>=0&&dt<.05)audio[i]+=gain*Math.sin(2*Math.PI*2400*dt)*Math.exp(-dt*120);
+      }
+    }
+    for(let i=0;i<audio.length;i+=997)detector.push(audio.subarray(i,i+997),rate,i/rate);
+    const {times}=detector.finish();
+    assert.equal(times.length,3);
+    times.forEach((t,i)=>assert.ok(Math.abs(t-[.5,.87,2.41][i])<.009));
+  }
+});
+
+test('silence, steady room noise and a missing track keep manual marking available',async()=>{
+  const {hitDetector,scanAudio}=hitTools();
+  assert.equal((await scanAudio({}, {getPrimaryAudioTrack:()=>null},0,3,()=>{})).reason,'missing');
+  for(const volume of [0,.12]){
+    const detector=hitDetector();
+    detector.push(Float32Array.from({length:48000},(_,i)=>volume*Math.sin(2*Math.PI*800*i/48000)),48000,0);
+    const result=detector.finish();
+    assert.equal(result.times.length,0);
+    assert.equal(result.reason,volume?'quiet':'silent');
+  }
+});
+
+test('audio scan downmixes, trims in source time and closes every decoded sample',async()=>{
+  const source=new Float32Array(48000);
+  source[24000]=1;
+  let closed=0;
+  const mb={AudioSampleSink:class{
+    async *samples(a,b){
+      assert.equal(a,23);assert.equal(b,24);
+      yield {timestamp:23,numberOfChannels:2,numberOfFrames:source.length,sampleRate:48000,
+        copyTo(dest,{planeIndex,format}){
+          assert.equal(format,'f32-planar');
+          if(planeIndex===1)dest.set(source);else dest.fill(0);
+        },close(){closed++}};
+    }
+  }};
+  const track={canDecode:()=>true};
+  const result=await hitTools().scanAudio(mb,{getPrimaryAudioTrack:()=>track},23,1,()=>{});
+  assert.equal(closed,1);
+  assert.equal(result.times.length,1);
+  assert.ok(Math.abs(result.times[0]-.5)<.005);
+});
+
+test('contact snaps only near a hit, respects nudges and keeps precise manual marks',()=>{
+  const {contactTime}=hitTools(),hits=[1,1.6,2];
+  assert.equal(contactTime(hits,1.52,false),1.6);
+  assert.equal(contactTime(hits,1.52,true),1.52);
+  assert.equal(contactTime(hits,1.4,false),1.4);
+  assert.equal(contactTime([],0,false),0);
+  assert.equal(contactTime([0],.03,false),0);
+});
+
+test('wrist refinement accepts a local speed peak and rejects weak or missing evidence',()=>{
+  const {wristPeak}=hitTools();
+  const points=[0,1,2,15,30,32,33,34,35,36,37,38,39];
+  const sequence=points.map((x,i)=>({time:1+(i-6)/60,joints:{rw:[x,50],rs:[10,50],rh:[10,150]}}));
+  assert.ok(Math.abs(wristPeak(1,sequence)-.95)<.001);
+  assert.equal(wristPeak(1,sequence.map(({time})=>({time,joints:{}}))),1);
+  assert.equal(wristPeak(1,sequence.map(({time,joints},i)=>({time,joints:{...joints,rw:[i,50]}}))),1);
+  assert.equal(wristPeak(3,sequence),3);
+});
+
+test('a trim keeps the same 4 ms measurement grid as the original recording',()=>{
+  const {hitDetector}=hitTools(),rate=44100;
+  const audio=new Float32Array(rate*3);
+  audio[rate*2]=.7;
+  const ticks=offset=>{
+    const start=offset/rate,detector=hitDetector(start);
+    detector.push(audio.subarray(offset),rate,0);
+    const {times}=detector.finish();
+    assert.equal(times.length,1);
+    return times[0]+start;
+  };
+  assert.ok(Math.abs(ticks(0)-ticks(rate+41))<1/rate);
+});
+
+test('long scans re-anchor the decoder, with no duplicate hit across the join',async()=>{
+  const windows=[];
+  const mb={AudioSampleSink:class{
+    async *samples(a,b){
+      windows.push([a,b]);
+      // The decoder supplies the packet that straddles the requested start.
+      yield {timestamp:62.5,numberOfChannels:1,numberOfFrames:16000,sampleRate:16000,
+        copyTo(dest){dest.fill(0);dest[8000]=.8},close(){}};
+    }
+  }};
+  const track={canDecode:()=>true};
+  const result=await hitTools().scanAudio(mb,{getPrimaryAudioTrack:()=>track},3,65,()=>{});
+  assert.equal(windows.length,2);
+  assert.equal(windows[0][1],63);
+  assert.equal(windows[1][1],68);
+  assert.equal(result.times.length,1);
+  assert.ok(Math.abs(result.times[0]-60)<.005);
+});
+
+test('short impacts outrank a slow tone and a low thump at different recording levels',()=>{
+  const rate=44100;
+  for(const gain of [1,.08]){
+    const detector=hitTools().hitDetector();
+    const wave=Float32Array.from({length:rate*4},(_,i)=>{
+      const t=i/rate;
+      let sample=.003*Math.sin(2800*t);
+      if(t>=.5&&t<=.8)sample+=.4*Math.sin(2*Math.PI*130*t)*Math.exp(-20*(t-.5));
+      if(t>=1&&t<=1.5)sample+=.35*Math.sin(2*Math.PI*1800*t)*Math.sin(2*Math.PI*(t-1))**2;
+      for(const h of [2,3.92]){
+        if(t>=h)sample+=.16*Math.exp(-65*(t-h))*[870,1210,2710,6800].reduce((s,f)=>s+Math.sin(2*Math.PI*f*t),0);
+      }
+      return gain*sample;
+    });
+    for(let i=0;i<wave.length;i+=1013)detector.push(wave.subarray(i,i+1013),rate,i/rate);
+    const {times,weak}=detector.finish();
+    assert.equal(times.length,2);
+    assert.ok(Math.abs(times[0]-2)<.01&&Math.abs(times[1]-3.92)<.01);
+    assert.deepEqual(Array.from(weak),[false,false]);
+  }
+});
+
+test('short recordings retain measured audio times without an assumed delay',async()=>{
+  const sent=[];
+  const source=script.slice(script.indexOf('async function findHits('),script.indexOf('const converters='));
+  const run=runInNewContext(source+';findHits',{
+    localReader:()=>({mediaInput:()=>({dispose(){}})}),
+    scanAudio:()=>({times:[.02,2],weak:[false,true]}),postMessage:data=>sent.push(data)
+  });
+  await run({origin:600,duration:10,fileSize:1});
+  assert.deepEqual(Array.from(sent[0].times),[.02,2]);
+  assert.deepEqual(Array.from(sent[0].onsets),[.02,2]);
+});
+
+test('wrist evidence tolerates one hidden hip but rejects a single joint jump',()=>{
+  const {wristPeak}=hitTools();
+  const seq=[0,0,0,1,6,14,20,21,22,22,22,22,22].map((x,i)=>({
+    time:1+(i-6)/60,joints:{rw:[x,60],rs:[10,60],ls:[42,60],lh:[42,140]}
+  }));
+  assert.ok(wristPeak(1,seq)<1);
+  const jump=seq.map(({time,joints},i)=>({time,joints:{...joints,rw:[i===5?30:1,60]}}));
+  assert.equal(wristPeak(1,jump),1);
+});
+
+
+test('estimate sync from early and late picture evidence, ignoring outliers and weak support',()=>{
+  const {fitLag}=runInNewContext(core+';({fitLag})');
+  const anchors=Array.from({length:60},(_,i)=>({t:i*60,lag:i%7===0?-.12:.04+i*.001}));
+  const lag=fitLag(anchors,3600).offset;
+  assert.ok(Math.abs(lag(600)-.05)<.01);
+  assert.ok(Math.abs(lag(3000)-.09)<.01);
+  assert.equal(fitLag(anchors.slice(0,3),3600).offset(100),0);
+  assert.equal(fitLag(anchors,20).offset(10),0);
+});
+
+test('the first picture can start after the audio without shifting the audio clock',async()=>{
+  const sent=[];
+  const source=script.slice(script.indexOf('async function findHits('),script.indexOf('const converters='));
+  const run=runInNewContext(source+';findHits',{
+    localReader:()=>({mediaInput:()=>({getPrimaryVideoTrack:()=>({getFirstTimestamp:()=>2.109}),dispose(){}})}),
+    scanAudio:()=>({times:[3],weak:[false]}),postMessage:data=>sent.push(data)
+  });
+  await run({origin:0,duration:10,fileSize:1});
+  assert.equal(sent[0].firstPicture,2.109);
+  assert.equal(sent.at(-1).times[0],3);
+});
+
+test('two yellow paths must meet and change velocity to count as a clock anchor',()=>{
+  const {ballTurn}=runInNewContext(core+';({ballTurn})');
+  const path=(turn=true)=>Array.from({length:19},(_,i)=>({
+    t:i/60,points:[{x:100+(turn?Math.abs(i-9):i)*6,y:90+i}]
+  }));
+  assert.ok(Math.abs(ballTurn(path(),.23)-.08)<1e-6);
+  assert.equal(ballTurn(path(false),.23),null);
+  const disjoint=path();
+  for(const frame of disjoint.slice(10))frame.points[0].y+=50;
+  assert.equal(ballTurn(disjoint,.23),null);
+  const sparse=path().map((f,i)=>i%4===1?{...f,points:[]}:f);
+  assert.equal(ballTurn(sparse,.23),null);
+});
+
+test('fit uses supported evidence, holds both ends flat and rejects a sudden drift',()=>{
+  const {fitLag}=runInNewContext(core+';({fitLag})');
+  const group=(t,lag)=>Array.from({length:6},()=>({t,lag}));
+  const start=group(100,.05),end=group(500,.08);
+  const both=fitLag([...start,...end],600);
+  assert.equal(both.offset(0),.05);
+  assert.equal(both.offset(600),.08);
+  assert.equal(both.offset(300),.065);
+  assert.equal(fitLag(start,600).offset(500),.05);
+  assert.equal(fitLag(end,600).offset(100),.08);
+  assert.equal(fitLag([...start,...group(500,.115)],600).offset(500),.05);
+  const noisy=[...start.slice(1),...group(100,-.12).slice(2),...group(100,.15).slice(4)];
+  assert.equal(fitLag(noisy,600).synced,false);
+  const zero=fitLag([...group(100,0),...group(500,0)],600);
+  assert.equal(zero.synced,true);
+  assert.equal(zero.offset(300),0);
+});
+
+test('send usable sound marks before sync and subtract a positive picture lag',async()=>{
+  const source=script.slice(script.indexOf('async function findHits('),script.indexOf('const converters='));
+  const times=Array.from({length:12},(_,i)=>i+1),sent=[];
+  let started=false;
+  const run=runInNewContext(source+';findHits',{
+    localReader:()=>({progress(){},mediaInput:()=>({getPrimaryVideoTrack:()=>({getFirstTimestamp:()=>0}),dispose(){}})}),
+    scanAudio:()=>({times,weak:times.map(()=>false)}),postMessage:data=>sent.push(data),
+    syncHits:()=>{started=true;assert.deepEqual(Array.from(sent[0].times),times);assert.ok(sent[0].syncing);
+      return {synced:true,offset:()=>.06,reason:'drift'}}
+  });
+  await run({origin:0,duration:600,fileSize:1});
+  assert.ok(started);
+  assert.equal(sent.at(-1).synced,true);
+  assert.deepEqual(Array.from(sent.at(-1).times),times.map(t=>t-.06));
+});
+
+test('skip incompatible rates before opening a decoder and sample only outer thirds',async()=>{
+  const reads=[],track={getDecoderConfig:()=>({})};
+  const mb={EncodedPacketSink:class{}};
+  const times=Array.from({length:600},(_,i)=>i+1),weak=times.map(()=>false);
+  const run=runInNewContext(core+';pictureLag=async (_,t)=>{reads.push(t);return .05};syncHits',{
+    reads,VideoDecoder:class{configure(){} flush(){} close(){}},OffscreenCanvas:class{getContext(){return {}}}
+  });
+  for(const fps of [24,25,30,120,240,60]){
+    track.computePacketStats=()=>({averagePacketRate:fps});
+    const fit=await run(mb,track,{times,weak},0,600,()=>{});
+    if(fps!==60){assert.equal(fit.reason,'rate');assert.equal(reads.length,0)}
+    else assert.equal(fit.offset(300),.05);
+  }
+  assert.equal(reads.length,96);
+  assert.ok(reads.every(t=>t<200||t>400));
+  await run(mb,track,{times,weak:weak.map(()=>true)},0,600,()=>{});
+  assert.equal(reads.length,96);
+});
+
+test('a long keyframe gap cannot force an unbounded decode',async()=>{
+  const p=decoderProbe('limit');await p.run();
+  assert.equal(p.stats().submissions,7*160);
+  assert.equal(p.stats().events.filter(e=>e==='close').length,1);
+});
+
+function stripFixture(playing=()=>false){
+  const els={},document={createElement:()=>node(),addEventListener(){},removeEventListener(){}};
+  function node(){
+    const attrs=new Map();
+    return {hidden:false,textContent:'',addEventListener(){},append(){},before(){},after(){},
+      setAttribute(k,v){attrs.set(k,String(v))},getAttribute(k){return attrs.get(k)??null},
+      focus(){document.activeElement=this},click(){if(!this.disabled)this.onclick()},
+      getContext:()=>({fillRect(){}}),querySelector:s=>els[s]??=node()};
+  }
+  const slider=Object.assign(node(),{max:120,value:0,clientWidth:300});
+  const src=script.slice(script.indexOf('// The same controls serve'),script.indexOf('function discardCandidate('));
+  const workers=[],timers=[];
+  const build=runInNewContext(core+';'+src+';hitStrip',{
+    $:()=>({content:{firstElementChild:{cloneNode:node}}}),document,Blob,URL,AbortController,console,
+    performance,setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout(){},
+    converters:[[]],verifiedAsset:async()=>new Uint8Array(),
+    Worker:class{
+      constructor(){workers.push(this)}
+      postMessage(message){this.message=message}
+      terminate(){this.dead=true}
+    },
+    progressEstimate:runInNewContext(script.slice(script.indexOf('function waitLabel('),script.indexOf('let rangeId='))+';progressEstimate'),
+    localReader(){},findHits(){},hitWorker(){}
+  });
+  const strip=build(node(),slider,t=>{slider.value=t},null,playing);
+  strip.start({size:1},new Uint8Array(),0,120);
+  const send=data=>workers[0].onmessage({data,ports:[]});
+  const seek=t=>{strip.nudge(false);slider.value=t;strip.update()};
+  return {els,strip,slider,send,seek,document,timers,workers,build,node};
+}
+const adjustHit='Use − and + until the ball meets the racket.';
+const sounds={times:[1,2,3],onsets:[1,2,3],weak:[true,false,false],syncing:true,synced:false};
+test('tap or drag selects the nearest suggestion without changing a sound-only frame',async()=>{
+  const {els,seek,strip,send}=stripFixture();
+  await send({...sounds,syncing:false,syncReason:'rate'});
+  for(const t of [1.006,1.118,1.05]){
+    seek(t);assert.equal(els['.removeHit'].disabled,false);assert.equal(els['.addHit'].disabled,true);
+    assert.equal(strip.contact().time,t);assert.equal(strip.contact().refine,false);
+  }
+  assert.equal(els['.hitStatus'].textContent,adjustHit);
+  assert.doesNotMatch(html,/Jump to a gold mark/);
+  assert.match(html,/bounce or another player/i);
+});
+test('remove and undo change the list and restore the gray mark, even across sync',async()=>{
+  const {els,send,seek,strip}=stripFixture();
+  await send(sounds);seek(1);els['.removeHit'].click();
+  assert.equal(els['.hitCount'].textContent,'2 hits');
+  await send({...sounds,syncing:false,synced:true,times:[.94,1.94,2.94]});
+  assert.equal(els['.hitCount'].textContent,'2 hits');
+  els['.undoHit'].click();
+  assert.equal(els['.hitCount'].textContent,'Hit 1 of 3 (check)');
+  seek(.99);assert.equal(strip.contact().time,.94);
+  assert.equal(strip.contact().refine,true);
+});
+test('no premature zero, phase reset, sync timeout preserves marks and Cancel keeps focus',async()=>{
+  const {els,send,timers}=stripFixture();
+  assert.equal(els['.hitCount'].textContent,'');
+  await send(sounds);await send({percent:1});
+  assert.match(els['.hitStatus'].textContent,/Checking the timing/);
+  const budget=timers.find(t=>t.ms>30000&&t.ms<=90000);
+  assert.ok(budget);budget.fn();
+  assert.equal(els['.hitStatus'].textContent,adjustHit);
+  assert.equal(els['.hitCount'].textContent,'3 hits');
+  const other=stripFixture();
+  other.els['.cancelHits'].focus();other.els['.cancelHits'].click();
+  assert.equal(other.document.activeElement,other.slider);
+});
+test('first and last mark keep keyboard focus in the controls',async()=>{
+  const {els,send,document,seek}=stripFixture();
+  await send({...sounds,syncing:false});seek(2);
+  els['.nextHit'].focus();els['.nextHit'].click();
+  assert.equal(document.activeElement,els['.previousHit']);
+  els['.previousHit'].click();els['.previousHit'].click();
+  assert.equal(document.activeElement,els['.nextHit']);
+});
+
+test('a borderline transient stays below the cutoff while the clearer strike remains',()=>{
+  const rate=44100,detector=hitTools().hitDetector();
+  const wave=Float32Array.from({length:rate*3},(_,i)=>{
+    const t=i/rate;
+    let sample=.005*Math.sin(33333*t)+.002*Math.sin(7800*t);
+    for(const h of [1,2]){
+      if(t>=h)sample+=(h===1?.16:.0545)*Math.exp(-65*(t-h))*
+        [870,1210,2710,6800].reduce((s,f)=>s+Math.sin(2*Math.PI*f*t),0);
+    }
+    return sample;
+  });
+  detector.push(wave,rate,0);
+  const {times}=detector.finish();
+  assert.equal(times.length,1);
+  assert.ok(Math.abs(times[0]-1)<.01);
+});
+
+test('manual hits and multiple dismissals survive late timing data',async()=>{
+  const {els,send,seek,strip}=stripFixture();
+  await send(sounds);
+  seek(1);els['.removeHit'].click();
+  seek(2);els['.removeHit'].click();
+  seek(4);els['.addHit'].click();
+  await send({...sounds,syncing:false,synced:true,times:[.94,1.94,2.94]});
+  assert.equal(els['.hitCount'].textContent,'Hit 2 of 2');
+  seek(4.04);
+  assert.equal(strip.contact().time,4);
+  assert.equal(strip.contact().refine,false);
+  els['.undoHit'].click();
+  assert.equal(els['.hitCount'].textContent,'Hit 1 of 3');
+  assert.equal(strip.contact().time,1.94);
+  seek(.94);assert.equal(els['.removeHit'].disabled,true);
+});
+
+test('the timing estimate restarts from zero with a fresh clock and no gold while checking',async()=>{
+  const {els,send,seek}=stripFixture();
+  await send({percent:65});
+  assert.match(els['.hitStatus'].textContent,/Listening for hits/);
+  await send(sounds);
+  seek(2);assert.doesNotMatch(els['.hitCount'].className,/strong/);
+  await send({percent:0});
+  assert.equal(els['.hitStatus'].textContent,'Checking the timing. 0%.');
+  await send({...sounds,syncing:false,synced:true,times:[.94,1.94,2.94]});
+  assert.match(els['.hitCount'].className,/strong/);
+  seek(.94);assert.doesNotMatch(els['.hitCount'].className,/strong/);
+});
+
+function decoderProbe(mode){
+  const events=[],times=Array.from({length:12},(_,i)=>4+i);
+  let reads=0,closures=0,submissions=0,high=0;
+  const stop=new AbortController(),chunks=[],late=[];
+  let window=0;
+  class EncodedVideoChunk{
+    constructor(init){Object.assign(this,init)}
+  }
+  class VideoDecoder{
+    constructor(callbacks){
+      events.push('create');this.callbacks=callbacks;this.decodeQueueSize=0;
+    }
+    configure(){events.push('configure');this.state='configured'}
+    decode(chunk){
+      chunks.push(chunk);
+      const t=chunk.timestamp/1e6;
+      submissions++;events.push('decode');
+      high=Math.max(high,++this.decodeQueueSize);
+      if(this.decodeQueueSize===8)setImmediate(()=>{this.decodeQueueSize=0;this.ondequeue?.()});
+      if(mode==='stop')stop.abort();
+      if(mode==='limit')return;
+      const frame={timestamp:t*1e6,displayWidth:480,displayHeight:270,close(){closures++}};
+      if(mode==='delayed'){
+        // A reordered decoder retains its last frame until the next decode or flush.
+        this.deliver();
+        this.pending={frame,window};
+      }else this.callbacks.output(frame);
+    }
+    deliver(){
+      if(!this.pending)return;
+      if(this.pending.window!==window)late.push(this.pending.window);
+      this.callbacks.output(this.pending.frame);
+      this.pending=null;
+    }
+    async flush(){await Promise.resolve();this.deliver();events.push('flush');this.decodeQueueSize=0}
+    close(){events.push('close');this.state='closed'}
+  }
+  class EncodedPacketSink{
+    getKeyPacket(start){window++;return {timestamp:mode==='gap'?start-2.21:start}}
+    async *packets(key){
+      for(let i=0;i<400;i++){
+        if(i===2&&mode==='error')throw Error('broken packet');
+        const timestamp=Math.trunc((key.timestamp+i/200)*1e6);
+        yield {microsecondTimestamp:timestamp,microsecondDuration:5000,type:i?'delta':'key',data:new Uint8Array([i%256]),
+          toEncodedVideoChunk:()=>new EncodedVideoChunk({timestamp,duration:5000})};
+      }
+    }
+  }
+  const run=runInNewContext(core+';syncHits',{
+    VideoDecoder,EncodedVideoChunk,OffscreenCanvas:class{getContext(){return {
+      drawImage(){reads++},getImageData:()=>({data:new Uint8Array(4)})
+    }}}
+  });
+  const track={computePacketStats:()=>({averagePacketRate:60}),getDecoderConfig:()=>({})};
+  return {
+    run:()=>run({EncodedPacketSink},track,{times,weak:times.map(()=>false)},0,120,()=>{},stop.signal),
+    stats:()=>({events,reads,closures,submissions,high,chunks,late,window})
+  };
+}
+test('one decoder serves all windows, closes every frame and drains before release',async()=>{
+  const p=decoderProbe();await p.run();
+  const {events,closures,submissions,reads,high}=p.stats();
+  assert.equal(events.filter(e=>e==='create').length,1);
+  assert.equal(events.filter(e=>e==='configure').length,1);
+  assert.equal(events.filter(e=>e==='close').length,1);
+  assert.deepEqual(events.slice(-2),['flush','close']);
+  assert.equal(closures,submissions);
+  assert.equal(reads,7*33); // First image plus 32 differences, until six anchors are impossible.
+  assert.equal(high,8);
+});
+test('flush even on packet failure and stop between packets',async()=>{
+  for(const mode of ['error','stop']){
+    const p=decoderProbe(mode);
+    await assert.rejects(p.run(),mode==='error'?/broken packet/:/abort/i);
+    const {events,submissions,closures}=p.stats();
+    assert.deepEqual(events.slice(-2),['flush','close']);
+    assert.equal(submissions,mode==='error'?2:1);
+    assert.equal(closures,submissions);
+  }
+});
+test('reject keyframes more than 2.2 seconds away before submitting packets',async()=>{
+  const p=decoderProbe('gap');await p.run();assert.equal(p.stats().submissions,0);
+});
+test('cancel requests shutdown, ignores stale results and waits for acknowledgment',async()=>{
+  const {workers,els,send}=stripFixture();
+  const stale=workers[0].onmessage;
+  await send(sounds);els['.cancelHits'].click();
+  assert.ok(workers[0].message.stop);assert.ok(!workers[0].dead);
+  await stale({data:{...sounds,times:[5],syncing:false},ports:[]});
+  assert.equal(els['.hitCount'].textContent,'3 hits');
+  await send({stopped:true});assert.ok(workers[0].dead);
+});
+test('Retry in Compare waits for the other pane to release its worker',async()=>{
+  const {workers,els,build,node,send}=stripFixture();
+  els['.cancelHits'].click();await send({stopped:true});
+  const retry=els['.retryHits'].onclick;
+  const second=build(node(),Object.assign(node(),{max:120,value:0}),()=>{});
+  second.start({size:1},new Uint8Array(),0,120);
+  await new Promise(setImmediate);
+  retry();await new Promise(setImmediate);
+  assert.equal(workers.length,2);
+  assert.ok(workers[1].message.stop);
+  await workers[1].onmessage({data:{stopped:true},ports:[]});
+  await new Promise(setImmediate);
+  assert.equal(workers.length,3);
+  assert.equal(workers.filter(w=>!w.dead).length,1);
+});
+test('cancellation and failure before results leave the count blank',async()=>{
+  for(const cancel of [true,false]){
+    const {els,send}=stripFixture();
+    if(cancel)els['.cancelHits'].click();else await send({error:'Stalled'});
+    assert.equal(els['.hitCount'].textContent,'');
+  }
+});
+test('nearby hits stay in order, with a visible reason inside 0.2 seconds',async()=>{
+  const {els,seek,send,slider}=stripFixture();
+  await send({...sounds,syncing:false});
+  slider.max=20; // Short clip: outside the selection tolerance but still too close to add.
+  for(const t of [1.19,1.11]){
+    seek(t);assert.ok(els['.addHit'].disabled);
+    assert.match(els['.hitHint'].textContent,/too close/i);
+  }
+  for(const t of [1.2,1.48]){
+    seek(t);assert.ok(!els['.addHit'].disabled);
+    assert.equal(els['.hitHint'].textContent,'');els['.addHit'].click();
+  }
+  assert.equal(els['.hitCount'].textContent,'Hit 3 of 5');
+  els['.previousHit'].click();assert.equal(+slider.value,1.2);
+});
+test('beta guide names missed shots, false marks and optional edits',async()=>{
+  const guide=html.match(/<p class="hitGuide">(.+?)<\/p>/)[1];
+  for(const phrase of ['beta','suggested','missed','feed','scoop','another player','bounce','tap Add hit','Remove hit']){
+    assert.ok(guide.toLowerCase().includes(phrase.toLowerCase()),phrase);
+  }
+  const {els,send}=stripFixture();
+  await send({...sounds,syncing:false,syncReason:'evidence'});
+  assert.doesNotMatch(els['.hitStatus'].textContent,/clear turns|remove the rest/i);
+  assert.equal(els['.hitStatus'].textContent,adjustHit);
+  assert.doesNotMatch(els['.hitStatus'].textContent,/timing|sound alone|clear enough/i);
+});
+test('privacy section explains local processing in player terms',()=>{
+  const privacy=readFileSync(new URL('README.md',import.meta.url),'utf8').split('<summary>Privacy and downloads</summary>')[1].split('</details>')[0];
+  assert.match(privacy,/stay on your device/);
+  assert.doesNotMatch(privacy,/packets|keyframe|local blobs|SHA-256/);
+});
+test('silent and missing audio never show a zero or a color key without marks',async()=>{
+  for(const reason of ['silent','missing']){
+    const {els,send}=stripFixture();
+    await send({times:[],onsets:[],reason});
+    assert.equal(els['.hitCount'].textContent,'');
+    assert.ok(els['.hitGuide'].hidden);
+    els['.addHit'].click();
+    assert.equal(els['.hitCount'].textContent,'Hit 1 of 1');
+    assert.ok(els['.hitGuide'].hidden,'a manual hit is not a suggestion');
+    els['.removeHit'].click();
+    assert.equal(els['.hitCount'].textContent,'');
+  }
+});
+test('rounded slider values allow a second hit 200 milliseconds later',async()=>{
+  const {els,send,seek}=stripFixture();
+  const times=[1.0057142857142858];
+  await send({times,onsets:times,weak:[false],syncing:false});
+  seek(1.204714);assert.ok(els['.addHit'].disabled);
+  seek(1.205714);assert.ok(!els['.addHit'].disabled);
+  els['.addHit'].click();
+  assert.equal(els['.hitCount'].textContent,'Hit 2 of 2');
+});
+
+test('sync keeps packet bytes, type and timestamp without optional frame durations',async()=>{
+  const p=decoderProbe();await p.run();
+  const {chunks}=p.stats();
+  assert.ok(chunks.length>1&&chunks.every(c=>c.duration==null));
+  assert.equal(chunks[0].type,'key');assert.equal(chunks[1].type,'delta');
+  assert.equal(chunks[0].timestamp,3750000);
+  assert.equal(chunks[1].timestamp,3755000);
+  assert.deepEqual([...chunks[1].data],[1]);
+});
+
+test('a selected, added or restored mark never shows a spacing error, even during playback',async()=>{
+  let playing=false;
+  const {els,send,seek,slider,strip}=stripFixture(()=>playing);
+  await send({...sounds,syncing:false});
+  const hint=()=>els['.hitHint'].textContent;
+  els['.nextHit'].click();assert.equal(hint(),'');
+  seek(1.19);assert.equal(els['.removeHit'].disabled,false);assert.equal(hint(),'');
+  seek(1.2);els['.addHit'].click();assert.equal(hint(),'');
+  els['.removeHit'].click();els['.undoHit'].click();assert.equal(hint(),'');
+  slider.max=20;playing=true;
+  seek(1.35);assert.equal(hint(),'');
+  playing=false;strip.update();assert.match(hint(),/too close/i);
+});
+
+test('a repeated removal cannot select a neighbor, and Undo restores the exact mark',async()=>{
+  for(const manual of [false,true]){
+    const {els,send,seek,strip,slider}=stripFixture();
+    await send({...sounds,syncing:false,synced:true});
+    seek(1.2);els['.addHit'].click();
+    if(!manual)els['.previousHit'].click();
+    const original=els['.hitCount'].textContent,time=slider.value;
+    els['.removeHit'].click();strip.update();els['.removeHit'].click();
+    assert.equal(els['.hitCount'].textContent,'3 hits');
+    assert.ok(els['.removeHit'].disabled);
+    els['.undoHit'].click();
+    assert.equal(slider.value,time);
+    assert.equal(els['.hitCount'].textContent,original);
+    assert.equal(strip.contact().refine,!manual);
+    els['.removeHit'].click();
+    els[manual?'.previousHit':'.nextHit'].click();
+    assert.equal(slider.value,manual?1:1.2);
+    assert.equal(els['.removeHit'].disabled,false);
+  }
+});
+
+test('the sync reason survives in data-sync and only uncertain results prompt adjustment',async()=>{
+  for(const reason of ['rate','short','evidence','video','jump','drift']){
+    const {els,send,seek,strip}=stripFixture();
+    const synced=reason==='drift'||reason==='jump';
+    await send({...sounds,syncing:false,synced,syncReason:reason});
+    assert.equal(els['.hitStatus'].getAttribute('data-sync'),reason);
+    assert.equal(els['.hitStatus'].textContent,reason==='drift'?'Suggested hits.':adjustHit);
+    seek(1);assert.equal(strip.contact().soundOnly,!synced);
+  }
+});
+test('Cancel, timeout and failure keep the marks and the adjustment controls',async()=>{
+  for(const cause of ['cancel','timeout','error']){
+    const {els,send,timers}=stripFixture();
+    await send(sounds);
+    if(cause==='cancel')els['.cancelHits'].click();
+    if(cause==='timeout')timers.find(t=>t.ms===75000).fn();
+    if(cause==='error')await send({error:'Video'});
+    assert.equal(els['.hitStatus'].getAttribute('data-sync'),'interrupted');
+    assert.equal(els['.hitStatus'].textContent,adjustHit);
+    assert.equal(els['.hitCount'].textContent,'3 hits');
+  }
+});
+
+test('empty clips point to Mark contact without asking for Next hit',async()=>{
+  const directions=html.match(/<p id="directions">([^<]+)<\/p>/)[1];
+  assert.match(directions,/Mark contact/);
+  assert.doesNotMatch(html,/Mark hits by hand|Use Next hit or drag each slider|Use Next hit to visit/);
+  for(const reason of ['silent','missing','quiet']){
+    const {els,send}=stripFixture();
+    await send({times:[],onsets:[],reason});
+    assert.ok(els['.nextHit'].disabled&&!els['.addHit'].disabled&&els['.hitGuide'].hidden);
+    assert.doesNotMatch(els['.hitStatus'].textContent,/Next hit|in the sound|by hand/i);
+  }
+});
+test('failure and pose copy gives the player an action',async()=>{
+  for(const error of ['Unsupported audio','No decoded samples','Stalled','Other']){
+    const {els,send}=stripFixture();
+    await send({error});
+    assert.doesNotMatch(els['.hitStatus'].textContent,/decode|read this|sound check|by hand/i);
+  }
+  assert.doesNotMatch(html,/2D estimates|swing near the sound|while the frames are checked|Check the contact frame|isolate one player|was hard to see|angle was unclear|loaded. Verify the joints/);
+  assert.match(script,/if\(soundOnly\).*Adjust frame or contact/);
+  assert.match(script,/Check the lines against your body/);
+});
+test('the player guide matches the contact controls',()=>{
+  const readme=readFileSync(new URL('README.md',import.meta.url),'utf8').replaceAll('**','');
+  assert.ok(!readme.includes('used sound alone')&&readme.includes(adjustHit));
+});
+
+test('a delayed frame cannot cross into the next picture window',async()=>{
+  const p=decoderProbe('delayed');await p.run();
+  const {late,window,closures,submissions}=p.stats();
+  assert.ok(window>1&&submissions>window);
+  assert.deepEqual(late,[]);
+  assert.equal(closures,submissions);
+});
+test('cancel closes late frames without reading them',async()=>{
+  const p=decoderProbe('stop');await assert.rejects(p.run(),/abort/i);
+  assert.equal(p.stats().reads,0);assert.equal(p.stats().closures,1);
+});
+test('cancel closes an audio sample without copying it',async()=>{
+  const stop=new AbortController();
+  let closed=0;
+  const mb={AudioSampleSink:class{
+    async *samples(){
+      stop.abort();
+      yield {numberOfChannels:1,numberOfFrames:1,copyTo(){assert.fail('unexpected audio copy')},close(){closed++}};
+    }
+  }};
+  const input={getPrimaryAudioTrack:()=>({canDecode:()=>true})};
+  await assert.rejects(hitTools().scanAudio(mb,input,0,1,()=>{},stop.signal),{name:'AbortError'});
+  assert.equal(closed,1);
+});
+test('cancel interrupts an outstanding file read and closes the port',async()=>{
+  const stop=new AbortController(),port={close(){this.closed=true}};
+  const localReader=runInNewContext(script.slice(script.indexOf('function localReader('),script.indexOf('async function findHits('))+';localReader',{
+    Mediabunny:{},MessageChannel:class{constructor(){this.port1=port}},postMessage(){}
+  });
+  const pending=localReader(100,stop.signal).read(0,10);
+  stop.abort();
+  assert.equal(port.closed,true);
+  await assert.rejects(pending,/abort/i);
+});
+test('the hit worker aborts on stop and confirms only after cleanup',async()=>{
+  const self={},events=[];
+  let signal;
+  runInNewContext(script.slice(script.indexOf('function hitWorker('),script.indexOf('const converters='))+';hitWorker()',{
+    self,AbortController,postMessage:data=>events.push(data.stopped?'stopped':'error'),
+    async findHits(data,s){
+      signal=s;
+      await new Promise(resolve=>s.addEventListener('abort',resolve,{once:true}));
+      events.push('cleanup');s.throwIfAborted();
+    }
+  });
+  const pending=self.onmessage({data:{fileSize:1}});
+  assert.equal(signal.aborted,false);
+  await self.onmessage({data:{stop:true}});
+  assert.equal(signal.aborted,true);
+  await pending;
+  assert.deepEqual(events,['cleanup','stopped']);
+});

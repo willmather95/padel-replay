@@ -18,11 +18,31 @@ A good test is whether you're balanced when your opponents hit back. One backwar
 
 Your video stays on your device.
 
-1. Tap **Choose my video**. Pick a short clip from a steady camera.
-2. Drag the slider to the hit. Tap **Mark contact**.
+1. Tap **Choose my video**. Pick a shot, a rally or a full match.
+2. Tap **Next hit** or **Previous hit** to jump to a mark. You can also drag the slider. Tap **Mark contact**.
 3. Tap yourself and fit the box around your whole body. Keep other players outside the box. Tap **Analyze my shot**.
 
 If the video takes a while to open, tap **Load preview**. You can cancel and pick another clip. On iPhone, if the video won't open from Photos, tap **Share** and **Save to Files** in Photos. Return to this page in Safari and select that copy. For a long match, you can also save a shorter copy around one shot.
+
+### How to read the marks
+
+**Automatic marks are suggestions (beta).** The app can miss shots, especially soft feeds and scoops. It can mark another player's shot or a bounce.
+
+Gold means a likely hit or one you added. Gray means check it. **Next hit** visits both colors in time order.
+
+Tap or drag near a mark to select it. Check the hit number. If the mark looks right, keep it. If it looks wrong, tap **Remove hit** or press Delete on the slider or hit controls. **Undo removal** puts the last one back. To add a missed hit, pause on it and tap **Add hit**. Leave at least 0.2 seconds between marks.
+
+You can use the marks as soon as the sound check ends. They may move a little as the app checks the video. **Cancel** stops the check and keeps any marks you already see. If the download fails, choose **Find hits again**.
+
+Use **−** and **+** until the ball meets the racket. Tap **Mark contact** to keep that moment.
+
+### How hit finding works
+
+The app reads the original sound in small pieces, even if the copy you watch is silent. It checks how fast a sound starts and fades, and which pitches stand out. It groups bursts less than a quarter of a second apart. Quiet taps can slip through. A shorter clip can get different marks because the volume changes during a match. The time left is an estimate for the current check.
+
+For clips at least 90 seconds long, the app checks the frame rate first. At about 45 to 75 frames per second, it looks for a yellow ball changing direction near strong sounds. It checks the first and last thirds of the video. If only one end is clear, it uses that delay for the whole clip. If the delays differ by more than 60 milliseconds, it uses the smaller shift. Other moving objects can fool this check.
+
+After a timing check, **Mark contact** can snap to a corrected mark within a tenth of a second. It can also snap to a mark you added. **Analyze my shot** checks wrist speed near a corrected mark. It can move contact by up to two frames at 60 frames per second. Use **Change contact**, then **−** or **+**, to set the frame yourself.
 
 Select your hitting arm. Tap a frame to pause there and read the result. If the camera missed a joint, use the video to check it yourself.
 
@@ -37,7 +57,7 @@ The example pairs a silent crop of the court camera with a trace of the same 0.7
 <details>
 <summary>What can I learn from the numbers?</summary>
 
-The viewer requests up to 21 frames at 50 ms intervals across half a second on either side of your mark. Setup and finish are shortcuts to 350 ms before and after contact. A short clip can run out of frames. What you see depends on your browser and the recording's frame rate.
+After checking contact, the viewer requests up to 21 replay frames at 50 ms intervals across half a second on either side of your mark. Setup and finish are shortcuts to 350 ms before and after contact. A short clip can run out of frames. What you see depends on your browser and the recording's frame rate.
 
 The table shows the angle at the elbow and knee on the selected side. A straight limb measures about 180° in the picture. Values round to the nearest five degrees. Camera position, motion blur, a hidden arm and a second player can all change a reading. Only compare similar views. Check the lines on the video. If they miss you, adjust the box or try a different clip.
 
@@ -74,18 +94,20 @@ Tap **Cancel** to stop. You can also choose another file. The demo and view swit
 <details>
 <summary>Privacy and downloads</summary>
 
-**Your video never leaves your device.** A clip the browser opens directly needs no converter download. If playback fails, the browser gets only the readers it needs from jsDelivr. Sizes below are before network compression.
+**Your video and its sound stay on your device.** Your browser downloads a tool to find hits. Some videos need a second tool to play. You can still watch a clip if the app can't read its sound.
+
+The table shows how big each download is before compression.
 
 | When needed | Download | Size | License |
 | --- | --- | --- | --- |
-| Local conversion and encoding | [Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) | 767,577 bytes | [MPL 2.0](https://mozilla.org/MPL/2.0/) |
+| Finding hits and making a playable copy | [Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) | 767,577 bytes | [MPL 2.0](https://mozilla.org/MPL/2.0/) |
 | Additional video decoding | [@wasmpeg/cpu 1.0.1](https://www.npmjs.com/package/@wasmpeg/cpu/v/1.0.1), an FFmpeg build | 74,291 bytes of JavaScript and 7,495,968 bytes of WebAssembly | [LGPL 2.1 or later](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) |
 
 The libraries load separately from the app. The [wasmpeg source and build instructions](https://github.com/wasmpeg/wasmpeg/tree/v1.0.1) describe the CPU build. It only reads and decodes frames here. Your browser makes the copy with Mediabunny.
 
 After you choose **Analyze my shot**, the browser downloads [MediaPipe Tasks Vision 1.4.0](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/1.4.0) from jsDelivr and Google's [Pose Landmarker Full model](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker). The four files total about 24 MB. Each host receives a normal file request, including your IP address. The requests omit cookies and the referring page.
 
-The browser checks each download against a pinned SHA-256 hash. The page restricts connections to those file paths and local blobs. Video, frames and joint estimates stay in memory on your device. Close the video or reload the page to clear the review. There is no account, analytics script or video server.
+Your browser checks each file before it runs. The app checks the sound and a few frames on your device. It keeps the marks in memory. Reload the page to clear your review. You don't need an account. The app has no analytics and never uploads your video, sound or body positions.
 
 </details>
 
@@ -95,7 +117,7 @@ The browser checks each download against a pinned SHA-256 hash. The page restric
 Choose **Compare two clips**. The drawings show how the controls work. They disappear when you pick a video.
 
 1. Pick one or two short, steady clips. A phone recording works. Keep your shoes and racket in view. An MP4 is a good starting point.
-2. Open clip A. Drag its slider to racket contact and choose **Set hit**. The small minus and plus buttons move by 1/60 second. The actual frame depends on the video and browser.
+2. Open clip A. Jump to a mark or drag its slider to racket contact and choose **Set hit**. This view uses the sound and your edits. Only **Analyze my shot** checks wrist speed. The small minus and plus buttons move by 1/60 second. The actual frame depends on the video and browser.
 3. Repeat for B. Choose **Contact** and drag the shared slider to compare both swings. You can also open the same rally twice and mark two different shots.
 4. Use **Crop** and tap two opposite corners to isolate a player. **Pin foot** takes you to your hit so you can tap a shoe. The gold ring stays at that spot. **Full frame** brings the rest of the court back into view.
 5. Scrub together around contact or play in slow motion. If both shots came back, you can also mark the next hit in each clip with **Set reply**. **Their hit** jumps to those returns. Try **Contact ghost** to see where you started. **Save still** downloads a PNG of the views currently shown.
@@ -107,7 +129,7 @@ Get permission before sharing footage.
 <details>
 <summary>Use the viewer offline</summary>
 
-[Download the ZIP](https://github.com/willmather95/padel-replay/archive/refs/heads/main.zip), unzip it and open `index.html` in a desktop browser. The example and manual controls work offline for videos your browser can play directly. Conversion needs the downloads listed above. Automatic pose estimates need the model files. If the download fails, you can still review the frames.
+[Download the ZIP](https://github.com/willmather95/padel-replay/archive/refs/heads/main.zip), unzip it and open `index.html` in a desktop browser. The example and manual controls work offline for videos your browser can play directly. Finding hits by sound and converting videos need the downloads listed above. Automatic pose estimates need the model files. If the download fails, you can still review the frames.
 
 </details>
 
