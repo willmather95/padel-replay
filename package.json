@@ -1,0 +1,14 @@
+{
+  "name": "padel-replay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "vite preview --host 127.0.0.1 --port 48173 --strictPort",
+    "test": "node test.mjs && node --test video-worker.test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/config": "1.2.0",
+    "@cloudflare/vite-plugin": "2.1.1",
+    "vite": "8.4.4"
+  }
+}

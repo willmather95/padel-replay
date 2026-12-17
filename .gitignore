@@ -10,3 +10,10 @@
 # Only the cropped example and walkthrough belong in this repository.
 !/demo.mp4
 !/footwork.mp4
+# Cloudflare source only. Local builds and dependencies stay ignored.
+!/package.json
+!/package-lock.json
+!/cloudflare.config.ts
+!/vite.config.mjs
+!/video-worker.mjs
+!/video-worker.test.mjs
