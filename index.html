@@ -2714,6 +2714,7 @@ function warn(text){
 function setStage(next){
   stage=next;
   const example=stage==='example',review=stage==='review',trim=stage==='trim',busy=stage==='busy';
+  document.querySelector('meta[name="theme-color"]').content=example?'#113d82':'#0b1119';
   stamp.disabled=false;
   $('#welcome').hidden=!example;readout.hidden=!review;
   edit.hidden=example||review;viewer.hidden=!edit.hidden;
@@ -3440,7 +3441,7 @@ function homeReel(){
   }
   control.onclick=()=>{paused=!paused;sync()};
   reduced.addEventListener('change',event=>{
-    reduceMotion=event.matches;elapsed=0;paused=false;render();sync();
+    reduceMotion=event.matches;elapsed=0;render();sync();
   });
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(demo,{attributes:true,attributeFilter:['open']});
