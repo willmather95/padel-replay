@@ -954,16 +954,16 @@ test('a long keyframe gap cannot force an unbounded decode',async()=>{
   assert.equal(p.stats().events.filter(e=>e==='close').length,1);
 });
 
-function stripFixture(playing=()=>false){
+function stripFixture(playing=()=>false,duration=120){
   const els={},document={createElement:()=>node(),addEventListener(){},removeEventListener(){}};
   function node(){
     const attrs=new Map();
     return {hidden:false,textContent:'',addEventListener(){},append(){},before(){},after(){},
       setAttribute(k,v){attrs.set(k,String(v))},getAttribute(k){return attrs.get(k)??null},
       focus(){document.activeElement=this},click(){if(!this.disabled)this.onclick()},
-      getContext:()=>({fillRect(){}}),querySelector:s=>els[s]??=node()};
+      getContext:()=>({fillRect(){},clearRect(){}}),querySelector:s=>els[s]??=node()};
   }
-  const slider=Object.assign(node(),{max:120,value:0,clientWidth:300});
+  const slider=Object.assign(node(),{max:duration,value:0,clientWidth:300});
   const src=script.slice(script.indexOf('// The same controls serve'),script.indexOf('function discardCandidate('));
   const workers=[],timers=[];
   const build=runInNewContext(core+';'+src+';hitStrip',{
@@ -978,8 +978,9 @@ function stripFixture(playing=()=>false){
     progressEstimate:runInNewContext(script.slice(script.indexOf('function waitLabel('),script.indexOf('let rangeId='))+';progressEstimate'),
     localReader(){},findHits(){},hitWorker(){}
   });
+  els['.match']=Object.assign(node(),{hidden:true});
   const strip=build(node(),slider,t=>{slider.value=t},null,playing);
-  strip.start({size:1},new Uint8Array(),0,120);
+  strip.start({size:1},new Uint8Array(),0,duration);
   const send=data=>workers[0].onmessage({data,ports:[]});
   const seek=t=>{strip.nudge(false);slider.value=t;strip.update()};
   return {els,strip,slider,send,seek,document,timers,workers,build,node};
@@ -1390,4 +1391,87 @@ test('the hit worker aborts on stop and confirms only after cleanup',async()=>{
   assert.equal(signal.aborted,true);
   await pending;
   assert.deepEqual(events,['cleanup','stopped']);
+});
+
+test('match scan starts only above three minutes and respects the frozen rally rules',()=>{
+  const {isMatch,matchRallies}=runInNewContext(core+';({isMatch,matchRallies})');
+  assert.equal(isMatch(180),false);
+  assert.equal(isMatch(180.001),true);
+  const groups=matchRallies([.1,2,9,11,12,19,20,27,35,36],
+    [-16,-21,-18,-17,-20,-16.01,-19,0,-16,-17],36.05);
+  assert.deepEqual(JSON.parse(JSON.stringify(groups)),[
+    {start:0,end:2.15},{start:8.85,end:12.15},{start:34.85,end:36.05}
+  ]);
+  assert.equal(matchRallies([],[],480).length,0);
+});
+
+test('match worker groups scored audio hits before the optional picture pass',async()=>{
+  const sent=[];
+  const source=script.slice(script.indexOf('async function findHits('),script.indexOf('const converters='));
+  const run=runInNewContext(core+';'+source+';findHits',{
+    localReader:()=>({mediaInput:()=>({getPrimaryVideoTrack:()=>({getFirstTimestamp:()=>0}),
+      getPrimaryAudioTrack:()=>null,dispose(){}})}),postMessage:data=>sent.push(data)
+  });
+  await run({origin:0,duration:182,fileSize:1,match:true});
+  assert.equal(sent[0].reason,'missing');
+  assert.equal(sent[0].rallies,undefined);
+  const withSound=runInNewContext(core+';'+source+';scanAudio=()=>({times:[3,4],scores:[-16,-20]});findHits',{
+    localReader:()=>({mediaInput:()=>({getPrimaryVideoTrack:()=>({getFirstTimestamp:()=>0}),dispose(){}})}),
+    postMessage:data=>sent.push(data)
+  });
+  await withSound({origin:0,duration:182,fileSize:1,match:true});
+  assert.equal(sent[1].rallies[0].start,2.85);
+});
+
+const matchMarks={...sounds,rallies:[{start:.85,end:3.15},{start:73.678208616,end:81.5},{start:140,end:150}]};
+test('timeline seeks to band start, exact gap or tick, and handles rounded video clocks',async()=>{
+  const {els,send,slider,seek,workers}=stripFixture(undefined,300);
+  assert.ok(workers[0].message.match);
+  await send(matchMarks);
+  const tap=(name,x)=>{
+    els[name].getBoundingClientRect=()=>({left:10,width:300});
+    els[name].onclick({clientX:10+x});
+  };
+  tap('.rallyLane',76);
+  assert.equal(slider.value,matchMarks.rallies[1].start);
+  seek(73.678208);
+  assert.match(els['.rallyDetail'].textContent,/Rally 2 of 3/);
+  els['.nextRally'].click();assert.equal(slider.value,140);
+  assert.ok(els['.nextRally'].disabled);
+  els['.previousRally'].click();assert.equal(slider.value,matchMarks.rallies[1].start);
+  tap('.rallyLane',60);assert.equal(slider.value,60);
+  assert.ok(els['.dismissRally'].disabled);
+  tap('.hitLane',2.1);assert.equal(slider.value,2);
+  els['.zoomMatch'].click();tap('.hitLane',30.1);assert.equal(slider.value,3);
+  tap('.rallyLane',290);assert.equal(slider.value,29);
+});
+
+test('dismiss stays local through sync, keeps hits and playhead, and undo restores play time',async()=>{
+  const {els,send,seek,slider,strip}=stripFixture(undefined,300);
+  await send({...matchMarks,rallies:matchMarks.rallies.slice()});
+  seek(2);
+  const initial=els['.playTime'].textContent;
+  els['.dismissRally'].click();
+  assert.equal(slider.value,2);
+  assert.notEqual(els['.playTime'].textContent,initial);
+  await send({...matchMarks,syncing:false,synced:true});
+  assert.equal(els['.rallyDetail'].textContent,'2 rallies');
+  assert.match(els['.hitCount'].textContent,/Hit 2 of 3/);
+  els['.undoRally'].click();
+  assert.equal(els['.playTime'].textContent,initial);
+  assert.match(els['.rallyDetail'].textContent,/Rally 1 of 3/);
+  strip.clear();assert.ok(els['.match'].hidden);
+});
+
+test('cancelling a match scan refuses late bands and leaves manual editing available',async()=>{
+  const {els,send,workers}=stripFixture(undefined,300);
+  const stale=workers[0].onmessage;
+  await send({percent:32});assert.match(els['.hitStatus'].textContent,/32%/);
+  els['.cancelHits'].click();
+  assert.ok(workers[0].message.stop);
+  await stale({data:matchMarks,ports:[]});
+  await send({stopped:true});
+  assert.ok(workers[0].dead&&els['.match'].hidden);
+  assert.equal(els['.hitStatus'].textContent,'Stopped.');
+  assert.ok(!els['.addHit'].disabled&&!els['.retryHits'].hidden);
 });
