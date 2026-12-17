@@ -3189,6 +3189,8 @@ new IntersectionObserver(([entry],observer)=>{
 },{threshold:.01}).observe(camera);
 // The home reel is independent of the editor and its camera clock.
 function homeReel(){
+  // Polling matches in a Chromium animation frame can swallow the change event.
+  let reduceMotion=reduced.matches;
   // Use the hand-corrected trace and the measured soundtrack from the example.
   // Excerpt timing comes from the timecode burnt into demo.mp4.
   // Stereo mean, 48 kHz PCM, 10 ms RMS bins, square-root display scale.
@@ -3398,7 +3400,7 @@ function homeReel(){
     frame=null;previousPush=null;render();
   }
   function render(){
-    const seconds=reduced.matches?contact+3:elapsed;
+    const seconds=reduceMotion?contact+3:elapsed;
     const t=reelTime(seconds),hold=Math.max(0,seconds-contact);
     const ms=shot.pose(t);
     if(hold>3&&frame===ms&&label.style.opacity==='1')return;
@@ -3430,14 +3432,16 @@ function homeReel(){
   }
   function sync(){
     cancelAnimationFrame(raf);last=null;
-    control.hidden=reduced.matches;
+    control.hidden=reduceMotion;
     control.toggleAttribute('data-paused',paused);
     control.textContent=paused?'Play':'Pause';
     control.setAttribute('aria-label',paused?'Play replay':'Pause replay');
-    if(visible&&!document.hidden&&!reduced.matches&&!paused&&!demo.open)raf=requestAnimationFrame(tick);
+    if(visible&&!document.hidden&&!reduceMotion&&!paused&&!demo.open)raf=requestAnimationFrame(tick);
   }
   control.onclick=()=>{paused=!paused;sync()};
-  reduced.addEventListener('change',()=>{elapsed=0;paused=false;render();sync()});
+  reduced.addEventListener('change',event=>{
+    reduceMotion=event.matches;elapsed=0;paused=false;render();sync();
+  });
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(demo,{attributes:true,attributeFilter:['open']});
   const size=new ResizeObserver(layout);
