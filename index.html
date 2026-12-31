@@ -381,6 +381,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #quick #actions .big{
   color:#0f2951;background:white;border:0;border-radius:3px;min-height:58px;padding:14px 34px;
   font-size:clamp(17px,1.25vw,23px);font-weight:650;margin:0;width:auto;letter-spacing:-.01em;
+  gap:0; /* The hidden file input adds a gap on the right in Chrome. */
 }
 #quick #actions .big:hover{background:#e7f0ff}
 #actions .opening,#quick #actions #quickError{font-size:16px;color:white;background:#102b54;padding:14px;margin:0}
