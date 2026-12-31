@@ -362,7 +362,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 }
 #contactMark span::before{content:"";width:calc(22*var(--k));height:2px;background:#d3f03c}
 #contactMark.away,#contactMark.away span{opacity:0;transition:opacity .4s}
-#contactMark.away ellipse{stroke-dashoffset:101;transition:none .5s}
+#contactMark.away ellipse{stroke-dashoffset:101;transition:stroke-dashoffset 0s .5s}
 #loopControl{
   position:absolute;right:var(--gutter);top:clamp(10px,2.7svh,52px);
   display:flex;align-items:center;justify-content:flex-end;gap:10px;
@@ -522,12 +522,12 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 <section id="quick" aria-label="Review one shot">
   <div id="welcome">
     <div id="openingShot">
-      <div id="courtFilm" role="img" aria-label="A padel player swings, then freezes as the racket meets the ball. A ring marks his front foot.">
+      <div id="courtFilm" role="img" aria-label="A padel player swings, then freezes as the racket meets the ball. A ring marks his right foot.">
         <div id="courtScene">
           <video id="contactFilm" src="contact.mp4" poster="contact.jpg" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1"></video>
           <div id="contactMark">
             <svg id="contactRing" viewBox="-1480 -1120 1680 1330"><ellipse cx="-268" cy="38" rx="84" ry="53" pathLength="100"/></svg>
-            <span>Front foot</span>
+            <span>Right foot</span>
           </div>
         </div>
       </div>
@@ -3661,14 +3661,14 @@ function homeReel(){
   const contact=[4.9,1.8]; // Seconds. The freeze runs across the loop, so its two ends are one still.
   const control=$('#loopControl'),film=$('#contactFilm'),mark=$('#contactMark'),picker=$('#actions'),poster=new Image();
   // Polling matches in a Chromium animation frame can swallow the change event.
-  let still=reduced.matches,visible=false,paused=false,failed=false,lost=false,raf=0;
+  let still=reduced.matches,visible=false,paused=false,failed=false,pictured=false,raf=0;
   const opened=()=>!!picker.querySelector('.opening');
   const wanted=()=>visible&&!document.hidden&&!still&&!failed&&!demo.open&&!opened();
   function follow(){
     const t=film.currentTime;
     mark.classList.toggle('away',!failed&&t>=contact[1]&&t<contact[0]);
     // No picture, nothing to mark.
-    mark.hidden=lost&&(failed||film.readyState<2);
+    mark.hidden=!pictured&&(failed||film.readyState<2);
   }
   function tick(){follow();raf=requestAnimationFrame(tick)}
   function label(){
@@ -3695,7 +3695,7 @@ function homeReel(){
   // Without the film, the contact frame behind it stays up.
   film.onerror=()=>{failed=film.hidden=true;sync()};
   film.onseeked=film.onloadeddata=follow;
-  poster.onerror=()=>{lost=true;follow()};
+  poster.onload=()=>{pictured=true;follow()};
   poster.src=film.poster;
   reduced.addEventListener('change',event=>{
     still=event.matches;
