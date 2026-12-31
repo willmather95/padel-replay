@@ -9,7 +9,7 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "404-page",
-      runWorkerFirst: ["/demo.mp4", "/footwork.mp4"],
+      runWorkerFirst: ["/demo.mp4", "/footwork.mp4", "/contact.mp4"],
     },
   },
 });

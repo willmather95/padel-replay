@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import worker, { parseRange } from "./video-worker.mjs";
 
 test("single ranges use inclusive offsets and clamp at the end", () => {
@@ -46,5 +47,21 @@ test("GET and HEAD carry the same range metadata and asset validators", async ()
       assert.equal(result.headers.get("Cache-Control"), "no-cache");
       assert.equal(await result.text(), method === "HEAD" ? "" : body);
     }
+  }
+});
+
+test("every clip the page plays seeks through the worker", async () => {
+  const page = readFileSync(new URL("index.html", import.meta.url), "utf8");
+  const config = readFileSync(new URL("cloudflare.config.ts", import.meta.url), "utf8");
+  const clips = [...new Set([...page.matchAll(/["'(]([\w-]+\.mp4)["')]/g)].map(match => match[1]))];
+  assert.ok(clips.includes("contact.mp4"));
+  const first = config.match(/runWorkerFirst: \[([^\]]*)\]/)[1];
+  const env = { ASSETS: { fetch: () => new Response("0123456789", { headers: { "Content-Type": "video/mp4" } }) } };
+  for (const clip of clips) {
+    assert.ok(first.includes(`"/${clip}"`), `${clip} skips the worker`);
+    const result = await worker.fetch(new Request(`https://example.org/${clip}`, { headers: { Range: "bytes=1-3" } }), env);
+    assert.equal(result.status, 206, clip);
+    assert.equal(result.headers.get("Content-Range"), "bytes 1-3/10");
+    assert.equal(await result.text(), "123");
   }
 });

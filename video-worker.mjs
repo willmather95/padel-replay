@@ -13,7 +13,7 @@ export function parseRange(value, size) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    if (path !== "/demo.mp4" && path !== "/footwork.mp4") {
+    if (!["/demo.mp4", "/footwork.mp4", "/contact.mp4"].includes(path)) {
       return new Response(null, { status: 404, headers: { "X-Video-Fallback": "1" } });
     }
     if (!["GET", "HEAD"].includes(request.method)) {
@@ -35,7 +35,7 @@ export default {
       return new Response(head ? null : asset.body, { status: asset.status, headers });
     }
 
-    // Both allowlisted clips are small (under 2 MB). Slice the original bytes.
+    // The allowlisted clips are small (under 2 MB). Slice the original bytes.
     const bytes = await asset.arrayBuffer();
     const size = bytes.byteLength;
     const { status, start, end } = parseRange(matches ? range : null, size);
