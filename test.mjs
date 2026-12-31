@@ -202,7 +202,8 @@ test('the opening film is local, silent and small, and starts on its contact fra
   assert.ok(file.indexOf('moov')>0 && file.indexOf('moov')<file.indexOf('mdat'));
   assert.equal(file.indexOf('soun'),-1);
   assert.equal(still.indexOf('Exif'),-1);
-  assert.ok(file.length+still.length<700_000);
+  assert.ok(file.length<900_000);
+  assert.ok(still.length<160_000);
   const config=readFileSync(new URL('vite.config.mjs',import.meta.url),'utf8');
   for(const name of ['contact.mp4','contact.jpg'])assert.ok(config.includes('"'+name+'"'));
 });

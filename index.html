@@ -339,7 +339,8 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   display:grid;align-items:center;padding:clamp(58px,9.5svh,110px) var(--gutter) clamp(24px,19svh,220px);
 }
 /* One film pixel is --k. The two service lines cross at --x, --y, and the film runs
-   1480 left, 200 right, 1120 up and 210 down from there. */
+   1480 left, 200 right, 1120 up and 210 down from there. After the hit the picture follows
+   him 219 down and 40 left, so his foot lands where the page already shows it. */
 #courtFilm{
   position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;container-type:size;
 }
@@ -350,21 +351,24 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   left:calc(var(--x) - 1480*var(--k));top:calc(var(--y) - 1120*var(--k));
   background:url(contact.jpg) 0/100% 100%;
 }
-#courtScene>*,#contactRing{position:absolute;inset:0;width:100%;height:100%}
+#courtScene>*,.mark svg{position:absolute;inset:0;width:100%;height:100%}
 #contactFilm::-webkit-media-controls-start-playback-button{display:none}
-#contactRing{overflow:visible;fill:none;stroke:#d3f03c;stroke-width:7;filter:drop-shadow(0 1px 2px #0a1c3c80)}
-#contactRing ellipse{stroke-dasharray:101;transition:stroke-dashoffset 1s cubic-bezier(.3,.1,.2,1)}
+/* --at is how far the name starts to the left of the crossing. */
+#contactMark{--at:188}
+#landingMark{--at:237}
+.mark svg{overflow:visible;fill:none;stroke:#d3f03c;stroke-width:7;filter:drop-shadow(0 1px 2px #0a1c3c80)}
+.mark ellipse{stroke-dasharray:101;transition:stroke-dashoffset 1s cubic-bezier(.3,.1,.2,1)}
 /* The name follows once the ring has closed. */
-#contactMark span{
-  position:absolute;left:calc(1292*var(--k));top:calc(1182*var(--k));translate:0 -50%;
+.mark span{
+  position:absolute;left:calc((1480 - var(--at))*var(--k));top:calc(1182*var(--k));translate:0 -50%;
   display:flex;align-items:center;gap:6px;white-space:nowrap;
   font-size:clamp(13px,17*var(--k),18px);font-weight:600;line-height:1;transition:opacity .5s .9s;
 }
-#contactMark span::before{content:"";width:calc(22*var(--k));height:2px;background:#d3f03c}
-#contactMark.away,#contactMark.away span{opacity:0;transition:opacity .12s}
-#contactMark.away ellipse{stroke-dashoffset:101;transition:stroke-dashoffset 0s .5s}
+.mark span::before{content:"";width:calc(22*var(--k));height:2px;background:#d3f03c}
+.mark.away,.mark.away span{opacity:0;transition:opacity .12s}
+.mark.away ellipse{stroke-dashoffset:101;transition:stroke-dashoffset 0s .5s}
 #loopControl{
-  position:absolute;right:var(--gutter);top:clamp(10px,2.7svh,52px);
+  position:absolute;right:calc(var(--gutter) - 14px);top:clamp(10px,2.7svh,52px);
   display:flex;align-items:center;justify-content:flex-end;gap:10px;
   background:none;color:white;border:0;border-radius:0;min-width:86px;padding:0;
 }
@@ -471,14 +475,18 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   #bodyCues span{display:grid;grid-template-columns:6em 1fr;gap:10px;align-items:center;flex:1}
   #bodyCues b{margin:0;text-wrap:pretty}
 }
-@media(max-width:970px) and (min-aspect-ratio:1/1){#loopControl{right:22px}}
+@media(max-width:970px) and (min-aspect-ratio:1/1){
+  #loopControl{right:22px;min-width:44px;gap:0;font-size:0} /* Its icon alone clears the upright line. */
+  /* The court line passes here as the picture moves. It stops short of the words. */
+  #quick #cost{width:fit-content;background:#2a4468;box-shadow:0 0 6px 6px #2a4468}
+}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   #openingShot{
     min-height:max(600px,100svh);align-items:start;padding:clamp(60px,9.5svh,120px) var(--gutter) 24px;
   }
   #courtScene{--k:100cqh/1236;--x:100cqw - 10px;--y:100cqh - 118*var(--k)}
   #loopControl{right:calc(24px + 4svh)} /* Left of the pale court line. */
-  #contactMark span{white-space:normal;max-width:calc(188*var(--k) + 2px)} /* Ends inside the screen. */
+  .mark span{white-space:normal;max-width:calc(var(--at)*var(--k) + 2px);text-wrap:balance;line-height:1.1} /* Ends inside the screen. */
   #quick #lesson h2{max-width:100%;font-size:clamp(26px,min(10.4vw,5.6svh),86px);line-height:1.01}
   #quick #cost{margin-top:clamp(10px,1.9svh,22px);max-width:31em;font-size:clamp(16px,2.2svh,24px)}
   #actions{margin-top:clamp(14px,2.4svh,30px);max-width:none}
@@ -493,7 +501,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   #watchDemo span{display:none}
   #pickHelp summary,#quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:13px}
 }
-#openingShot:has(.opening,#quickError) #contactMark{visibility:hidden}
+#openingShot:has(.opening,#quickError) .mark{visibility:hidden}
 #openingShot:has(.opening,#quickError) #courtFilm{opacity:.22}
 
 #quick #actions:has(.opening,#quickError){max-width:100%}
@@ -524,12 +532,16 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 <section id="quick" aria-label="Review one shot">
   <div id="welcome">
     <div id="openingShot">
-      <div id="courtFilm" role="img" aria-label="A padel player swings, then freezes as the racket meets the ball. A ring marks his right foot, still moving back.">
+      <div id="courtFilm" role="img" aria-label="A padel player swings, then freezes as the racket meets the ball. A ring marks his right foot, still moving back. Then the foot lands behind the service line, and a ring marks it there.">
         <div id="courtScene">
           <video id="contactFilm" src="contact.mp4" poster="contact.jpg" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1"></video>
-          <div id="contactMark">
-            <svg id="contactRing" viewBox="-1480 -1120 1680 1330"><ellipse cx="-268" cy="38" rx="84" ry="53" pathLength="100"/></svg>
+          <div id="contactMark" class="mark">
+            <svg viewBox="-1480 -1120 1680 1330"><ellipse cx="-268" cy="38" rx="84" ry="53" pathLength="100"/></svg>
             <span>Still moving back</span>
+          </div>
+          <div id="landingMark" class="mark away">
+            <svg viewBox="-1480 -1120 1680 1330"><ellipse cx="-317" cy="38" rx="84" ry="53" pathLength="100"/></svg>
+            <span>Lands behind the line</span>
           </div>
         </div>
       </div>
@@ -3657,20 +3669,21 @@ function swingArtist(c){
     return pose;
   };
 }
-// The home film opens on contact, rewinds to the start of the swing and plays back into the hit.
+// The home film opens on contact, carries on until his foot lands, rewinds and plays back into the hit.
 // It is independent of the editor and its camera clock.
 function homeReel(){
-  const contact=[5.25,1.8]; // Seconds. The freeze runs across the loop, so its two ends are one still.
-  const control=$('#loopControl'),film=$('#contactFilm'),mark=$('#contactMark'),picker=$('#actions'),poster=new Image();
+  const contact=[10.05,1.8],landing=[3.45,6.1]; // Seconds. The contact freeze runs across the loop, so its two ends are one still.
+  const control=$('#loopControl'),film=$('#contactFilm'),hit=$('#contactMark'),landed=$('#landingMark'),picker=$('#actions'),poster=new Image();
   // Polling matches in a Chromium animation frame can swallow the change event.
   let still=reduced.matches,visible=false,paused=false,failed=false,pictured=false,raf=0;
   const opened=()=>!!picker.querySelector('.opening');
   const wanted=()=>visible&&!document.hidden&&!still&&!failed&&!demo.open&&!opened();
   function follow(){
     const t=film.currentTime;
-    mark.classList.toggle('away',!failed&&t>=contact[1]&&t<contact[0]);
+    hit.classList.toggle('away',!failed&&t>=contact[1]&&t<contact[0]);
+    landed.classList.toggle('away',failed||t<landing[0]||t>=landing[1]);
     // No picture, nothing to mark.
-    mark.hidden=!pictured&&(failed||film.readyState<2);
+    hit.hidden=landed.hidden=!pictured&&(failed||film.readyState<2);
   }
   function tick(){follow();raf=requestAnimationFrame(tick)}
   function label(){
