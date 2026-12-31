@@ -8,9 +8,11 @@
 !test.mjs
 !replay.png
 !share.jpg
-# Only the cropped example and walkthrough belong in this repository.
+# Only the cropped example, the walkthrough and the opening film with its still belong in this repository.
 !/demo.mp4
 !/footwork.mp4
+!/contact.mp4
+!/contact.jpg
 # Cloudflare source only. Local builds and dependencies stay ignored.
 !/package.json
 !/package-lock.json

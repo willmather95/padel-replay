@@ -190,6 +190,23 @@ test('the optional demo is local and separate from the traced example', () => {
   assert.ok(readme.includes('https://willmather95.github.io/padel-replay/'+link));
 });
 
+test('the opening film is local, silent and small, and starts on its contact frame', () => {
+  const film = html.match(/<video id="contactFilm"[^>]*>/)[0];
+  assert.match(film, /src="contact\.mp4" poster="contact\.jpg" muted loop playsinline/);
+  assert.match(film, /preload="none"/);
+  // Playback starts in script, after checking for reduced motion.
+  assert.doesNotMatch(film, /autoplay|controls/);
+  // Videos stay hidden unless they are named here.
+  assert.match(html, /video:not\([^)]*#contactFilm[^)]*\)\{[^}]*opacity:0/);
+  const file=readFileSync(new URL('contact.mp4',import.meta.url)),still=readFileSync(new URL('contact.jpg',import.meta.url));
+  assert.ok(file.indexOf('moov')>0 && file.indexOf('moov')<file.indexOf('mdat'));
+  assert.equal(file.indexOf('soun'),-1);
+  assert.equal(still.indexOf('Exif'),-1);
+  assert.ok(file.length+still.length<700_000);
+  const config=readFileSync(new URL('vite.config.mjs',import.meta.url),'utf8');
+  for(const name of ['contact.mp4','contact.jpg'])assert.ok(config.includes('"'+name+'"'));
+});
+
 const { courtFrame, courtTime, courtMs, lessonPhase, lessonTime, lobTip } =
   runInNewContext(core + '\n;({courtFrame,courtTime,courtMs,lessonPhase,lessonTime,lobTip})');
 

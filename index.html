@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.js https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm/vision_wasm_internal.wasm https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.cjs https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.js https://cdn.jsdelivr.net/npm/@wasmpeg/cpu@1.0.1/dist/cpu.wasm; worker-src blob:; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#113d82">
+<meta name="theme-color" content="#2b4670">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b1119%22%2F%3E%3Cpath%20d%3D%22M24%2014v14H6V4h10M6%2010h10M6%2021h18M15%2010v11%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224%22%20fill%3D%22%23ffdc80%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preload" as="image" href="contact.jpg" fetchpriority="high">
 <title>Padel Replay | Study your game. Play better padel.</title>
 <meta name="description" content="Pick a clip and see your hits frozen at contact. It stays private to you. Free.">
 <meta property="og:type" content="website">
@@ -73,7 +74,7 @@ input[type=checkbox]{accent-color:var(--ball);width:16px;height:16px;vertical-al
 summary{min-height:44px;cursor:pointer;color:var(--text);font-weight:600;padding:10px 0}
 details p{margin:0 0 8px}
 code{display:block;padding:10px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px;user-select:all;margin:8px 0}
-video:not(#demoFilm,#footage){position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+video:not(#demoFilm,#footage,#contactFilm){position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 footer{color:var(--soft);font-size:12px;margin-top:17px}
 @media(max-width:700px){
 main{padding:14px 12px 28px}.grid{gap:8px}h1{font-size:18px}header{gap:4px;padding-bottom:11px}header small{font-size:12px}.intro{margin:14px 0}
@@ -323,7 +324,7 @@ body:has(#quick:not([hidden]) #welcome:not([hidden])){background:#0a2c63}
 main:has(#quick:not([hidden]) #welcome:not([hidden])){
   max-width:none;padding:0;position:relative;background:#0a2c63;color:white;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
-  --gutter:clamp(20px,5.5vw,120px);--gold:#ffda62;--glass:#9dffef;
+  --gutter:clamp(20px,5.5vw,120px);--gold:#ffda62;
 }
 main:has(#quick:not([hidden]) #welcome:not([hidden])) header{
   position:absolute;top:clamp(10px,2.7svh,52px);left:var(--gutter);height:44px;
@@ -334,15 +335,27 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #quick:has(#welcome:not([hidden])){display:block;padding:0}
 #openingShot{
   position:relative;isolation:isolate;overflow:hidden;
-  min-height:max(550px,100svh);color:white;background:radial-gradient(ellipse at 63% 48%,#2861b9,#194f9f 62%,#113d82);
-  display:grid;align-items:center;padding:100px var(--gutter) max(120px,16svh);
+  min-height:max(360px,100svh);color:white;background:#2b4670;
+  display:grid;align-items:center;padding:clamp(58px,9.5svh,110px) var(--gutter) clamp(24px,19svh,220px);
 }
-#courtFilm{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#courtFilm::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(#113d82,transparent 18%,transparent 80%,#0a2c63),linear-gradient(90deg,#062d6d8c,transparent 48%);
+/* One film pixel is --k. The two service lines cross at --x, --y, and the film runs
+   1480 left, 280 right, 1030 up and 210 down from there. */
+#courtFilm{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;container-type:size;
 }
-#courtFilm canvas{position:absolute;max-width:none;aspect-ratio:auto;object-fit:fill}
+#courtScene{
+  --k:max(100cqw/1670,min(100cqw/1184,100cqh/775),100cqh/1175);
+  --x:100cqw - 190*var(--k);--y:100cqh - 145*var(--k);
+  position:absolute;width:calc(1760*var(--k));height:calc(1240*var(--k));
+  left:calc(var(--x) - 1480*var(--k));top:calc(var(--y) - 1030*var(--k));
+  background:url(contact.jpg) 0/100% 100%;
+}
+#courtScene>*{position:absolute;inset:0;width:100%;height:100%}
+#contactFilm::-webkit-media-controls-start-playback-button{display:none}
+#contactRing{fill:none;stroke:#d3f03c;stroke-width:7;filter:drop-shadow(0 1px 2px #0a1c3c80)}
+#contactRing ellipse{stroke-dasharray:101;transition:stroke-dashoffset 1s cubic-bezier(.3,.1,.2,1)}
+#contactRing.away{opacity:0;transition:opacity .5s}
+#contactRing.away ellipse{stroke-dashoffset:101;transition:none .5s}
 #loopControl{
   position:absolute;right:var(--gutter);top:clamp(10px,2.7svh,52px);
   display:flex;align-items:center;justify-content:flex-end;gap:10px;
@@ -365,33 +378,6 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 #quick #actions .big:hover{background:#e7f0ff}
 #actions .opening,#quick #actions #quickError{font-size:16px;color:white;background:#102b54;padding:14px;margin:0}
 #actions .opening label{color:white}
-#soundLine{position:absolute;bottom:9%;left:var(--gutter);right:var(--gutter);height:0;pointer-events:none}
-#soundLine::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:#b8d5ff99}
-#soundLine canvas{position:absolute;width:100%;height:clamp(46px,7svh,90px);translate:0 -50%;aspect-ratio:auto;object-fit:fill}
-#needle{position:absolute;width:100%;height:clamp(56px,9svh,110px);top:0;translate:0 -50%;border-left:2px solid white}
-#soundLine i{position:absolute;top:calc(-1 * clamp(32px,5svh,60px));width:9px;height:9px;background:var(--gold);border-radius:50%;translate:-50% -50%}
-#soundLine i.check{background:#ccd3de}
-#spike{width:2px;position:absolute;bottom:0;background:var(--gold);transform-origin:bottom;translate:-50%}
-#contactRing{position:absolute;translate:-50% -50%;pointer-events:none;color:var(--gold)}
-#contactRing b{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
-#contactRing b+b{rotate:180deg}
-#contactRing b i{content:"";display:block;position:absolute;inset:0;border:2px solid;border-radius:50%;clip-path:inset(0 0 0 50%)}
-#contactRing span{bottom:65%;left:calc(100% + 10px)}
-#contactRing span,#glassLabel{position:absolute;font-size:clamp(14px,1.15vw,20px);font-weight:600;white-space:nowrap;line-height:1.3;color:white;text-shadow:0 1px 3px #0f367a}
-#contactRing strong,#glassLabel strong{display:block;letter-spacing:-.035em;font-size:clamp(17px,1.68vw,30px);font-weight:600}
-#contactRing strong{color:#ffe58d}
-#contactRing span,#glassLabel{isolation:isolate}
-#contactRing span::before,#glassLabel::before{
-  content:"";position:absolute;inset:-65% -32%;z-index:-1;
-  background:radial-gradient(ellipse,#06296080 31%,transparent 72%);
-}
-#glassLabel{translate:0 -50%}
-#glassLabel strong{color:var(--glass)}
-#glassRoute{position:absolute;inset:0;width:100%;height:100%;color:var(--glass)}
-#glassRoute,#glassLabel{pointer-events:none;opacity:0}
-@media(min-width:761px) and (aspect-ratio>1/1) and (max-width:970px){
-  #contactRing span{bottom:103%;left:50%;translate:-50%;text-align:center}
-}
 #practice,#quick:has(#welcome:not([hidden])) :is(#extras,#viewer){
   width:min(1260px,100% - 2 * var(--gutter));margin-inline:auto;
 }
@@ -477,49 +463,32 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   #bodyCues span{display:grid;grid-template-columns:6em 1fr;gap:10px;align-items:center;flex:1}
   #bodyCues b{margin:0;text-wrap:pretty}
 }
+@media(max-width:970px) and (min-aspect-ratio:1/1){#loopControl{right:22px}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   #openingShot{
-    min-height:max(660px,100svh);align-items:stretch;padding:clamp(75px,10.8svh,130px) var(--gutter) max(24px,4svh);
+    min-height:max(600px,100svh);align-items:start;padding:clamp(60px,9.5svh,120px) var(--gutter) 24px;
   }
-  #lesson{display:flex;flex-direction:column}
+  #courtScene{--k:100cqh/1180;--x:100cqw - 16px;--y:100cqh - 150*var(--k)}
+  #loopControl{right:calc(24px + 4svh)} /* Left of the pale court line. */
   #quick #lesson h2{max-width:100%;font-size:clamp(26px,min(10.4vw,5.6svh),86px);line-height:1.01}
-  #quick #cost{margin-top:auto;max-width:31em;padding-top:max(20em,44svh);font-size:clamp(16px,2.2svh,24px)}
-  #actions{margin-top:clamp(16px,2.65svh,30px);max-width:none}
-  #quick #actions .big{width:100%;min-height:54px}
+  #quick #cost{margin-top:clamp(10px,1.9svh,22px);max-width:31em;font-size:clamp(16px,2.2svh,24px)}
+  #actions{margin-top:clamp(14px,2.4svh,30px);max-width:none}
+  #quick #actions .big{min-height:clamp(48px,7.6svh,54px);padding-block:10px}
   #watchDemo{font-size:15px}
   #watchDemo span{font-size:14px}
   #practice{gap:6px;padding-bottom:12px}
   #quick #practice h2{flex-basis:100%}
-  #soundLine canvas{height:clamp(36px,5.8svh,72px)}
-  #needle{height:clamp(46px,7.5svh,86px)}
-  #soundLine i{top:calc(-1 * clamp(24px,3.8svh,50px));width:8px;height:8px}
-  #courtFilm::after{background:linear-gradient(#113d82,transparent 35%,transparent 56%,#0a2c63 98%)}
-  #contactRing span{left:auto;right:94%;bottom:84%;font-size:13px;text-align:right}
-  #glassLabel{translate:0 0;right:5%;font-size:13px;white-space:normal;text-align:center;text-wrap:balance}
-  #glassLabel strong,#contactRing strong{font-size:clamp(14px,4.3vw,24px)}
-  #glassLabel strong{font-size:clamp(14px,4vw,22px)}
   #quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:14px}
 }
 @media(max-width:370px){
   #watchDemo span{display:none}
   #pickHelp summary,#quick:has(#welcome:not([hidden])) #extras :is(button,a){font-size:13px}
 }
-#contactRing,#spike,#needle{opacity:0}
-#openingShot:has(.opening,#quickError) #soundLine,#openingShot:has(.opening,#quickError) :is(#contactRing,#glassLabel,#glassRoute){visibility:hidden}
+#openingShot:has(.opening,#quickError) #contactRing{visibility:hidden}
 #openingShot:has(.opening,#quickError) #courtFilm{opacity:.22}
-
-#courtFilm::before{content:"";position:absolute;z-index:1;inset:0;background-image:url(data:image/jpeg;base64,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);opacity:.33;mix-blend-mode:soft-light}
-#courtFilm .lines{position:absolute;inset:0;width:100%;height:100%;opacity:.72;mask-image:linear-gradient(90deg,transparent 42%,#000 63%)}
-@media(max-width:760px),(max-aspect-ratio:1/1){
-  #courtFilm .lines{mask-image:linear-gradient(transparent var(--start),#000 calc(var(--start) + 85px),#000 calc(var(--end) - 55px),transparent var(--end))}
-}
 
 #quick #actions:has(.opening,#quickError){max-width:100%}
 #quick #actions:has(.opening,#quickError) :is(.opening,#quickError){max-width:min(100%,540px);overflow-wrap:anywhere}
-@media(max-width:760px),(max-aspect-ratio:1/1){
-  #openingShot:has(.opening,#quickError){align-items:start}
-  #quick #openingShot:has(.opening,#quickError) #cost{padding-top:28px}
-}
 #viewer.lesson #tempo{
   appearance:none;height:44px;min-width:62px;padding:0 21px 0 8px;border-radius:3px;
   background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ffffff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") right 7px center/11px auto no-repeat;
@@ -546,23 +515,11 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
 <section id="quick" aria-label="Review one shot">
   <div id="welcome">
     <div id="openingShot">
-      <div id="courtFilm" role="img" aria-label="He hits the bandeja out of the air. He could wait for the bounce and hit it lower off the back glass.">
-        <svg class="lines" aria-hidden="true" fill="none" stroke="#e5f1ff">
-          <path/>
-          <g id="backGlass" opacity="0" stroke-width=".65">
-            <path d="M-135 96V-220H220V50Z" fill="#abe7ff" fill-opacity=".13" stroke="none"/>
-            <path d="M-135 96L220 50M-38 83V-220M104 65V-220" opacity=".65"/>
-            <path d="M-38 83V-15L-14 -18V80Z" fill="#b8efff" fill-opacity=".29" stroke="#def7ff" opacity=".87"/>
-            <path d="M-36 33l19 -26m-13 24 13 -18M-36 74l13 -18" stroke-width="1.3" opacity=".7"/>
-            <path d="M-38 80V-220M104 65V-220" stroke-width="2" opacity=".15"/>
-            <path d="M-35 -11l10 -16m-5 15 7 -11M80 36l8 -12m-4 13 5 -8" opacity=".55"/>
-            <g fill="#e5f1ff" stroke="none">
-              <circle cx="-35" cy="79" r=".9"/><circle cx="-41" cy="80" r=".9"/>
-              <circle cx="101" cy="62" r=".9"/><circle cx="107" cy="61" r=".9"/>
-            </g>
-          </g>
-        </svg>
-        <canvas class="swing"></canvas>
+      <div id="courtFilm" role="img" aria-label="A padel player swings, then freezes as the racket meets the ball. A ring marks his front foot.">
+        <div id="courtScene">
+          <video id="contactFilm" src="contact.mp4" poster="contact.jpg" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1"></video>
+          <svg id="contactRing" viewBox="-1480 -1030 1760 1240"><ellipse cx="-268" cy="38" rx="84" ry="53" pathLength="100"/></svg>
+        </div>
       </div>
       <button id="loopControl" type="button" aria-label="Pause replay" hidden>Pause</button>
       <div id="lesson">
@@ -574,32 +531,6 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
           </label>
         </div>
       </div>
-      <div id="soundLine" aria-hidden="true">
-        <canvas></canvas>
-        <div id="needle"></div>
-        <div id="spike"></div>
-      </div>
-      <div id="contactRing" aria-hidden="true">
-        <b><i></i></b><b><i></i></b>
-        <span>Bandeja<strong>Out of the air.</strong></span>
-      </div>
-      <svg id="glassRoute" aria-hidden="true" fill="none" stroke="currentColor">
-        <g stroke-linecap="round">
-          <path id="flight" opacity=".82" stroke-dasharray="2.4 2.8" stroke-width="1.1"/>
-          <ellipse id="floorMark" cx="-15" cy="96" rx="5" ry="1.7"/>
-          <g id="glassMark" transform="translate(-29 49)">
-            <circle r="2" fill="currentColor"/>
-            <path d="M-5 -3l-3 -2M-6 0h-4M-5 3l-3 2"/>
-          </g>
-          <circle id="ghostBall" r="4.5" fill="currentColor" fill-opacity=".55"/>
-          <g id="secondContact">
-            <circle cx="26" cy="62" r="14" stroke-width=".85"/>
-            <path opacity=".27" fill="currentColor" fill-opacity=".22" stroke-width=".7"
-              d="M-45 106q-2 -3 2 -4l6 1q10 -1 9 3t-10 2zM-30 121q-2 -3 2 -4l6 1q10 -1 9 3t-10 2z"/>
-          </g>
-        </g>
-      </svg>
-      <span id="glassLabel" aria-hidden="true">Next time<strong>Take it off the glass.</strong></span>
     </div>
     <div id="practice">
       <h2>See your whole swing<span>.</span></h2>
@@ -2987,7 +2918,7 @@ const setupKnee=readableAngle(sampleTrace(-350),'r','hka');
 $('[data-cue="arm"] b').textContent='Elbow '+elbow+'° at contact. 180° is straight.';
 $('[data-cue="legs"] b').textContent='Right knee bends from '+setupKnee+'° to '+knee+'° into contact.';
 const cueJoints={arm:['rs','re','rw'],shoulders:['ls','rs'],legs:['rh','rk','ra'],feet:['rk','ra']};
-function poseMarks(c,j,part,t=0,hero=false){
+function poseMarks(c,j,part,t=0){
   const mint='#9dffef',gold='#ffda62',ink='#092752';
   function chain(keys,color,width,radius){
     for(let i=1;i<keys.length;i++){
@@ -3006,8 +2937,8 @@ function poseMarks(c,j,part,t=0,hero=false){
   chain(['lw','le','ls','lh','lk','la'],mint,1.3,2.25);
   chain(['lh','rh'],mint,1.3,2.25);
   c.globalAlpha=part ? .42 : 1;
-  chain(['head','ls','rs','rh','rk','ra'],mint,hero?1.75:1.6,hero?2.7:3);
-  chain(cueJoints.arm,mint,hero?1.75:1.6,hero?2.7:3);
+  chain(['head','ls','rs','rh','rk','ra'],mint,1.6,3);
+  chain(cueJoints.arm,mint,1.6,3);
   c.restore();
   if(!part)return;
   if(part==='shoulders'){
@@ -3047,7 +2978,7 @@ function drawDemo(t){
   ctx.drawImage(background,0,0);
   ctx.save();
   const u=courtSpace(ctx);
-  const j=player(t,true);
+  const j=player(t);
   poseMarks(ctx,j,focusPart,t);
   if(t===0){
     const unit=800/Math.max(1,screen.clientHeight)/u;
@@ -3126,7 +3057,7 @@ function warn(text){
 function setStage(next){
   stage=next;
   const example=stage==='example',review=stage==='review',trim=stage==='trim',busy=stage==='busy';
-  document.querySelector('meta[name="theme-color"]').content=example?'#113d82':'#0b1119';
+  document.querySelector('meta[name="theme-color"]').content=example?'#2b4670':'#0b1119';
   stamp.disabled=false;
   $('#welcome').hidden=!example;readout.hidden=!review;
   edit.hidden=example||review;viewer.hidden=!edit.hidden;
@@ -3600,7 +3531,7 @@ demo.onclose=()=>{
 $('#moreTools').onclick=()=>switchView(true);
 $('#home').onclick=()=>switchView(false);
 setStage('example');setupViewer();
-// Both illustrations share the same player. Never draw demo marks on a user's frame.
+// Never draw demo marks on a user's frame.
 function swingArtist(c){
   const ink='#092752',ice='#e9f6ff',gold='#ffda62';
   function shape(fill,...points){
@@ -3618,23 +3549,6 @@ function swingArtist(c){
     const g=c.createLinearGradient(0,-r,0,r);
     colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));
     return g;
-  }
-  // Keep just the last three frames of the racket arc, clear of the hip.
-  function trail(ms){
-    const stop=Math.min(ms,150),length=54;
-    let prev;
-    for(let t=stop-length;t<=stop;t+=6){
-      if(t<trace[0][0]/.06)continue;
-      const point=sampleTrace(t).racket;
-      if(point&&prev){
-        const k=(t-stop+length)/length;
-        c.globalAlpha=Math.sqrt(k)*(1-ease((ms-150)/90));
-        line(c,prev,point,gold,1.35*k);
-        if((stop-t)%18===0)circle(c,...point,.95,ice);
-      }
-      prev=point;
-    }
-    c.globalAlpha=1;
   }
   function segment(a,b,r,s,far){
     local(a,b,d=>{
@@ -3686,11 +3600,10 @@ function swingArtist(c){
       line(c,[5,-r*.8],[11,-r*.5],ice,.7);
     });
   }
-  return function drawTrace(ms,freeze,ballFloor=0,hero=false){
+  return function drawTrace(ms){
     const {ls,le,lw,rs,re,rw,lh,lk,la,rh,rk,ra,head,racket,ball}=sampleTrace(ms);
 
     const shoulder=lerp(ls,rs,.5),hip=lerp(lh,rh,.5);
-    if(!freeze)trail(ms);
     leg(lh,lk,la,true,ms>=250);leg(rh,rk,ra,false,false);
     // Open the silhouette of the far arm around contact. Keep the hitting arm exact.
     const lift=ease((ms+150)/120)*(1-ease((ms-32)/65));
@@ -3720,20 +3633,10 @@ function swingArtist(c){
     shape('#477bad',[0,5],[5,9],[9,8],[9,11],[3,12]);
     c.restore();
     if(ms<=190)swing();
-    if(!freeze){
-      // Registration marks stay attached to the measured shoulder, elbow and wrist.
-      for(const [a,b] of [[rs,re],[re,rw]]){
-        line(c,a,b,ink,1.45);line(c,a,b,ice,.62);
-      }
-      for(const joint of [rs,re,rw]){
-        circle(c,...joint,2.1,ink);circle(c,...joint,1.12,ice);
-      }
-    }
     const pose={head,ls,le:farElbow,lw:farWrist,rs,re,rw,lh,lk,la,rh,rk,ra};
-    if(freeze&&hero)poseMarks(c,pose,null,0,true);
     if(ball){
       const [x,y]=ball;
-      c.globalAlpha=ease((y-ballFloor)/15);
+      c.globalAlpha=ease(y/15);
       const light=c.createRadialGradient(x-2,y-2,0,x,y,4.5);
       light.addColorStop(0,'#ffffe6');light.addColorStop(.46,'#f3ff62');light.addColorStop(1,'#b1cd22');
       circle(c,x,y,4.5,light);
@@ -3742,171 +3645,42 @@ function swingArtist(c){
     return pose;
   };
 }
-// The home reel is independent of the editor and its camera clock.
+// The home film opens on contact, fades to the start of the swing and plays back into the hit.
+// It is independent of the editor and its camera clock.
 function homeReel(){
+  const contact=[4.6,1.8]; // Seconds. The freeze runs across the loop, so its two ends are one still.
+  const control=$('#loopControl'),film=$('#contactFilm'),ring=$('#contactRing');
   // Polling matches in a Chromium animation frame can swallow the change event.
-  let reduceMotion=reduced.matches;
-  // Use the hand-corrected trace and the measured soundtrack from the example.
-  // Excerpt timing comes from the timecode burnt into demo.mp4.
-  // Stereo mean, 48 kHz PCM, 10 ms RMS bins, square-root display scale.
-  // Each [time, check] pair comes from hitDetector().finish().
-  const shot={
-    contact:4.7,cut:2.6,
-    setup:-500,
-    pose(t){
-      if(t<1.5)return Math.min(0,this.setup*(1-t/this.marks[0][0]));
-      if(t<this.cut)return (t-1.5)*409;
-      return (t-this.contact)*1000/6;
-    },
-    marks:[[1.068,true],[4.7,false]],
-    wave:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,10,16,23,28,36,36,46,52,53,58,58,62,59,66,69,64,71,70,74,68,71,63,58,56,60,85,106,108,209,241,192,213,143,142,171,160,139,116,149,150,143,105,95,95,80,78,71,65,55,52,49,39,36,32,22,18,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,8,14,23,31,38,47,51,59,59,69,71,76,84,86,93,95,81,88,91,91,91,90,91,83,76,72,70,58,58,47,39,32,33,153,135,111,96,81,69,58,49,41,34,29,24,20,17,15,12,10,9,7,6,5,4,4,3,3,2,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,12,18,24,36,41,51,50,57,66,68,70,84,83,82,86,89,76,85,90,96,85,80,79,68,72,94,112,125,144,255,221,246,169,148,186,187,152,133,143,179,151,141,106,105,96,80,85,76,62,60,56,44,41,37,26,22,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,139,144,120,102,86,71,60,52,43,36,30,26,22,18,15,13,11,9,8,6,5,5,4,3,3,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,11,18,25,31,40,47,51,55,57,66,61,74,69,68,73,77,79,79,73,80,78,74,71,67,62,53,54,56,41]
-  };
-  const hero=$('#openingShot'),control=$('#loopControl'),court=$('#courtFilm .swing'),c=court.getContext('2d');
-  const strip=$('#soundLine'),wave=$('#soundLine canvas'),needle=$('#needle'),spike=$('#spike');
-  const ring=$('#contactRing'),halves=ring.querySelectorAll('i'),label=ring.querySelector('span');
-  const glass=$('#backGlass'),route=$('#glassRoute'),flight=$('#flight'),ghost=$('#ghostBall');
-  const floorMark=$('#floorMark'),glassMark=$('#glassMark'),second=$('#secondContact'),glassLabel=$('#glassLabel');
-  const duration=shot.wave.length/100,at=shot.contact/duration;
-  const dots=shot.marks.map(([t,check])=>{
-    const dot=document.createElement('i');
-    dot.classList.toggle('check',check);dot.style.left=100*t/duration+'%';
-    strip.append(dot);return {t,dot};
-  });
-  const drawTrace=swingArtist(c);
-  const cut=shot.cut/.5,contact=cut+(shot.contact-shot.cut)/.25,cycle=contact+12.8;
-  // Illustrated alternative in trace units relative to the ring. Follow the lob
-  // to the floor, up to the rear pane and back out to a lower strike.
-  function glassOption(hold){
-    glass.style.opacity=ease((hold-3.1)/1.25);
-    route.style.opacity=ease((hold-3.7)/.6);
-    const finish=ease((hold-7.65)/.85);
-    second.style.opacity=glassLabel.style.opacity=finish;
-    if(hold<=3.7)return;
-    const drop=clamp((hold-3.7)/1.65,0,1),rise=clamp((hold-5.35)/1.05,0,1);
-    const back=clamp((hold-6.4)/1.55,0,1);
-    const u=back*(1+back-back*back);
-    let point=[19,-8],path='M'+point;
-    function arc(control,end,t){
-      if(!t)return;
-      const mid=lerp(point,control,t);
-      point=lerp(mid,lerp(control,end,t),t);
-      path+=' Q'+mid+' '+point;
-    }
-    arc([17,29],[-15,96],drop*drop*(2-drop));
-    arc([-22,59],[-29,49],rise);
-    arc([-1,36],[26,62],u);
-    flight.setAttribute('d',path);
-    ghost.setAttribute('cx',point[0]);ghost.setAttribute('cy',point[1]);
-    floorMark.style.opacity=ease(rise*5);
-    glassMark.style.opacity=ease(back*6);
+  let still=reduced.matches,visible=false,paused=false,failed=false,raf=0;
+  function mark(){
+    const t=film.currentTime;
+    ring.classList.toggle('away',t>=contact[1]&&t<contact[0]);
   }
-  function reelTime(seconds){
-    if(seconds<cut)return seconds*.5;
-    const remaining=clamp((contact-seconds)/(contact-cut),0,1);
-    return shot.contact-(shot.contact-shot.cut)*remaining**2;
-  }
-  // Start three seconds before the cut. The end and opening form one still.
-  const opening=cycle-3;
-  let visible=false,paused=false,raf=0,last=null,elapsed=opening,frame=null;
-  let ballFloor=0,travel=0,previousPush=null;
-  const heading=$('#lesson h2'),copy=$('#cost'),lines=$('#courtFilm .lines');
-  const portrait=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
-  function layout(){
-    const box=hero.getBoundingClientRect();
-    if(!box.width)return;
-    const tall=portrait.matches;
-    const start=tall?heading.getBoundingClientRect().bottom-box.top:0;
-    const textTop=copy.getBoundingClientRect().top-box.top+parseFloat(getComputedStyle(copy).paddingTop);
-    strip.style.top=tall?textTop-Math.max(46,needle.offsetHeight*.85)+'px':'';
-    const track=strip.getBoundingClientRect();
-    const x=track.left-box.left+track.width*at,base=track.top-box.top;
-    const gap=base-start;
-    const unit=tall?Math.min(box.width/188,gap/185):Math.min(box.width/377,base/212);
-    const y=start+gap*(tall ? .24 : .29),radius=(tall?26:31)*unit;
-    ballFloor=167-(y-start-12)/unit;
-    travel=gap*(tall ? .1 : .05);
-    // Source frame zero places the racket at (188,175) and ball at (187,160).
-    // Finish the push between them, directly above the measured peak.
-    const width=Math.min(2048,Math.round(380*unit*devicePixelRatio));
-    court.width=Math.round(width*250/380);court.height=width;
-    c.setTransform(court.width/250,0,0,width/380,0,0);
-    Object.assign(court.style,{width:250*unit+'px',height:380*unit+'px',left:x-188*unit+'px',top:y-167*unit+'px',transformOrigin:188*unit+'px '+167*unit+'px'});
-    Object.assign(glassLabel.style,{left:(tall?x+9:x+40*unit+10)+'px',top:y+(tall?81:54)*unit+'px'});
-    const sx=box.width-unit*(tall?2:7);
-    const sy=tall?Math.max(y+116*unit,glassLabel.offsetTop+glassLabel.offsetHeight+18):y+116*unit;
-    lines.firstElementChild.setAttribute('d',`M0 ${sy+18} L${box.width} ${sy-6} M${sx-6} 0 L${sx} ${sy+14*unit}`);
-    lines.setAttribute('stroke-width',3.2*unit);
-    lines.style.setProperty('--start',start+'px');
-    lines.style.setProperty('--end',base+'px');
-    Object.assign(ring.style,{width:2*radius+'px',height:2*radius+'px',left:x+'px',top:y+'px'});
-    const anchor=`translate(${x} ${y}) scale(${unit})`;
-    glass.setAttribute('transform',anchor);
-    route.firstElementChild.setAttribute('transform',anchor);
-    Object.assign(spike.style,{left:at*100+'%',height:base-y-radius+'px'});
-    const n=Math.round(track.width/2.4);
-    wave.width=n*5;wave.height=144;
-    const pen=wave.getContext('2d');
-    pen.fillStyle='#fff';
-    for(let i=0;i<n;i++){
-      const a=Math.floor(i*shot.wave.length/n),b=Math.ceil((i+1)*shot.wave.length/n);
-      const height=Math.max(...shot.wave.slice(a,b))*72/255;
-      pen.fillRect(5*i,72-height,3,2*height);
-    }
-    frame=null;previousPush=null;render();
-  }
-  function render(){
-    const seconds=reduceMotion?contact+9:elapsed;
-    const t=reelTime(seconds),hold=Math.max(0,seconds-contact);
-    const ms=shot.pose(t);
-    if(hold>8.5&&frame===ms&&glassLabel.style.opacity==='1')return;
-    glassOption(hold);
-    if(frame!==ms){
-      c.clearRect(0,0,250,380);
-      drawTrace(ms,seconds>=contact,ballFloor,true);frame=ms;
-    }
-    // A single pose per frame, with hard cuts at the replay and loop seams.
-    const push=ease((seconds-cut)/(contact-cut));
-    if(previousPush!==push){
-      court.style.transform=`translateY(${travel*(1-push)}px) scale(${.61+.39*push})`;
-      previousPush=push;
-    }
-    needle.style.transform='translateX('+100*t/duration+'%)';
-    needle.style.opacity=1;
-    for(const {t:hit,dot} of dots){
-      const lit=ease((t-hit+.01)*6+hold*2);
-      dot.style.opacity=.35+.65*lit;
-      dot.style.transform='scale('+(.67+.33*lit)+')';
-    }
-    spike.style.opacity=ring.style.opacity=hold?1:0;
-    spike.style.transform='scaleY('+ease(hold/1.25)+')';
-    const arc=ease((hold-1.12)/1.48)*360;
-    halves[0].style.transform='rotate('+Math.min(arc,180)+'deg)';
-    halves[1].style.transform='rotate('+Math.max(0,arc-180)+'deg)';
-    label.style.opacity=ease((hold-2)/.9);
-  }
-  function tick(now){
-    if(last!==null)elapsed=(elapsed+(now-last)/1000)%cycle;
-    last=now;render();
-    raf=requestAnimationFrame(tick);
-  }
+  function tick(){mark();raf=requestAnimationFrame(tick)}
   function sync(){
-    cancelAnimationFrame(raf);last=null;
-    control.hidden=reduceMotion;
+    cancelAnimationFrame(raf);
+    control.hidden=still||failed;
     control.toggleAttribute('data-paused',paused);
     control.textContent=paused?'Play':'Pause';
     control.setAttribute('aria-label',paused?'Play replay':'Pause replay');
-    if(visible&&!document.hidden&&!reduceMotion&&!paused&&!demo.open)raf=requestAnimationFrame(tick);
+    if(!visible||document.hidden||still||paused||failed||demo.open){film.pause();mark();return}
+    raf=requestAnimationFrame(tick);
+    // A phone saving power can refuse. Keep the contact frame and offer Play.
+    film.play().catch(error=>{if(error.name==='NotAllowedError'){paused=true;sync()}});
   }
   control.onclick=()=>{paused=!paused;sync()};
+  // Without the film, the contact frame behind it stays up.
+  film.onerror=()=>{failed=film.hidden=true;ring.classList.remove('away');sync()};
   reduced.addEventListener('change',event=>{
-    reduceMotion=event.matches;elapsed=opening;render();sync();
+    still=event.matches;
+    if(film.readyState)film.currentTime=0;
+    sync();
   });
+  film.onseeked=mark;
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(demo,{attributes:true,attributeFilter:['open']});
-  const size=new ResizeObserver(layout);
-  for(const element of [hero,strip,copy,heading])size.observe(element);
-  const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
-  layout();sync();view.observe(hero);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe($('#openingShot'));
+  sync();
 }
 homeReel();
 

@@ -166,4 +166,4 @@ Run the logic checks with `node --test test.mjs` on Node 20+ and check the helpe
 
 </details>
 
-[MIT license for the code](LICENSE). Both videos, `demo.mp4` and `footwork.mp4`, are excluded from the code license. The external [MediaPipe runtime](https://github.com/google-ai-edge/mediapipe) and model are downloaded separately under their own terms.
+[MIT license for the code](LICENSE). The videos `demo.mp4`, `footwork.mp4` and `contact.mp4`, and the still `contact.jpg`, are excluded from the code license. The external [MediaPipe runtime](https://github.com/google-ai-edge/mediapipe) and model are downloaded separately under their own terms.
