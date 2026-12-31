@@ -203,6 +203,9 @@ test('the opening film is local, silent and small, and starts on its contact fra
   assert.equal(file.indexOf('soun'),-1);
   assert.equal(still.indexOf('Exif'),-1);
   assert.ok(file.length<900_000);
+  // The ring times are read off this exact film. A new film needs new times.
+  assert.equal(createHash('sha256').update(file).digest('hex'),'812ac0e8cbf2eb1b2acf484baa724592ef5695bae865c2305bc402dc1f98e02e');
+  assert.ok(html.includes('contact=[10.05,1.8],landing=[3.45,6.1]'));
   assert.ok(still.length<160_000);
   const config=readFileSync(new URL('vite.config.mjs',import.meta.url),'utf8');
   for(const name of ['contact.mp4','contact.jpg'])assert.ok(config.includes('"'+name+'"'));
