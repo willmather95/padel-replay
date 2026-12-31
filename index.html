@@ -361,7 +361,7 @@ main:has(#quick:not([hidden]) #welcome:not([hidden])) header small{display:none}
   font-size:clamp(13px,17*var(--k),18px);font-weight:600;line-height:1;transition:opacity .5s .9s;
 }
 #contactMark span::before{content:"";width:calc(22*var(--k));height:2px;background:#d3f03c}
-#contactMark.away,#contactMark.away span{opacity:0;transition:opacity .4s}
+#contactMark.away,#contactMark.away span{opacity:0;transition:opacity .12s}
 #contactMark.away ellipse{stroke-dashoffset:101;transition:stroke-dashoffset 0s .5s}
 #loopControl{
   position:absolute;right:var(--gutter);top:clamp(10px,2.7svh,52px);
@@ -3655,10 +3655,10 @@ function swingArtist(c){
     return pose;
   };
 }
-// The home film opens on contact, fades to the start of the swing and plays back into the hit.
+// The home film opens on contact, rewinds to the start of the swing and plays back into the hit.
 // It is independent of the editor and its camera clock.
 function homeReel(){
-  const contact=[4.9,1.8]; // Seconds. The freeze runs across the loop, so its two ends are one still.
+  const contact=[5.25,1.8]; // Seconds. The freeze runs across the loop, so its two ends are one still.
   const control=$('#loopControl'),film=$('#contactFilm'),mark=$('#contactMark'),picker=$('#actions'),poster=new Image();
   // Polling matches in a Chromium animation frame can swallow the change event.
   let still=reduced.matches,visible=false,paused=false,failed=false,pictured=false,raf=0;
